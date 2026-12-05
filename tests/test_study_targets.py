@@ -188,6 +188,7 @@ def test_targets_the_schema_refuses(change, message):
          "gross_floor_area_m2 is measured by the judge and cannot be reported"),
         (lambda d: d.update(levels=[]), "at least 1 item"),
         (lambda d: T.space(d, "living").update(status="pass"), "Extra inputs are not permitted"),
+        (lambda d: d.update(revises="twin"), "study twin cannot revise itself"),
     ],
 )  # fmt: skip
 def test_exports_the_schema_refuses(change, message):

@@ -53,6 +53,7 @@ def test_the_clean_twin_passes_every_row():
         "export.overlap.ground",
         "export.overlap.upper",
         "export.inside_parcel",
+        "export.outdoor",
         "export.clear_inside_grid",
         "export.clear_floor",
         "export.targets_known",
@@ -84,7 +85,7 @@ def test_the_clean_twin_passes_every_row():
     ]
     assert report.failed is False
     assert report.result_line == (
-        "twin: 0 FAIL, 32 pass, 0 not checked. Limits: 0 confirmed by the owner, "
+        "twin: 0 FAIL, 33 pass, 0 not checked. Limits: 0 confirmed by the owner, "
         "9 agent inferences. Growth: not checked (no previous study given). "
         "Exploratory study: size, garden, rooms and growth only; no engineering check."
     )
@@ -152,6 +153,12 @@ def _another_parcel(c: Case):
     c.export["parcel"] = T.rect(0, 0, 25, 180)
     T.space(c.export, "lawn")["polygon"] = T.rect(5, 100, 15, 110)
     return "export.parcel", 4000.0  # 25 x 180 less the real 25 x 20
+
+
+def _terrace_in_the_living_room(c: Case):
+    """The required terrace drawn on the living room's floor: it takes no land at all."""
+    T.space(c.export, "terrace")["polygon"] = T.rect(2, 2, 5, 7)
+    return "export.outdoor", 15.0
 
 
 def _thin_clear(c: Case):
@@ -253,6 +260,7 @@ SEEDS: dict[CheckCode, Callable[[Case], tuple[str, float | None]]] = {
     CheckCode.PARCEL: _another_parcel,
     CheckCode.SPACES_OVERLAP: _overlap,
     CheckCode.OUTSIDE_PARCEL: _outside,
+    CheckCode.OUTDOOR_MISPLACED: _terrace_in_the_living_room,
     CheckCode.CLEAR_OUTSIDE_GRID: _clear_outside,
     CheckCode.WALL_TAKE: _thin_clear,
     CheckCode.UNKNOWN_TARGET: _unknown_target,
@@ -306,6 +314,10 @@ def test_the_seeded_rows_say_what_is_wrong_in_words():
     assert message(_another_parcel) == (
         "the parcel drawn (4500.00 m²) is not the targets' parcel (500.00 m²): 4000.00 m² lies "
         "in one and not in the other. Land is measured on the targets' parcel"
+    )
+    assert message(_terrace_in_the_living_room) == (
+        "outdoor surfaces drawn where they cannot be: terrace (on indoor floor of level ground, "
+        "15.00 m²)"
     )
     assert message(_thin_clear) == (
         "clear floor that walls do not explain (walls take 0.15 to 0.25 m per metre of outline): "
@@ -432,7 +444,7 @@ def test_an_export_that_maps_no_room_leaves_the_room_checks_not_checked_in_view(
         "targets"
     )
     assert report.result_line == (
-        "twin: 0 FAIL, 14 pass, 5 not checked. Limits: 0 confirmed by the owner, "
+        "twin: 0 FAIL, 15 pass, 5 not checked. Limits: 0 confirmed by the owner, "
         "9 agent inferences. Growth: not checked (no previous study given). "
         "Rooms: not compared with the targets (the export maps none). "
         "Exploratory study: size, garden, rooms and growth only; no engineering check."
@@ -698,7 +710,8 @@ def test_a_room_labelled_shaft_is_still_a_room_nobody_asked_for():
     assert (unlisted.status, unlisted.measured) == (CheckStatus.FAIL, 1.0)
     assert unlisted.message == (
         "rooms that answer to no target (a room nobody asked for needs the owner's word): "
-        "den (labelled shaft, 8.00 m²: above 1 m² it is judged as a room)"
+        "den (labelled shaft, 8.00 m²: a shaft or shafts that touch, above 1 m², are judged "
+        "as a room)"
     )
     rooms = _row(report, "growth.room_count")
     assert (rooms.status, rooms.measured) == (CheckStatus.FAIL, 5.0)
@@ -750,10 +763,10 @@ def test_floor_labelled_circulation_with_no_limit_on_it_is_not_checked_in_view()
     row = _row(report, "site.circulation_share")
     assert (row.status, row.measured, row.unit) == (CheckStatus.NOT_CHECKED, 0.3571, "share")
     assert row.message == (
-        "not checked: 50 m² of the floor (35.7%) is labelled hall, stair or lift, and the "
+        "not checked: 50 m² of the floor (35.7%) is labelled hall, stair, lift or shaft, and the "
         "targets set no limit on it; the label is the author's"
     )
-    assert report.result_line.startswith("twin: 0 FAIL, 31 pass, 1 not checked.")
+    assert report.result_line.startswith("twin: 0 FAIL, 32 pass, 1 not checked.")
     # A limit on the area instead of the share bounds the label as well.
     case.targets["site_limits"].append(
         {"quantity": "circulation_m2", "max": 60.0, "basis": T.inferred("rule d")}
@@ -1105,3 +1118,140 @@ def test_a_study_that_names_no_study_it_revises_gets_no_such_row():
     case = Case()
     _before(case)
     assert [c.id for c in case.report().checks if c.code is CheckCode.PREVIOUS_STUDY] == []
+
+
+# ------------------------------------------ the second attack run (handoff 3)
+SLIT = 0.0001  # a slit 0.1 mm wide: it has no area and a long outline
+
+
+def _slits_as_holes() -> list:
+    return [[(2.3, y), (7.7, y), (7.7, y + SLIT), (2.3, y + SLIT)] for y in (2.2, 2.3)]
+
+
+def _slits_as_notches() -> list:
+    """The same two slits cut in from the west side of the 6 x 5 m living room."""
+    return [(2, 2), (8, 2), (8, 7), (2, 7),
+            (2, 2.3 + SLIT), (7.7, 2.3 + SLIT), (7.7, 2.3), (2, 2.3),
+            (2, 2.2 + SLIT), (7.7, 2.2 + SLIT), (7.7, 2.2), (2, 2.2)]  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("how", "take"), [("no slits", "0.455"), ("holes", "0.454"), ("notches", "0.454")]
+)
+def test_slits_in_a_rooms_outline_do_not_make_a_small_clear_polygon_believable(how, take):
+    """A 30 m² living room with a 20 m² clear polygon: the walls would take 10 / 22 = 0.455 m.
+    Two slits add 21.6 m of outline (0.229 m if counted) and take 0.001 m² of floor."""
+    case = Case()
+    living = T.space(case.export, "living")
+    living["clear_polygon"] = T.rect(2.5, 2.5, 7.5, 6.5)
+    if how == "holes":
+        living["polygon"] = {"outer": T.rect(2, 2, 8, 7)["outer"], "holes": _slits_as_holes()}
+    if how == "notches":
+        living["polygon"] = {"outer": _slits_as_notches()}
+    report = case.report()
+    row = _row(report, "export.clear_floor")
+    assert (row.status, row.measured) == (CheckStatus.FAIL, 1.0)
+    assert row.message.endswith(f": living ({take} m)")
+    assert _row(report, "space.living.area").status is CheckStatus.NOT_CHECKED
+
+
+def test_a_room_cut_into_small_shafts_is_still_a_room():
+    case = Case()
+    _before(case)
+    cells = [(x, y) for x in (2, 3, 4, 5) for y in (8, 9)]  # 8 shafts of 1 m², side by side
+    case.export["levels"][1]["spaces"] += [
+        T.room(f"cell-{n}", (x, y, x + 1, y + 1), None, kind="shaft")
+        for n, (x, y) in enumerate(cells)
+    ]
+    report = case.report()
+    unlisted = _row(report, "program.unlisted")
+    assert (unlisted.status, unlisted.measured) == (CheckStatus.FAIL, 8.0)
+    assert _row(report, "growth.room_count").measured == 12.0
+    assert _row(report, "growth.circulation_m2").measured == 50.0
+
+
+def test_shafts_that_stand_apart_count_as_floor_that_is_no_room():
+    """Six risers of 1 m², half a metre apart: no rooms, 6 m² more circulation."""
+    case = Case()
+    _before(case)
+    case.export["levels"][1]["spaces"] += [
+        T.room(f"riser-{n}", (x, 8, x + 1, 9), None, kind="shaft")
+        for n, x in enumerate((2, 3.5, 5, 6.5, 8, 9.5))
+    ]
+    report = case.report()
+    assert _row(report, "program.unlisted").status is CheckStatus.PASS
+    assert _row(report, "growth.room_count").measured == 4.0
+    share = _row(report, "site.circulation_share")
+    assert (share.status, share.measured) == (CheckStatus.FAIL, 0.3836)  # 56 of 146 m²
+    grown = _row(report, "growth.circulation_m2")
+    assert (grown.status, grown.measured) == (CheckStatus.FAIL, 56.0)
+
+
+def test_a_green_roof_must_lie_on_the_building():
+    case = Case()
+    upper = case.export["levels"][1]["outdoor"]
+    upper.append(
+        T.outdoor("roof", "green_roof", (2, 8, 12, 10), level_m=3.0)
+    )  # on the ground floor's roof
+    assert _row(case.report(), "export.outdoor").status is CheckStatus.PASS
+    upper[-1]["polygon"] = T.rect(10, 8, 14, 10)  # half of it past the building
+    row = _row(case.report(), "export.outdoor")
+    assert (row.status, row.measured) == (CheckStatus.FAIL, 4.0)
+    assert row.message.endswith(": roof (a green roof with no building under it, 4.00 m²)")
+    upper[-1]["kind"] = "terrace"  # a terrace may stand on the ground
+    assert _row(case.report(), "export.outdoor").status is CheckStatus.PASS
+
+
+def test_an_outdoor_surface_over_the_floor_below_is_not_misplaced():
+    case = Case()
+    T.space(case.export, "balcony")["polygon"] = T.rect(2, 8, 12, 10)  # a roof terrace
+    assert _row(case.report(), "export.outdoor").status is CheckStatus.PASS
+
+
+def test_levels_drawn_at_the_same_height_may_not_share_floor():
+    """The landing moved to a level of its own at the same height, reaching into the bedrooms."""
+    case = Case()
+    upper = case.export["levels"][1]
+    landing = next(s for s in upper["spaces"] if s["id"] == "landing")
+    upper["spaces"].remove(landing)
+    landing["polygon"] = T.rect(2, 5.5, 12, 8)
+    case.export["levels"].append(
+        {"key": "upper-b", "name": "Upper B", "floor_level_m": 3.0, "spaces": [landing]}
+    )
+    row = _row(case.report(), "export.overlap.upper")
+    assert (row.status, row.measured) == (CheckStatus.FAIL, 5.0)
+    assert row.message == (
+        "level upper: spaces share floor: bed-1 and landing (2.50 m²), bed-2 and landing (2.50 m²)"
+    )
+    case.export["levels"][2]["floor_level_m"] = 6.0  # a storey above: floors may stack
+    report = case.report()
+    assert _row(report, "export.overlap.upper").status is CheckStatus.PASS
+    assert _row(report, "export.overlap.upper-b").status is CheckStatus.PASS
+
+
+def test_an_export_judged_against_itself_has_not_been_compared():
+    case = Case()
+    case.previous = T.export_doc()  # the same content, the same study id
+    report = case.report()
+    row = _row(report, "growth.previous")
+    assert (row.status, row.code) == (CheckStatus.FAIL, CheckCode.PREVIOUS_STUDY)
+    assert row.message == "the previous export is this export itself: nothing was compared"
+    assert report.failed is True
+    assert report.export_sha256 == report.previous_sha256
+    T.space(case.previous, "lawn")["polygon"] = T.rect(12, 7, 22, 17.5)  # an earlier, larger lawn
+    report = case.report()
+    assert [c.id for c in report.checks if c.code is CheckCode.PREVIOUS_STUDY] == []
+    assert _row(report, "growth.lawn_m2").status is CheckStatus.FAIL
+
+
+def test_the_report_names_the_exports_it_judged_by_their_content():
+    case = Case()
+    report = case.report()
+    assert report.export_sha256 == T.export().digest()
+    assert (len(report.export_sha256), report.previous_sha256) == (64, None)
+    _before(case)
+    report = case.report()
+    assert report.previous_sha256 == T.export(case.previous).digest()
+    assert report.previous_sha256 != report.export_sha256
+    T.space(case.export, "lawn")["polygon"] = T.rect(12, 7, 22, 16.999)
+    assert case.report().export_sha256 != report.export_sha256

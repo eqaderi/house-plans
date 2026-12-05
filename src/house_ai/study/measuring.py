@@ -30,6 +30,10 @@ from house_ai.domain.study import (
 AREA_NOISE_M2 = 0.01
 #: Slack when testing whether a rectangle lies inside a room (m).
 FIT_SLACK_M = 1e-6
+#: A slit, notch or column narrower than twice this is not counted as a room's outline (m).
+OUTLINE_DETAIL_M = 0.25
+#: Levels whose floor levels differ by less than this share one floor (m).
+SAME_FLOOR_M = 0.01
 
 _SHARES = frozenset({Quantity.BUILT_AND_PAVED_SHARE, Quantity.CIRCULATION_SHARE})
 
@@ -52,11 +56,21 @@ def plate(level: StudyLevel) -> BaseGeometry:
     return unary_union([s.polygon.to_shapely() for s in level.spaces])
 
 
-def is_room(space: StudySpace) -> bool:
-    """A room, whatever its label says: a ``shaft`` above ``SHAFT_MAX_M2`` is one."""
-    if space.kind is SpaceKind.SHAFT:
-        return space.polygon.area_m2 > SHAFT_MAX_M2
-    return space.kind is SpaceKind.ROOM
+def room_ids(export: StudyExport) -> frozenset[str]:
+    """Ids of the spaces judged as rooms, whatever their labels say.
+
+    Shafts of a level that touch are one piece; a piece above ``SHAFT_MAX_M2`` is a room,
+    so a room cut into small shafts stays a room.
+    """
+    out = set()
+    for lv in export.levels:
+        out.update(s.id for s in lv.spaces if s.kind is SpaceKind.ROOM)
+        shafts = [(s.id, s.polygon.to_shapely()) for s in lv.spaces if s.kind is SpaceKind.SHAFT]
+        merged = unary_union([g.buffer(FIT_SLACK_M) for _, g in shafts])
+        for piece in getattr(merged, "geoms", [merged]):
+            if piece.area > SHAFT_MAX_M2 + AREA_NOISE_M2:
+                out.update(i for i, g in shafts if piece.intersects(g))
+    return frozenset(out)
 
 
 def site_parcel(export: StudyExport, targets: DesignTargets | None) -> Polygon2D:
@@ -98,8 +112,9 @@ def measure(export: StudyExport, parcel: Polygon2D | None = None) -> dict[Quanti
     lawn = _open_ground(outdoor, {OutdoorKind.LAWN}, hard, parcel)
     planted = _open_ground(outdoor, {OutdoorKind.LAWN, OutdoorKind.PLANTED}, hard, parcel)
     spaces = [s for lv in export.levels for s in lv.spaces]
+    rooms = room_ids(export)
     gross = sum(p.area for p in plates)
-    circulation = sum(s.polygon.area_m2 for s in spaces if s.kind is SpaceKind.CIRCULATION)
+    circulation = sum(s.polygon.area_m2 for s in spaces if s.id not in rooms)
     built_and_paved = hard.intersection(parcel).area
     return {
         Quantity.GROSS_FLOOR_AREA_M2: gross,
@@ -110,7 +125,7 @@ def measure(export: StudyExport, parcel: Polygon2D | None = None) -> dict[Quanti
         Quantity.PLANTED_M2: planted,
         Quantity.CIRCULATION_M2: circulation,
         Quantity.CIRCULATION_SHARE: circulation / gross if gross else 0.0,
-        Quantity.ROOM_COUNT: float(sum(1 for s in spaces if is_room(s))),
+        Quantity.ROOM_COUNT: float(len(rooms)),
     }
 
 
@@ -167,13 +182,37 @@ def wall_share(export: StudyExport) -> float | None:
     return 1.0 - sum(c for _, c in pairs) / grid if grid else None
 
 
-def overlaps(level: StudyLevel) -> list[tuple[str, str, float]]:
-    """Pairs of spaces on one level that share floor, with the shared area."""
+def overlaps(level: StudyLevel, export: StudyExport | None = None) -> list[tuple[str, str, float]]:
+    """Pairs of spaces that share floor, with the shared area: on this level and, given
+    the export, between this level and each later level drawn at the same floor level."""
+    pairs = list(combinations(level.spaces, 2))
+    if export is not None:
+        later = export.levels[export.levels.index(level) + 1 :]
+        same = [lv for lv in later if abs(lv.floor_level_m - level.floor_level_m) < SAME_FLOOR_M]
+        pairs += [(a, b) for lv in same for a in level.spaces for b in lv.spaces]
     out = []
-    for a, b in combinations(level.spaces, 2):
+    for a, b in pairs:
         shared = a.polygon.to_shapely().intersection(b.polygon.to_shapely()).area
         if shared > AREA_NOISE_M2:
             out.append((a.id, b.id, shared))
+    return out
+
+
+def misplaced_outdoor(export: StudyExport) -> list[tuple[str, str, float]]:
+    """Outdoor surfaces drawn where they cannot be, with the reason and the area:
+    on the floor of an indoor space of their own level, or, for a green roof, off the building."""
+    cover = unary_union([plate(lv) for lv in export.levels])
+    out = []
+    for lv in export.levels:
+        floor = plate(lv)
+        for o in lv.outdoor:
+            shape = o.polygon.to_shapely()
+            indoors = shape.intersection(floor).area
+            if indoors > AREA_NOISE_M2:
+                out.append((o.id, f"on indoor floor of level {lv.key}", indoors))
+            off = shape.difference(cover).area if o.kind is OutdoorKind.GREEN_ROOF else 0.0
+            if off > AREA_NOISE_M2:
+                out.append((o.id, "a green roof with no building under it", off))
     return out
 
 
@@ -202,20 +241,27 @@ def clear_outside_grid(export: StudyExport) -> list[tuple[str, float]]:
     return out
 
 
+def outline_length(polygon: ShapelyPolygon) -> float:
+    """Length of a room's outline with slits, notches and columns narrower than
+    ``2 x OUTLINE_DETAIL_M`` closed: they add length and no wall."""
+    d = OUTLINE_DETAIL_M
+    return polygon.buffer(d, join_style=2).buffer(-d, join_style=2).length
+
+
 def wall_take(space: StudySpace) -> float | None:
     """Floor the walls take per metre of the room's outline: (grid - clear) / outline, m."""
     if space.clear_polygon is None:
         return None
     grid = space.polygon.to_shapely()
-    return (grid.area - space.clear_polygon.area_m2) / grid.length
+    return (grid.area - space.clear_polygon.area_m2) / outline_length(grid)
 
 
 def unbelieved_clear(export: StudyExport, lo: float, hi: float) -> list[tuple[str, float]]:
     """Rooms whose clear polygon the walls do not explain: wall take outside ``lo``..``hi``."""
-    out = []
+    out, rooms = [], room_ids(export)
     for lv in export.levels:
         for s in lv.spaces:
-            take = wall_take(s) if is_room(s) else None
+            take = wall_take(s) if s.id in rooms else None
             if take is not None and not in_range(round(take, 3), lo, hi):
                 out.append((s.id, round(take, 3)))
     return out

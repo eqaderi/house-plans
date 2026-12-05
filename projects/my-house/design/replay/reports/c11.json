@@ -3,6 +3,8 @@
   "study_id": "c11",
   "project_id": "my-house",
   "previous_study_id": "c10",
+  "export_sha256": "29951e8acea93e55bdab4aef4e340663188004e1e15aae29d33dc2ba4d75f80f",
+  "previous_sha256": "ca5d60385e613b46590f343877c275b6069078b35fce176aa58a2a25f51f99e7",
   "measurements": [
     {
       "quantity": "gross_floor_area_m2",
@@ -42,13 +44,13 @@
     },
     {
       "quantity": "circulation_m2",
-      "value": 136.29,
+      "value": 139.2,
       "unit": "m²",
       "method": "measured"
     },
     {
       "quantity": "circulation_share",
-      "value": 0.2671,
+      "value": 0.2728,
       "unit": "share",
       "method": "measured"
     },
@@ -154,6 +156,20 @@
       "message": "every space and outdoor surface lies inside the parcel"
     },
     {
+      "id": "export.outdoor",
+      "code": "outdoor_misplaced",
+      "status": "pass",
+      "method": "measured",
+      "measured": 0.0,
+      "unit": "m²",
+      "limit_min": null,
+      "limit_max": null,
+      "limit_source": null,
+      "limit_status": null,
+      "confirmed_by": null,
+      "message": "no outdoor surface lies on indoor floor of its level, and every green roof lies on the building"
+    },
+    {
       "id": "export.clear_inside_grid",
       "code": "clear_outside_grid",
       "status": "pass",
@@ -256,14 +272,14 @@
       "code": "site_limit",
       "status": "not_checked",
       "method": "not_checked",
-      "measured": 0.2671,
+      "measured": 0.2728,
       "unit": "share",
       "limit_min": null,
       "limit_max": null,
       "limit_source": null,
       "limit_status": null,
       "confirmed_by": null,
-      "message": "not checked: 136.29 m² of the floor (26.7%) is labelled hall, stair or lift, and the targets set no limit on it; the label is the author's"
+      "message": "not checked: 139.2 m² of the floor (27.3%) is labelled hall, stair, lift or shaft, and the targets set no limit on it; the label is the author's"
     },
     {
       "id": "space.garage.present",
@@ -1418,14 +1434,14 @@
       "code": "growth",
       "status": "pass",
       "method": "measured",
-      "measured": 136.29,
+      "measured": 139.2,
       "unit": "m²",
       "limit_min": null,
       "limit_max": 145.28,
       "limit_source": "previous study c10",
       "limit_status": null,
       "confirmed_by": null,
-      "message": "circulation_m2 was 145.28 m² in c10 and is 136.29 m² now; it may not rise without the owner's word"
+      "message": "circulation_m2 was 145.28 m² in c10 and is 139.2 m² now; it may not rise without the owner's word"
     },
     {
       "id": "growth.cut_m3",
@@ -1470,5 +1486,5 @@
       "message": "lawn_m2 was 73.4 m² in c10 and is 55.35 m² now; it may not shrink without the owner's word"
     }
   ],
-  "result_line": "c11: 10 FAIL, 87 pass, 2 not checked. Limits: 0 confirmed by the owner, 24 agent inferences. Growth: checked against c10. Exploratory study: size, garden, rooms and growth only; no engineering check."
+  "result_line": "c11: 10 FAIL, 88 pass, 2 not checked. Limits: 0 confirmed by the owner, 24 agent inferences. Growth: checked against c10. Exploratory study: size, garden, rooms and growth only; no engineering check."
 }

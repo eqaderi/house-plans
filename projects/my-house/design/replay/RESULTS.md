@@ -12,7 +12,7 @@ What `house-ai study check` measured on each stored study, and every row that di
 | c09-1 | 451.8 | 236.76 | 60.4% | 109.08 | 109.08 | 33.4% | 23 | 259 | not reported | no clear polygons |
 | c09-2 | 463.02 | 240.5 | 60.4% | 109.08 | 109.08 | 32.0% | 23 | 259 | not reported | no clear polygons |
 | c10 | 459.16 | 246.62 | 60.7% | 73.4 | 120.78 | 31.6% | 24 | 228 | not reported | no clear polygons |
-| c11 | 510.29 | 241.1 | 68.7% | 55.35 | 91.33 | 26.7% | 29 | 397 | 77.3 | 11.6% |
+| c11 | 510.29 | 241.1 | 68.7% | 55.35 | 91.33 | 27.3% | 29 | 397 | 77.3 | 11.6% |
 
 Site limits: gross_floor_area_m2 at most 440; lawn_m2 at least 110.
 
@@ -20,14 +20,14 @@ Site limits: gross_floor_area_m2 at most 440; lawn_m2 at least 110.
 
 ### c08-1
 
-c08-1: 3 FAIL, 7 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
+c08-1: 3 FAIL, 8 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
 
 - **FAIL** `export.inside_parcel`: reach past the parcel boundary: t-low (2.35 m²), walk-s (1.88 m²)
 - **not checked** `export.clear_inside_grid`: not checked: no space in the export gives a clear polygon
 - **not checked** `export.clear_floor`: not checked: no space in the export gives a clear polygon
 - **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 525 m², outside the limit of at most 440 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big')
 - **FAIL** `site.lawn_m2`: lawn_m2 is 35.46 m², outside the limit of at least 110 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden)
-- **not checked** `site.circulation_share`: not checked: 182.16 m² of the floor (34.7%) is labelled hall, stair or lift, and the targets set no limit on it; the label is the author's
+- **not checked** `site.circulation_share`: not checked: 182.16 m² of the floor (34.7%) is labelled hall, stair, lift or shaft, and the targets set no limit on it; the label is the author's
 - **not checked** `space.garage.present`: not checked: Garage, 2 cars and workbench: the export maps no space to a target
 - **not checked** `space.office.present`: not checked: Quiet office: the export maps no space to a target
 - **not checked** `space.wc-road.present`: not checked: WC and shower by the office: the export maps no space to a target
@@ -54,14 +54,14 @@ c08-1: 3 FAIL, 7 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agen
 
 ### c08-2
 
-c08-2: 3 FAIL, 7 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
+c08-2: 3 FAIL, 8 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
 
 - **FAIL** `export.inside_parcel`: reach past the parcel boundary: t-low (0.92 m²), walk-s (1.28 m²)
 - **not checked** `export.clear_inside_grid`: not checked: no space in the export gives a clear polygon
 - **not checked** `export.clear_floor`: not checked: no space in the export gives a clear polygon
 - **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 523.85 m², outside the limit of at most 440 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big')
 - **FAIL** `site.lawn_m2`: lawn_m2 is 42.62 m², outside the limit of at least 110 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden)
-- **not checked** `site.circulation_share`: not checked: 176.18 m² of the floor (33.6%) is labelled hall, stair or lift, and the targets set no limit on it; the label is the author's
+- **not checked** `site.circulation_share`: not checked: 176.18 m² of the floor (33.6%) is labelled hall, stair, lift or shaft, and the targets set no limit on it; the label is the author's
 - **not checked** `space.garage.present`: not checked: Garage, 2 cars and workbench: the export maps no space to a target
 - **not checked** `space.office.present`: not checked: Quiet office: the export maps no space to a target
 - **not checked** `space.wc-road.present`: not checked: WC and shower by the office: the export maps no space to a target
@@ -88,14 +88,14 @@ c08-2: 3 FAIL, 7 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agen
 
 ### c08-3
 
-c08-3: 3 FAIL, 7 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
+c08-3: 3 FAIL, 8 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
 
 - **FAIL** `export.inside_parcel`: reach past the parcel boundary: t-low (2.35 m²), walk-s (1.88 m²)
 - **not checked** `export.clear_inside_grid`: not checked: no space in the export gives a clear polygon
 - **not checked** `export.clear_floor`: not checked: no space in the export gives a clear polygon
 - **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 553.43 m², outside the limit of at most 440 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big')
 - **FAIL** `site.lawn_m2`: lawn_m2 is 35.46 m², outside the limit of at least 110 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden)
-- **not checked** `site.circulation_share`: not checked: 181.94 m² of the floor (32.9%) is labelled hall, stair or lift, and the targets set no limit on it; the label is the author's
+- **not checked** `site.circulation_share`: not checked: 181.94 m² of the floor (32.9%) is labelled hall, stair, lift or shaft, and the targets set no limit on it; the label is the author's
 - **not checked** `space.garage.present`: not checked: Garage, 2 cars and workbench: the export maps no space to a target
 - **not checked** `space.office.present`: not checked: Quiet office: the export maps no space to a target
 - **not checked** `space.wc-road.present`: not checked: WC and shower by the office: the export maps no space to a target
@@ -122,13 +122,13 @@ c08-3: 3 FAIL, 7 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agen
 
 ### c09-1
 
-c09-1: 2 FAIL, 8 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
+c09-1: 2 FAIL, 9 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
 
 - **not checked** `export.clear_inside_grid`: not checked: no space in the export gives a clear polygon
 - **not checked** `export.clear_floor`: not checked: no space in the export gives a clear polygon
 - **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 451.8 m², outside the limit of at most 440 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big')
 - **FAIL** `site.lawn_m2`: lawn_m2 is 109.08 m², outside the limit of at least 110 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden)
-- **not checked** `site.circulation_share`: not checked: 150.68 m² of the floor (33.4%) is labelled hall, stair or lift, and the targets set no limit on it; the label is the author's
+- **not checked** `site.circulation_share`: not checked: 150.68 m² of the floor (33.4%) is labelled hall, stair, lift or shaft, and the targets set no limit on it; the label is the author's
 - **not checked** `space.garage.present`: not checked: Garage, 2 cars and workbench: the export maps no space to a target
 - **not checked** `space.office.present`: not checked: Quiet office: the export maps no space to a target
 - **not checked** `space.wc-road.present`: not checked: WC and shower by the office: the export maps no space to a target
@@ -155,13 +155,13 @@ c09-1: 2 FAIL, 8 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agen
 
 ### c09-2
 
-c09-2: 2 FAIL, 8 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
+c09-2: 2 FAIL, 9 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
 
 - **not checked** `export.clear_inside_grid`: not checked: no space in the export gives a clear polygon
 - **not checked** `export.clear_floor`: not checked: no space in the export gives a clear polygon
 - **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 463.02 m², outside the limit of at most 440 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big')
 - **FAIL** `site.lawn_m2`: lawn_m2 is 109.08 m², outside the limit of at least 110 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden)
-- **not checked** `site.circulation_share`: not checked: 148.2 m² of the floor (32.0%) is labelled hall, stair or lift, and the targets set no limit on it; the label is the author's
+- **not checked** `site.circulation_share`: not checked: 148.2 m² of the floor (32.0%) is labelled hall, stair, lift or shaft, and the targets set no limit on it; the label is the author's
 - **not checked** `space.garage.present`: not checked: Garage, 2 cars and workbench: the export maps no space to a target
 - **not checked** `space.office.present`: not checked: Quiet office: the export maps no space to a target
 - **not checked** `space.wc-road.present`: not checked: WC and shower by the office: the export maps no space to a target
@@ -188,13 +188,13 @@ c09-2: 2 FAIL, 8 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agen
 
 ### c10
 
-c10: 2 FAIL, 8 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
+c10: 2 FAIL, 9 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
 
 - **not checked** `export.clear_inside_grid`: not checked: no space in the export gives a clear polygon
 - **not checked** `export.clear_floor`: not checked: no space in the export gives a clear polygon
 - **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 459.16 m², outside the limit of at most 440 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big')
 - **FAIL** `site.lawn_m2`: lawn_m2 is 73.4 m², outside the limit of at least 110 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden)
-- **not checked** `site.circulation_share`: not checked: 145.28 m² of the floor (31.6%) is labelled hall, stair or lift, and the targets set no limit on it; the label is the author's
+- **not checked** `site.circulation_share`: not checked: 145.28 m² of the floor (31.6%) is labelled hall, stair, lift or shaft, and the targets set no limit on it; the label is the author's
 - **not checked** `space.garage.present`: not checked: Garage, 2 cars and workbench: the export maps no space to a target
 - **not checked** `space.office.present`: not checked: Quiet office: the export maps no space to a target
 - **not checked** `space.wc-road.present`: not checked: WC and shower by the office: the export maps no space to a target
@@ -221,11 +221,11 @@ c10: 2 FAIL, 8 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent 
 
 ### c11
 
-c11: 10 FAIL, 87 pass, 2 not checked. Limits: 0 confirmed by the owner, 24 agent inferences. Growth: checked against c10. Exploratory study: size, garden, rooms and growth only; no engineering check.
+c11: 10 FAIL, 88 pass, 2 not checked. Limits: 0 confirmed by the owner, 24 agent inferences. Growth: checked against c10. Exploratory study: size, garden, rooms and growth only; no engineering check.
 
 - **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 510.29 m², outside the limit of at most 440 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big')
 - **FAIL** `site.lawn_m2`: lawn_m2 is 55.35 m², outside the limit of at least 110 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden)
-- **not checked** `site.circulation_share`: not checked: 136.29 m² of the floor (26.7%) is labelled hall, stair or lift, and the targets set no limit on it; the label is the author's
+- **not checked** `site.circulation_share`: not checked: 139.2 m² of the floor (27.3%) is labelled hall, stair, lift or shaft, and the targets set no limit on it; the label is the author's
 - **FAIL** `space.master.area`: Master bedroom: 29.52 m² (to the grid lines), outside 21 to 23 m² (agent inference, not confirmed by the owner; source: stmt-031: master bedroom about 22 m²; rule 6.5: on the main floor)
 - **FAIL** `space.grandparents.area`: Grandparents' room: 29.86 m² (to the grid lines), outside 21 to 23 m² (agent inference, not confirmed by the owner; source: stmt-031: grandparents' room about 22 m²; rule 6.7: a grandparents' suite)
 - **FAIL** `program.unlisted`: rooms that answer to no target (a room nobody asked for needs the owner's word): bulk, gwalk, store-s, tanks

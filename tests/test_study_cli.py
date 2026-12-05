@@ -103,9 +103,11 @@ def test_check_passes_the_clean_twin_and_shows_the_result_line_first(files, caps
     assert main(["study", "check", files["export"], "--targets", files["targets"]]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert lines[0].startswith(
-        "twin: 0 FAIL, 32 pass, 0 not checked. Limits: 0 confirmed by the owner"
+        "twin: 0 FAIL, 33 pass, 0 not checked. Limits: 0 confirmed by the owner"
     )
     assert "  floor area by level: ground 80 m², upper 60 m² (measured)" in lines
+    assert lines[1] == f"Export sha256: {T.export().digest()}"
+    assert not [line for line in lines if line.startswith("Previous export")]
     assert "  lawn_m2: 96 m² (measured)" in lines
     assert "  built_and_paved_share: 21.4% (measured)" in lines
     assert "  cut_m3: 120 m³ (inferred)" in lines
@@ -122,7 +124,7 @@ def test_check_exits_1_on_a_fail_and_lists_fails_first(tmp_path, files, capsys):
     export = _write(tmp_path, "bad.json", doc)
     assert main(["study", "check", export, "--targets", files["targets"]]) == 1
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0].startswith("twin: 1 FAIL, 30 pass, 1 not checked.")
+    assert lines[0].startswith("twin: 1 FAIL, 31 pass, 1 not checked.")
     checks = lines[lines.index("Checks:") + 1 :]
     assert (
         checks[0]
@@ -148,7 +150,7 @@ def test_check_writes_the_report_and_prints_json(tmp_path, files, capsys):
     printed = capsys.readouterr().out
     assert printed == out_file.read_text(encoding="utf-8")
     report = StudyReport.model_validate_json(printed)
-    assert (report.study_id, report.failed, len(report.checks)) == ("twin", False, 32)
+    assert (report.study_id, report.failed, len(report.checks)) == ("twin", False, 33)
     assert report.floor_area_by_level_m2 == {"ground": 80.0, "upper": 60.0}
     assert printed == report_json(report)
 
@@ -194,6 +196,19 @@ def test_check_looks_cited_statements_up_in_the_project(tmp_path, files, capsys)
     )
     assert "Limits: 1 confirmed by the owner, 8 agent inferences." in out
 
+    # Only what the owner said counts: a statement recorded as stated by an agent does not.
+    add = ["statement", "add", str(project), "--subject", "lawn", "--words", "90 is fine"]
+    assert main([*add, "--stated-by", "agent", "--channel", "x", "--actor", "agent:codex"]) == 0
+    _limit(doc, "lawn_m2")["basis"] = T.owner("rule b", "stmt-002")
+    by_agent = _write(tmp_path, "by_agent.json", doc)
+    capsys.readouterr()
+    assert main(["study", "check", files["export"], "--targets", by_agent,
+                 "--project", str(project)]) == 1  # fmt: skip
+    out = capsys.readouterr().out
+    assert "targets cite owner statements that are not on record: stmt-002" in out
+    assert "Limits: 0 confirmed by the owner, 1 citing an owner statement that is not" in out
+    _limit(doc, "lawn_m2")["basis"] = T.owner("rule b", "stmt-001")
+
     sheet = ["study", "feasibility", cited]
     assert main(sheet) == 0
     assert (
@@ -229,6 +244,7 @@ def test_bad_files_are_refused_with_a_usage_exit(tmp_path, files, capsys):
     assert "INVALID" in capsys.readouterr().out
 
 
+@pytest.mark.filterwarnings("ignore::RuntimeWarning")  # the 1e200 m room overflows in shapely
 def test_input_that_cannot_be_read_is_a_usage_error_not_a_fail(tmp_path, files, capsys):
     """Exit 1 means the judge found a FAIL or the sheet a conflict; bad input is exit 2."""
     check = ["study", "check", files["export"], "--targets", files["targets"]]
@@ -257,6 +273,16 @@ def test_input_that_cannot_be_read_is_a_usage_error_not_a_fail(tmp_path, files, 
     assert main([*check, "--out", str(missing)]) == 2
     assert capsys.readouterr().out.strip() == f"no such folder for --out: {missing.parent}"
     assert not missing.parent.exists()
+    assert main([*check, "--out", str(tmp_path)]) == 2
+    assert capsys.readouterr().out.strip() == f"--out is a folder, not a file: {tmp_path}"
+
+    doc = T.export_doc()
+    doc["levels"][1]["spaces"].append(T.room("vast", (0, 0, 1e200, 1e200), None, kind="shaft"))
+    vast = _write(tmp_path, "vast.json", doc)
+    assert main(["study", "check", vast, "--targets", files["targets"]]) == 2
+    assert capsys.readouterr().out.startswith(f"UNMEASURABLE {vast}")
+    assert main(["study", "feasibility", files["targets"], "--precedent", vast]) == 2
+    assert capsys.readouterr().out.startswith("UNMEASURABLE: a study on record")
 
 
 def _tree(root) -> dict[str, bytes]:
@@ -276,7 +302,12 @@ def test_the_study_commands_store_nothing(tmp_path, files, monkeypatch, capsys):
     before = _tree(tmp_path)
     assert len(before) > 3  # the two input files and the project record
     check = ["study", "check", files["export"], "--targets", files["targets"]]
-    assert main([*check, "--previous", files["export"], "--project", str(project)]) == 0
+    earlier = T.export_doc()
+    earlier["study_id"] = "twin-before"
+    previous = _write(tmp_path, "previous.json", earlier)
+    before = _tree(tmp_path)
+    assert main([*check, "--previous", previous, "--project", str(project)]) == 0
+    assert f"Previous export sha256: {T.export(earlier).digest()}" in capsys.readouterr().out
     sheet = ["study", "feasibility", files["targets"], "--precedent", files["export"]]
     assert main([*sheet, "--project", str(project)]) == 0
     assert _tree(tmp_path) == before

@@ -176,7 +176,7 @@ export interface ChangeRequest {
 export type ChangeRequestKind = "modify" | "alternatives" | "restart_from_program" | "combine" | "other";
 
 /** Every kind of check the judge makes. Each has a seeded twin in the tests. */
-export type CheckCode = "parcel" | "spaces_overlap" | "outside_parcel" | "clear_outside_grid" | "wall_take" | "unknown_target" | "wrong_kind" | "target_source" | "site_limit" | "space_area" | "space_clear_rectangle" | "space_count" | "space_missing" | "space_level" | "space_unlisted" | "previous_study" | "growth";
+export type CheckCode = "parcel" | "spaces_overlap" | "outside_parcel" | "outdoor_misplaced" | "clear_outside_grid" | "wall_take" | "unknown_target" | "wrong_kind" | "target_source" | "site_limit" | "space_area" | "space_clear_rectangle" | "space_count" | "space_missing" | "space_level" | "space_unlisted" | "previous_study" | "growth";
 
 export type CheckStatus = "pass" | "fail" | "not_checked";
 
@@ -1502,8 +1502,10 @@ export interface StudyExport {
 /** The judge's report on one study export. Exploratory: it passes no gate. */
 export interface StudyReport {
   checks: StudyCheck[];
+  export_sha256?: string | null;
   floor_area_by_level_m2?: Record<string, number>;
   measurements: Measurement[];
+  previous_sha256?: string | null;
   previous_study_id?: string | null;
   project_id: string;
   result_line: string;

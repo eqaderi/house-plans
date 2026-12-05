@@ -21,6 +21,9 @@ from house_ai.study import FeasibilitySheet, feasibility, judge
 
 from .exit_codes import EXIT_FAIL, EXIT_OK, EXIT_USAGE
 
+#: Who a statement must be stated by to count as the owner's word.
+OWNER = "owner"
+
 _WORD = {CheckStatus.PASS: "pass", CheckStatus.FAIL: "FAIL", CheckStatus.NOT_CHECKED: "not checked"}
 
 
@@ -52,7 +55,8 @@ def _statement_ids(project: str | None) -> frozenset[str] | None:
     folder = resolve_project_dir(project)
     if not (folder / "project.json").is_file():
         raise _BadFile(f"no such project: {project}")
-    return frozenset(st.id for st in owner_statements(ProjectStore(folder)))
+    statements = owner_statements(ProjectStore(folder))
+    return frozenset(st.id for st in statements if st.stated_by == OWNER)
 
 
 def report_json(report: StudyReport) -> str:
@@ -94,7 +98,10 @@ def render_sheet(sheet: FeasibilitySheet) -> str:
 
 
 def render_report(report: StudyReport) -> str:
-    out = [report.result_line, "", "Measured:"]
+    out = [report.result_line, f"Export sha256: {report.export_sha256}"]
+    if report.previous_sha256:
+        out.append(f"Previous export sha256: {report.previous_sha256}")
+    out += ["", "Measured:"]
     for m in report.measurements:
         value = f"{m.value:.1%}" if m.unit == "share" else f"{m.value:g} {m.unit}"
         out.append(f"  {m.quantity.value}: {value} ({m.method.value})")
@@ -120,7 +127,11 @@ def cmd_study_feasibility(args: argparse.Namespace) -> int:
     except _BadFile as exc:
         print(exc)
         return EXIT_USAGE
-    sheet = feasibility(targets, precedents, statements)
+    try:
+        sheet = feasibility(targets, precedents, statements)
+    except ValidationError as exc:  # a measurement that is not a finite number
+        print(f"UNMEASURABLE: a study on record gives a number that is not finite\n{exc}")
+        return EXIT_USAGE
     _out(sheet.model_dump_json(indent=2) if args.json else render_sheet(sheet))
     return EXIT_FAIL if sheet.conflicts else EXIT_OK
 
@@ -133,10 +144,15 @@ def cmd_study_check(args: argparse.Namespace) -> int:
         statements = _statement_ids(args.project)
         if args.out and not Path(args.out).resolve().parent.is_dir():
             raise _BadFile(f"no such folder for --out: {Path(args.out).parent}")
+        if args.out and Path(args.out).is_dir():
+            raise _BadFile(f"--out is a folder, not a file: {args.out}")
+        try:
+            report = judge(export, targets, previous, statements)
+        except ValidationError as exc:  # a measurement that is not a finite number
+            raise _BadFile(f"UNMEASURABLE {args.export}\n{exc}") from exc
     except _BadFile as exc:
         print(exc)
         return EXIT_USAGE
-    report = judge(export, targets, previous, statements)
     text = report_json(report)
     if args.out:
         Path(args.out).write_text(text, encoding="utf-8")

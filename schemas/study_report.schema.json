@@ -6,6 +6,7 @@
         "parcel",
         "spaces_overlap",
         "outside_parcel",
+        "outdoor_misplaced",
         "clear_outside_grid",
         "wall_take",
         "unknown_target",
@@ -238,6 +239,18 @@
       "title": "Checks",
       "type": "array"
     },
+    "export_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Export Sha256"
+    },
     "floor_area_by_level_m2": {
       "additionalProperties": {
         "type": "number"
@@ -251,6 +264,18 @@
       },
       "title": "Measurements",
       "type": "array"
+    },
+    "previous_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Previous Sha256"
     },
     "previous_study_id": {
       "anyOf": [

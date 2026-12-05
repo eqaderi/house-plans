@@ -127,9 +127,8 @@ def test_a_shaft_above_one_square_metre_counts_as_a_room():
     ]
     export = T.export(doc)
     assert M.measure(export)[Quantity.ROOM_COUNT] == 5.0
-    kinds = {s.id: M.is_room(s) for lv in export.levels for s in lv.spaces}
-    assert kinds == {"living": True, "kitchen": True, "hall": False, "bed-1": True,
-                     "bed-2": True, "landing": False, "riser": False, "tank": True}  # fmt: skip
+    assert M.room_ids(export) == {"living", "kitchen", "bed-1", "bed-2", "tank"}
+    assert M.measure(export)[Quantity.CIRCULATION_M2] == 51.0  # the riser is no room
 
 
 def test_the_floor_walls_take_per_metre_of_outline():
@@ -259,3 +258,47 @@ def test_a_polygon_along_the_axes_is_told_from_a_slanted_one():
     assert M.along_the_axes(Polygon([(0, 0), (6, 0), (6, 2), (2, 2), (2, 6), (0, 6)])) is True
     assert M.along_the_axes(Polygon([(5, 2), (8, 5), (5, 8), (2, 5)])) is False
     assert M.along_the_axes(box(0, 0, 4, 4).difference(Polygon([(1, 1), (2, 1), (1, 2)]))) is False
+
+
+def test_slits_notches_and_thin_columns_add_no_outline():
+    room = box(2, 2, 8, 7)
+    assert M.outline_length(room) == pytest.approx(22.0, abs=1e-6)
+    slit = box(2.3, 2.2, 7.7, 2.2001)
+    assert room.difference(slit).length == pytest.approx(32.8, abs=1e-3)  # as drawn
+    assert M.outline_length(room.difference(slit)) == pytest.approx(22.0, abs=1e-3)
+    notch = box(2, 2.2, 7.7, 2.2001)  # cut in from the side
+    assert M.outline_length(room.difference(notch)) == pytest.approx(22.0, abs=1e-3)
+    thin_column = box(4, 4, 4.4, 4.4)  # 0.4 m: under half a metre
+    assert M.outline_length(room.difference(thin_column)) == pytest.approx(22.0, abs=1e-3)
+    column = box(4, 4, 5, 5)  # 1 m: its sides are outline
+    assert M.outline_length(room.difference(column)) == pytest.approx(26.0, abs=1e-3)
+    ell = Polygon([(0, 0), (6, 0), (6, 2), (2, 2), (2, 6), (0, 6)])  # a real L keeps its outline
+    assert M.outline_length(ell) == pytest.approx(24.0, abs=1e-6)
+
+
+def test_outdoor_surfaces_drawn_where_they_cannot_be():
+    assert M.misplaced_outdoor(T.export()) == []
+    doc = T.export_doc()
+    T.space(doc, "terrace")["polygon"] = T.rect(10, 2, 15, 7)  # 2 m into the kitchen
+    doc["levels"][1]["outdoor"].append(T.outdoor("roof", "green_roof", (10, 8, 14, 10)))
+    found = [(i, why, round(a, 2)) for i, why, a in M.misplaced_outdoor(T.export(doc))]
+    assert found == [
+        ("terrace", "on indoor floor of level ground", 10.0),
+        ("roof", "a green roof with no building under it", 4.0),
+    ]
+
+
+def test_overlaps_between_levels_at_one_height():
+    doc = T.export_doc()
+    doc["levels"].append({"key": "annex", "name": "Annex", "floor_level_m": 0.004,
+                          "spaces": [T.room("den", (11, 2, 14, 6), None)]})  # fmt: skip
+    export = T.export(doc)
+    ground = export.levels[0]
+    assert M.overlaps(ground) == []  # within the level
+    assert [(a, b, round(x, 2)) for a, b, x in M.overlaps(ground, export)] == [
+        ("kitchen", "den", 4.0)
+    ]
+    assert M.overlaps(export.levels[1], export) == []  # the upper level is 3 m higher
+    assert M.overlaps(export.levels[2], export) == []  # counted once, under the first level
+    doc["levels"][2]["floor_level_m"] = 0.02
+    assert M.overlaps(T.export(doc).levels[0], T.export(doc)) == []

@@ -5,11 +5,17 @@ export and the owner statements on record. The author still writes the export; w
 judge does about that (ADR 0036):
 
 - land is measured on the targets' parcel, and an export that draws another one FAILs;
-- a label does not take a space out of the room checks: an oversized ``shaft`` is judged
-  as a room, floor labelled circulation is held to a limit or shown as not checked, and
-  a space answers a target only when it is the kind of place the target asks for;
+- a label does not take a space out of the room checks: shafts that touch and exceed
+  1 m² are judged as a room, floor that is no room is held to a limit or shown as not
+  checked, and a space answers a target only when it is the kind of place the target
+  asks for;
+- an outdoor surface cannot lie on indoor floor of its level, nor a green roof off the
+  building;
 - a clear polygon is believed only when walls can explain it;
-- a target counts as the owner's only when the statement it cites is on record.
+- a target counts as the owner's only when the statement it cites is on record;
+- an export judged against itself has not been compared.
+
+ADR 0036 decision 3 also lists what the judge cannot find from polygons.
 """
 
 from __future__ import annotations
@@ -64,8 +70,9 @@ def judge(
     """
     parcel = M.site_parcel(export, targets)
     values = M.quantities(export, parcel)
+    rooms = M.room_ids(export)
     unbelieved = _unbelieved_clear(export, targets)
-    wrong = _wrong_kind(export, targets)
+    wrong = _wrong_kind(export, targets, rooms)
     checks = [
         *_parcel(export, targets, previous),
         *_export_checks(export, targets, parcel, unbelieved, wrong),
@@ -75,7 +82,7 @@ def judge(
             for lim in targets.site_limits
         ),
         *_unlimited_labels(targets, values),
-        *_program(export, targets, statement_ids, set(unbelieved or ()), set(wrong)),
+        *_program(export, targets, statement_ids, rooms, set(unbelieved or ()), set(wrong)),
         *_previous_study(export, previous),
         *(_growth(export, previous, targets, statement_ids) if previous is not None else []),
     ]
@@ -83,6 +90,8 @@ def judge(
         study_id=export.study_id,
         project_id=targets.project_id,
         previous_study_id=previous.study_id if previous is not None else None,
+        export_sha256=export.digest(),
+        previous_sha256=previous.digest() if previous is not None else None,
         measurements=M.measurements(export, parcel),
         floor_area_by_level_m2=M.floor_area_by_level(export),
         checks=checks,
@@ -139,7 +148,7 @@ def _row(id_: str, code: CheckCode, ok: bool, message: str, **fields) -> StudyCh
 
 
 def _declared(id_: str, code: CheckCode, ok: bool, message: str, **fields) -> StudyCheck:
-    """A row that rests on a label or a room mapping the author declared."""
+    """A row that rests on the room mapping the author declared, not on a measurement."""
     return _row(id_, code, ok, message, method=ClaimStatus.INFERRED, **fields)
 
 
@@ -235,7 +244,7 @@ def _export_checks(
 ) -> list[StudyCheck]:
     rows = []
     for lv in export.levels:
-        pairs = M.overlaps(lv)
+        pairs = M.overlaps(lv, export)
         shared = round(sum(a for _, _, a in pairs), 2)
         listed = ", ".join(f"{a} and {b} ({area:.2f} m²)" for a, b, area in pairs)
         rows.append(
@@ -260,6 +269,21 @@ def _export_checks(
             if beyond
             else "every space and outdoor surface lies inside the parcel",
             measured=round(sum(a for _, a in beyond), 2),
+            unit="m²",
+        )
+    )
+    misplaced = M.misplaced_outdoor(export)
+    rows.append(
+        _row(
+            "export.outdoor",
+            CheckCode.OUTDOOR_MISPLACED,
+            not misplaced,
+            "outdoor surfaces drawn where they cannot be: "
+            + ", ".join(f"{i} ({why}, {a:.2f} m²)" for i, why, a in misplaced)
+            if misplaced
+            else "no outdoor surface lies on indoor floor of its level, and every green roof "
+            "lies on the building",
+            measured=round(sum(a for _, _, a in misplaced), 2),
             unit="m²",
         )
     )
@@ -350,7 +374,9 @@ def _clear_floor(
     )
 
 
-def _wrong_kind(export: StudyExport, targets: DesignTargets) -> dict[str, str]:
+def _wrong_kind(
+    export: StudyExport, targets: DesignTargets, rooms: frozenset[str]
+) -> dict[str, str]:
     """Spaces mapped to a target of another kind of place, with the reason in words."""
     by_id = {t.id: t for t in targets.spaces}
     out = {}
@@ -362,7 +388,7 @@ def _wrong_kind(export: StudyExport, targets: DesignTargets) -> dict[str, str]:
         if t.place is TargetPlace.INDOOR:
             if outdoor:
                 out[x.id] = f"{x.id} is an outdoor surface ({x.kind.value}); {t.id} is a room"
-            elif not M.is_room(x):
+            elif x.id not in rooms:
                 out[x.id] = f"{x.id} is labelled {x.kind.value}; {t.id} is a room"
         elif not outdoor:
             out[x.id] = f"{x.id} is indoor floor; {t.id} is an outdoor place"
@@ -433,7 +459,7 @@ def _site_limit(
 
 
 def _unlimited_labels(targets: DesignTargets, values: dict[Quantity, float]) -> list[StudyCheck]:
-    """Floor the author labelled hall, stair or lift, when no target limits it: in view."""
+    """Floor the author labelled as no room, when no target limits it: in view."""
     limited = {lim.quantity for lim in targets.site_limits}
     area = values[Quantity.CIRCULATION_M2]
     if area == 0 or limited & {Quantity.CIRCULATION_SHARE, Quantity.CIRCULATION_M2}:
@@ -443,8 +469,8 @@ def _unlimited_labels(targets: DesignTargets, values: dict[Quantity, float]) -> 
         _skip(
             "site.circulation_share",
             CheckCode.SITE_LIMIT,
-            f"{area:g} m² of the floor ({share:.1%}) is labelled hall, stair or lift, and the "
-            "targets set no limit on it; the label is the author's",
+            f"{area:g} m² of the floor ({share:.1%}) is labelled hall, stair, lift or shaft, "
+            "and the targets set no limit on it; the label is the author's",
             measured=share,
             unit="share",
         )
@@ -456,6 +482,7 @@ def _program(
     export: StudyExport,
     targets: DesignTargets,
     statements: Statements,
+    rooms: frozenset[str],
     unbelieved: set[str],
     wrong: set[str],
 ) -> list[StudyCheck]:
@@ -487,7 +514,7 @@ def _program(
     for t in targets.spaces:
         rows += _target_rows(t, mapped.get(t.id, []), statements, unbelieved)
     unlisted = sorted(
-        (s.id, s) for lv in export.levels for s in lv.spaces if M.is_room(s) and s.target is None
+        (s.id, s) for lv in export.levels for s in lv.spaces if s.id in rooms and s.target is None
     )
     rows.append(
         _declared(
@@ -509,8 +536,8 @@ def _unlisted_name(s: StudySpace) -> str:
     if s.kind.value == "room":
         return s.id
     return (
-        f"{s.id} (labelled {s.kind.value}, {s.polygon.area_m2:.2f} m²: above "
-        f"{SHAFT_MAX_M2:g} m² it is judged as a room)"
+        f"{s.id} (labelled {s.kind.value}, {s.polygon.area_m2:.2f} m²: a shaft or shafts that "
+        f"touch, above {SHAFT_MAX_M2:g} m², are judged as a room)"
     )
 
 
@@ -666,6 +693,9 @@ def _previous_study(export: StudyExport, previous: StudyExport | None) -> list[S
     """Whether the previous export given is the study this one says it revises, or an
     earlier export of this study itself (a fix round)."""
     id_, code = "growth.previous", CheckCode.PREVIOUS_STUDY
+    if previous is not None and previous.digest() == export.digest():
+        message = "the previous export is this export itself: nothing was compared"
+        return [_row(id_, code, False, message)]
     if export.revises is None:
         return []
     given = previous.study_id if previous is not None else None

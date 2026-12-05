@@ -352,16 +352,18 @@ and must be the owner's.
 the id of the study it `revises`, and, per level, `spaces` (kind `room`,
 `circulation` or `shaft`; polygon to the grid lines; optional clear polygon;
 the `target` it answers to) and `outdoor` surfaces (kind `terrace`, `paved`,
-`stair`, `lawn`, `planted` or `green_roof`). A `shaft` above 1 m² is judged as a
-room. `reported` holds only the quantities the judge cannot measure from
+`stair`, `lawn`, `planted` or `green_roof`). Shafts that touch are one piece; a
+piece above 1 m² is judged as a room, smaller shafts count as circulation.
+`reported` holds only the quantities the judge cannot measure from
 polygons (`cut_m3`, `fill_m3`, `retaining_wall_m`); a measured quantity there
 is refused.
 
-`StudyReport` (`study_report`): `measurements`, `floor_area_by_level_m2` and one
-`StudyCheck` per check. A check has a `CheckCode`, a status (`pass`, `fail`,
-`not_checked`), its method as a `ClaimStatus` (`measured` from polygons or
-looked up in the record, `inferred` when it rests on the author's number, label
-or room mapping, `not_checked` with the reason), the measured value, the limit,
+`StudyReport` (`study_report`): the SHA-256 of the export judged and of the
+previous export, `measurements`, `floor_area_by_level_m2` and one `StudyCheck`
+per check. A check has a `CheckCode`, a status (`pass`, `fail`,
+`not_checked`), its method as a `ClaimStatus` (`measured` from the polygons as
+the export labels them or looked up in the record, `inferred` when it rests on
+the author's number or on the room mapping alone, `not_checked` with the reason), the measured value, the limit,
 and the limit's source and standing. No field of an export or of the targets
 states a check's status; ADR 0036 decision 3 lists how the judge bounds what an
 export can claim. `result_line` is the one line a study is shown with: the

@@ -107,8 +107,8 @@ assumptions:
     value: 0.116
     basis: {source: "measured by the judge on C11: 11.6 % of the rooms' area to the grid lines is wall (replay/RESULTS.md); C11 is the only stored study with clear polygons", status: assumption}
   circulation_share_min:
-    value: 0.267
-    basis: {source: "the lowest share the judge measured on a stored study: C11 26.7 %; C08 to C10 are 31.6 to 34.7 % (replay/RESULTS.md)", status: assumption}
+    value: 0.273
+    basis: {source: "the lowest share the judge measured on a stored study, halls, stairs, lift and riser shafts together: C11 27.3 %; C08 to C10 are 31.6 to 34.7 % (replay/RESULTS.md)", status: assumption}
   unusable_land_m2:
     value: 52.4
     basis: {source: "the site record's setback envelope (site v3, an inference: reviews/CONFIRM-SITE.md): 547.57 m² of the 600.0 m² parcel lies inside the 1 m setbacks, so 52.4 m² does not; rule 4.7 keeps house, terraces and paths out of the setbacks", note: "Whether lawn may lie in the setbacks is not stated; the sheet counts them as neither building nor lawn.", status: assumption}

@@ -57,9 +57,9 @@ A design study is a design typed by hand in `projects/<project>/design/<study>/`
 
 6. **Review** by two fresh agents who did not write the study.
    - A house designer reads the drawings.
-   - An **export auditor** holds `study.json` against the drawings, then audits the study's own checks. The export is the one input of the judge the author writes, so the auditor reports every difference: a space drawn and missing from the export, an outline or a clear polygon that is not the one drawn, a `kind` the drawing contradicts (a store is a `room`), a `target` that is not the room the drawing labels, a parcel that is not the targets' parcel. For the study's own checks: can each one fail, and do the page's numbers match `judge.json`.
+   - An **export auditor** holds `study.json` against the drawings, then audits the study's own checks. The export is the one input of the judge the author writes, so the auditor reports every difference: a space drawn and missing from the export, an outline or a clear polygon that is not the one drawn, a `kind` the drawing contradicts (a store is a `room`; paving is not `lawn` or `planted`), a level at another height than drawn, a `target` that is not the room the drawing labels, a parcel that is not the targets' parcel. For the study's own checks: can each one fail, and do the page's numbers match `judge.json`.
 
-   Done when both reports are in and every difference the auditor found is corrected in the export script.
+   Done when both reports are in, each quoting the `export_sha256` of the `judge.json` it read, and every difference the auditor found is corrected in the export script.
 
 7. **Fix round.** Keep the export the reviewers saw, then fix, export and judge against it.
    ```bash
@@ -67,7 +67,7 @@ A design study is a design typed by hand in `projects/<project>/design/<study>/`
    .venv/bin/house-ai study check <study>/study.json --targets projects/<project>/design/targets.yaml \
      --previous <study>/study.reviewed.json --project <project> --out <study>/judge.json
    ```
-   Done when every finding is fixed or stated on the page, the result line reads `Growth: checked against <study id>`, and every `growth.*` row is `pass` or shown to the owner as a `FAIL`.
+   Done when every finding is fixed or stated on the page, the result line reads `Growth: checked against <study id>`, `previous_sha256` in `judge.json` is the digest the reviewers quoted, and every `growth.*` row is `pass` or shown to the owner as a `FAIL`.
 
 ## Required validations
 - The page opens with the judge's `result_line`, unchanged, and lists every `FAIL` and `not checked` row.

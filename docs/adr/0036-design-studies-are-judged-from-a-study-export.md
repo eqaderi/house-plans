@@ -44,27 +44,45 @@ import them.
    the previous export it applies the no-growth rule, and given the owner statements on
    record it verifies every statement the targets cite. No field of an export or of the
    targets states a result. A row's method is a `ClaimStatus`: `measured` when the
-   judge computed it from geometry or looked it up in the record, `inferred` when it
-   rests on a number, a label or a room mapping the author declared, `not_checked`
-   with a reason when the inputs lack what the check needs. Values are compared as the
-   report shows them (0.01 m², 0.0001 for a share): less is drawing noise.
+   judge computed it from the polygons as the export labels them, or looked it up in
+   the record; `inferred` when it rests on a number the author reported or on the room
+   mapping alone (present, count, level, unlisted, kind of place); `not_checked` with a
+   reason when the inputs lack what the check needs. Values are compared as the report
+   shows them (0.01 m², 0.0001 for a share): less is drawing noise. The report carries
+   the SHA-256 of the export it judged and of the previous export, so a reviewer can
+   name the file they saw.
 
 3. **The author writes the export, so the judge bounds what an export can claim.**
 
    | What the author controls | What the judge does |
    |---|---|
    | The parcel | Land is measured on the targets' parcel polygon; an export that draws another one FAILs. With only a parcel area in the targets, the area is compared (0.5 %) and the parcel may not change between a study and the one before it. With neither, the row is `not_checked` |
-   | The label `shaft` | A shaft above 1 m² is judged as a room: it is counted, and it FAILs as a room nobody asked for |
-   | The label `circulation` | Held to the targets' limit on circulation area or share. Without one, a `not_checked` row gives the area. With a previous export, circulation area may not rise |
+   | The label `shaft` | Shafts that touch are one piece, and a piece above 1 m² is judged as a room: it is counted, and it FAILs as a room nobody asked for. Smaller shafts count as circulation |
+   | The label `circulation` | Floor that is no room (halls, stairs, lifts, shafts) is held to the targets' limit on circulation area or share. Without one, a `not_checked` row gives the area. With a previous export, it may not rise |
+   | Where an outdoor surface is | An outdoor surface drawn on the indoor floor of its own level FAILs, and so does a green roof with no building under it. Levels drawn at one height may not share floor |
    | The room mapping | A space answers a target only when it is the kind of place the target asks for (a room for an indoor target, an outdoor surface, of the named kind when the target names one, for an outdoor target). Areas of all spaces mapped to one target are added. A room mapped to nothing FAILs. An export that maps nothing gets one `not_checked` row per required target and a result line that says no room was compared |
-   | The clear polygon | Must lie inside the room's outline, and the floor its walls take, (grid area - clear area) / outline length, must lie inside the targets' `wall_take` bounds. A room that fails this is not sized on its clear floor. Without bounds the row is `not_checked` |
-   | Whether a limit is the owner's | A limit or an allowance is the owner's only when the statement it cites is on record. Without a project to look in, none is, and the result line counts it apart |
+   | The clear polygon | Must lie inside the room's outline, and the floor its walls take, (grid area - clear area) / outline length, must lie inside the targets' `wall_take` bounds. Slits, notches and columns narrower than 0.5 m are not counted as outline. A room that fails this is not sized on its clear floor. Without bounds the row is `not_checked` |
+   | The previous export | An export judged against itself FAILs, and a study cannot name itself as the study it revises |
+   | Whether a limit is the owner's | A limit or an allowance is the owner's only when the statement it cites is on record and was stated by the owner. Without a project to look in, none is, and the result line counts it apart |
 
    What stays with the author and is left to the export auditor of the `design-study`
-   skill: leaving a room out of the export, mapping a room to another target of the
-   same kind, labelling a room `circulation` where the targets set no limit and no
-   previous study exists, drawing a clear polygon wrong inside the wall-take bounds,
-   and not naming the study a study revises.
+   skill, because polygons alone cannot settle it:
+
+   - leaving a room out of the export, or drawing it as an outdoor surface;
+   - the kind of an outdoor surface: paving labelled `lawn` or `planted` counts as
+     garden, and a balcony labelled `planted` takes no lawn;
+   - mapping a room to another target of the same kind of place;
+   - labelling a room `circulation` where the targets set no limit and no previous
+     study exists (the `not_checked` row shows the area);
+   - a clear polygon drawn wrong inside the wall-take bounds;
+   - a level drawn at another height than its key says (the targets name level keys,
+     not heights);
+   - which file is passed as the previous export, and whether a study names the study
+     it revises. The digests in the report are what a reviewer checks this with.
+
+   Also outside the judge: an agent can record a statement as the owner's words
+   (`statement add`). A step that only the owner can take to confirm a target is not
+   built (ISS-71).
 
 4. **One typed list of targets.** `DesignTargets` holds the parcel, the site limits,
    the space targets, the wall-take bounds, the planning assumptions and the growth
@@ -98,8 +116,9 @@ import them.
 
 8. **Project facts stay in project data.** The owner's limits live in
    `projects/<name>/design/targets.yaml`. `house_ai.study` holds no room name, size
-   or rule of any one house. Its three fixed figures are general: 0.01 m² of drawing
-   noise, the 0.5 % parcel-area tolerance, and the 1 m² above which a shaft is a room.
+   or rule of any one house. Its fixed figures are general: 0.01 m² of drawing noise,
+   the 0.5 % parcel-area tolerance, the 1 m² above which a shaft is a room, the 0.5 m
+   under which a slit or column is no outline, and 0.01 m between levels of one floor.
 
 ## Consequences
 

@@ -13,6 +13,7 @@ checkable by code its author does not write:
 
 from __future__ import annotations
 
+import hashlib
 from enum import StrEnum
 
 from pydantic import Field, model_validator
@@ -32,6 +33,7 @@ class Quantity(StrEnum):
     BUILT_AND_PAVED_SHARE = "built_and_paved_share"
     LAWN_M2 = "lawn_m2"
     PLANTED_M2 = "planted_m2"
+    #: Floor that is no room: halls, stairs, lifts and shafts.
     CIRCULATION_M2 = "circulation_m2"
     CIRCULATION_SHARE = "circulation_share"
     ROOM_COUNT = "room_count"
@@ -83,7 +85,8 @@ class SpaceKind(StrEnum):
     ROOM = "room"
     #: Hall, lobby, stair or lift: counted in the circulation share.
     CIRCULATION = "circulation"
-    #: Riser or duct shaft of at most ``SHAFT_MAX_M2``: floor area, no room.
+    #: Riser or duct shaft: floor that is no room, counted with the circulation. Shafts
+    #: that touch are one piece, and a piece above ``SHAFT_MAX_M2`` is judged as a room.
     SHAFT = "shaft"
 
 
@@ -434,7 +437,13 @@ class StudyExport(StrictModel):
             [x.id for lv in self.levels for x in (*lv.spaces, *lv.outdoor)], "space or outdoor"
         )
         _no_repeats([r.quantity.value for r in self.reported], "reported")
+        if self.revises == self.study_id:
+            raise ValueError(f"study {self.study_id} cannot revise itself")
         return self
+
+    def digest(self) -> str:
+        """SHA-256 of the export's content, so a reviewer can name the export they saw."""
+        return hashlib.sha256(self.model_dump_json().encode("utf-8")).hexdigest()
 
     def reported_value(self, quantity: Quantity) -> float | None:
         return next((r.value for r in self.reported if r.quantity is quantity), None)
@@ -453,6 +462,7 @@ class CheckCode(StrEnum):
     PARCEL = "parcel"
     SPACES_OVERLAP = "spaces_overlap"
     OUTSIDE_PARCEL = "outside_parcel"
+    OUTDOOR_MISPLACED = "outdoor_misplaced"
     CLEAR_OUTSIDE_GRID = "clear_outside_grid"
     WALL_TAKE = "wall_take"
     UNKNOWN_TARGET = "unknown_target"
@@ -482,9 +492,9 @@ class StudyCheck(StrictModel):
     id: str = Field(min_length=1)
     code: CheckCode
     status: CheckStatus
-    #: ``measured`` from the export's polygons or looked up in the project record,
-    #: ``inferred`` when it rests on a number, a label or a room mapping the author
-    #: declared, ``not_checked`` when the inputs lack what the check needs.
+    #: ``measured`` from the export's polygons as it labels them, or looked up in the
+    #: project record; ``inferred`` when it rests on a number the author reported or on
+    #: the room mapping alone; ``not_checked`` when the inputs lack what the check needs.
     method: ClaimStatus
     measured: float | None = None
     unit: str | None = None
@@ -513,6 +523,9 @@ class StudyReport(StrictModel):
     study_id: Id
     project_id: Id
     previous_study_id: Id | None = None
+    #: SHA-256 of the export judged and of the previous export, as ``StudyExport.digest``.
+    export_sha256: str | None = None
+    previous_sha256: str | None = None
     measurements: list[Measurement]
     #: Floor area of each level to the grid lines, m², by level key.
     floor_area_by_level_m2: dict[str, float] = Field(default_factory=dict)
