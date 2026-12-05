@@ -11,9 +11,8 @@ Outdoor: terrace 15, path 8 (paved), lawn 10 x 10 = 100 with a 2 x 2 balcony ove
 bed 16 (planted). So: gross 140, cover 80, built and paved 80 + 15 + 8 + 4 = 107
 (21.4 %), lawn 96, planted 112, circulation 50 (35.71 %), 4 rooms.
 
-Walls: every room's clear polygon is 0.2 m inside its outline, so the walls take
-(30 - 25.76) / 22 = 0.193 m per metre of outline in the living room and
-(20 - 16.56) / 18 = 0.191 m in the others. The targets believe 0.15 to 0.25 m.
+Walls: every room's clear polygon is 0.2 m inside its outline. The targets say wall faces
+lie 0.15 to 0.25 m inside (``wall_take``), so each clear polygon lies within the bounds.
 """
 
 from __future__ import annotations

@@ -23,6 +23,7 @@ from house_ai.domain.study import (
     SpaceKind,
     StudyExport,
     StudyLevel,
+    StudyOutdoor,
     StudySpace,
 )
 
@@ -34,6 +35,12 @@ FIT_SLACK_M = 1e-6
 OUTLINE_DETAIL_M = 0.25
 #: Levels whose floor levels differ by less than this share one floor (m).
 SAME_FLOOR_M = 0.01
+#: An outdoor surface nearer than this, up or down, to the indoor floor of a level it lies
+#: over or under is inside a room or has no headroom under it (m): less than any storey.
+HEADROOM_M = 2.0
+#: Outdoor kinds that are ground, not something laid on it: a terrace or paving drawn on
+#: them takes their area away, so the two may share a drawing.
+SOFT_GROUND = frozenset({OutdoorKind.LAWN, OutdoorKind.PLANTED})
 
 _SHARES = frozenset({Quantity.BUILT_AND_PAVED_SHARE, Quantity.CIRCULATION_SHARE})
 
@@ -59,8 +66,9 @@ def plate(level: StudyLevel) -> BaseGeometry:
 def room_ids(export: StudyExport) -> frozenset[str]:
     """Ids of the spaces judged as rooms, whatever their labels say.
 
-    Shafts of a level that touch are one piece; a piece above ``SHAFT_MAX_M2`` is a room,
-    so a room cut into small shafts stays a room.
+    Shafts of a level that touch are one piece; a piece above ``SHAFT_MAX_M2``, compared
+    as the report shows areas (to 0.01 m²), is a room, so a room cut into small shafts
+    stays a room.
     """
     out = set()
     for lv in export.levels:
@@ -68,7 +76,7 @@ def room_ids(export: StudyExport) -> frozenset[str]:
         shafts = [(s.id, s.polygon.to_shapely()) for s in lv.spaces if s.kind is SpaceKind.SHAFT]
         merged = unary_union([g.buffer(FIT_SLACK_M) for _, g in shafts])
         for piece in getattr(merged, "geoms", [merged]):
-            if piece.area > SHAFT_MAX_M2 + AREA_NOISE_M2:
+            if round(piece.area, 2) > SHAFT_MAX_M2:
                 out.update(i for i, g in shafts if piece.intersects(g))
     return frozenset(out)
 
@@ -87,8 +95,8 @@ def parcel_difference(a: Polygon2D, b: Polygon2D) -> float:
 
 def parcel_matches(export: StudyExport, targets: DesignTargets) -> bool | None:
     """Whether the export draws the targets' parcel; ``None`` when the targets hold none."""
-    if targets.parcel is not None:
-        return parcel_difference(export.parcel, targets.parcel.polygon) <= AREA_NOISE_M2
+    if targets.parcel is not None:  # compared as the report shows it
+        return round(parcel_difference(export.parcel, targets.parcel.polygon), 2) <= AREA_NOISE_M2
     if targets.parcel_area_m2 is not None:
         area = targets.parcel_area_m2.value
         return abs(export.parcel.area_m2 - area) <= PARCEL_AREA_TOLERANCE * area
@@ -107,8 +115,7 @@ def measure(export: StudyExport, parcel: Polygon2D | None = None) -> dict[Quanti
     plates = [plate(lv) for lv in export.levels]
     cover = unary_union(plates)
     outdoor = [o for lv in export.levels for o in lv.outdoor]
-    hard_out = [o.polygon.to_shapely() for o in outdoor if o.kind in HARD_OUTDOOR]
-    hard = unary_union([cover, *hard_out])
+    hard = hard_cover(export)
     lawn = _open_ground(outdoor, {OutdoorKind.LAWN}, hard, parcel)
     planted = _open_ground(outdoor, {OutdoorKind.LAWN, OutdoorKind.PLANTED}, hard, parcel)
     spaces = [s for lv in export.levels for s in lv.spaces]
@@ -148,6 +155,30 @@ def in_range(value: float, lo: float | None, hi: float | None) -> bool:
 def _open_ground(outdoor, kinds, hard: BaseGeometry, parcel: BaseGeometry) -> float:
     ground = unary_union([o.polygon.to_shapely() for o in outdoor if o.kind in kinds])
     return ground.difference(hard).intersection(parcel).area
+
+
+def hard_cover(export: StudyExport) -> BaseGeometry:
+    """Everything hard seen from above: every level's floor plate and every terrace,
+    paving and stair, at any level."""
+    hard_out = [
+        o.polygon.to_shapely() for lv in export.levels for o in lv.outdoor if o.kind in HARD_OUTDOOR
+    ]
+    return unary_union([*(plate(lv) for lv in export.levels), *hard_out])
+
+
+def outdoor_floor(
+    items: list[StudyOutdoor], export: StudyExport, parcel: Polygon2D
+) -> BaseGeometry:
+    """The ground outdoor surfaces give the target they answer: their union inside the
+    parcel, lawn and planted ground only where nothing hard lies on or over it, as the
+    site's lawn is measured. A surface drawn twice counts once."""
+    land = parcel.to_shapely()
+    shapes = [o.polygon.to_shapely().intersection(land) for o in items]
+    parts = [s for o, s in zip(items, shapes, strict=True) if o.kind not in SOFT_GROUND]
+    soft = [s for o, s in zip(items, shapes, strict=True) if o.kind in SOFT_GROUND]
+    if soft:
+        parts.append(unary_union(soft).difference(hard_cover(export)))
+    return unary_union(parts)
 
 
 def measurements(export: StudyExport, parcel: Polygon2D | None = None) -> list[Measurement]:
@@ -199,22 +230,52 @@ def overlaps(level: StudyLevel, export: StudyExport | None = None) -> list[tuple
     return out
 
 
+def outdoor_height(level: StudyLevel, item: StudyOutdoor) -> float:
+    """Height of an outdoor surface: its own ``level_m``, else that of the level it is
+    listed under."""
+    return level.floor_level_m if item.level_m is None else item.level_m
+
+
+def outdoor_overlaps(export: StudyExport) -> list[tuple[str, str, str, float]]:
+    """Outdoor surfaces drawn on one another at one height, as (level key of the first,
+    id, id, shared area): one place drawn twice. A terrace, paving or stair laid on lawn
+    or planted ground is not one: the ground counts only around it."""
+    items = [(lv.key, o, outdoor_height(lv, o)) for lv in export.levels for o in lv.outdoor]
+    out = []
+    for (key, a, ha), (_, b, hb) in combinations(items, 2):
+        if abs(ha - hb) >= SAME_FLOOR_M or (a.kind in SOFT_GROUND) != (b.kind in SOFT_GROUND):
+            continue
+        shared = a.polygon.to_shapely().intersection(b.polygon.to_shapely()).area
+        if shared > AREA_NOISE_M2:
+            out.append((key, a.id, b.id, shared))
+    return out
+
+
+def _height_words(gap: float, key: str) -> str:
+    if abs(gap) < SAME_FLOOR_M:
+        return f"on indoor floor of level {key}"
+    if gap > 0:
+        return f"{gap:.2f} m under the indoor floor of level {key}, with no headroom"
+    return f"{-gap:.2f} m above the indoor floor of level {key}, inside its rooms"
+
+
 def misplaced_outdoor(export: StudyExport) -> list[tuple[str, str, float]]:
-    """Outdoor surfaces drawn where they cannot be, with the reason and the area: on the
-    indoor floor of a level at the height of the level they are listed under, or at their
-    own ``level_m``; or, for a green roof, off the building."""
+    """Outdoor surfaces drawn where they cannot be, with the reason and the area: over or
+    under the indoor floor of a level less than ``HEADROOM_M`` from their height
+    (``outdoor_height``), so inside a room or with no room to stand under it; or, for a
+    green roof, off the building."""
     cover = unary_union([plate(lv) for lv in export.levels])
     out = []
     for lv in export.levels:
         for o in lv.outdoor:
-            shape = o.polygon.to_shapely()
-            heights = {lv.floor_level_m, *(() if o.level_m is None else (o.level_m,))}
+            shape, height = o.polygon.to_shapely(), outdoor_height(lv, o)
             for other in export.levels:
-                if not any(abs(other.floor_level_m - h) < SAME_FLOOR_M for h in heights):
+                gap = other.floor_level_m - height
+                if abs(gap) >= HEADROOM_M:
                     continue
                 indoors = shape.intersection(plate(other)).area
                 if indoors > AREA_NOISE_M2:
-                    out.append((o.id, f"on indoor floor of level {other.key}", indoors))
+                    out.append((o.id, _height_words(gap, other.key), indoors))
             off = shape.difference(cover).area if o.kind is OutdoorKind.GREEN_ROOF else 0.0
             if off > AREA_NOISE_M2:
                 out.append((o.id, "a green roof with no building under it", off))

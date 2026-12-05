@@ -85,6 +85,26 @@ def test_feasibility_compares_studies_on_record_and_says_unproven(tmp_path, file
     assert main(["study", "feasibility", tight, "--precedent", str(tmp_path / "none.json")]) == 2
 
 
+def test_feasibility_reads_every_precedent_given(tmp_path, files, capsys):
+    second = T.export_doc()
+    second["study_id"] = "twin-2"
+    argv = ["study", "feasibility", files["targets"], "--precedent", files["export"],
+            "--precedent", _write(tmp_path, "second.json", second)]  # fmt: skip
+    assert main(argv) == 0
+    listed = [ln for ln in capsys.readouterr().out.splitlines() if ln.startswith("  - twin")]
+    assert [ln.split(":")[0] for ln in listed] == ["  - twin", "  - twin-2"]
+
+
+def test_a_file_nested_too_deep_is_refused_with_a_usage_exit(tmp_path, files, capsys):
+    """Review 3, finding 8: a JSON export nested 100,000 deep ended in a traceback, exit 1."""
+    deep = tmp_path / "deep.json"
+    deep.write_text("[" * 100_000 + "]" * 100_000, encoding="utf-8")
+    assert main(["study", "check", str(deep), "--targets", files["targets"]]) == 2
+    assert capsys.readouterr().out.strip() == f"UNREADABLE {deep}: nested too deep to read"
+    assert main(["study", "feasibility", str(deep)]) == 2
+    assert main(["study", "feasibility", files["targets"], "--precedent", str(deep)]) == 2
+
+
 def test_feasibility_json(files, capsys):
     assert main(["study", "feasibility", files["targets"], "--json"]) == 0
     sheet = json.loads(capsys.readouterr().out)

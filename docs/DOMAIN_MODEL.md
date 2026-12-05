@@ -333,16 +333,22 @@ not stored in `ProjectStore` and passes no gate. Three schemas in
 `house_ai.domain.study` make it checkable by code its author does not write.
 They are plain files, not artifact kinds.
 
+Each of the three carries a `schema_version`.
+
 `DesignTargets` (`design_targets`): the owner's limits for one project, with
 `project_id` and free `notes`. `parcel` is the parcel polygon every study is
 measured on, with the plan `frame` it is drawn in; `parcel_area_m2` its area.
 `site_limits` are a `min` and/or `max` on a `Quantity` (equal is allowed).
-`spaces` are `SpaceTarget`s: `place` (indoor or outdoor), for an outdoor target
+`spaces` are `SpaceTarget`s: an `id`, a `name` used in report messages,
+`place` (indoor or outdoor), for an outdoor target
 the `surface` that may answer it, `level`, `max_count` (at least 1), `required`
 (a required target nobody answers FAILs; an optional one makes no row), an area
 range and a `min_rectangle_m`, both measured on the floor `area_basis` names
 (clear floor, or to the grid lines) for all spaces mapped to the target, and an
-optional `planning_area_m2` used only by the feasibility sheet. `wall_take`
+optional `planning_area_m2` used only by the feasibility sheet. An outdoor
+target's area and rectangle are measured on the ground its surfaces give
+together: their union inside the parcel, lawn and planting only where nothing
+hard lies on or over them. `wall_take`
 says where a room's inner wall faces lie, `min_m` to `max_m` inside its grid
 outline; against a maximum a room's clear floor counts at least its grid
 polygon shrunk by `max_m`, against a minimum only the clear floor at least
@@ -357,15 +363,17 @@ the owner's.
 `StudyExport` (`study_export`): `study_id`, `title`, `source` (what wrote the
 file) and `frame` (the plan frame in words); the parcel as the study draws it;
 optionally the id of the study it `revises`; and `levels`, each with a `key`,
-a `name`, its `floor_level_m`, `spaces` (kind `room`, `circulation` or
-`shaft`; polygon to the grid lines; optional clear polygon; the `target` it
-answers to) and `outdoor` surfaces (kind `terrace`, `paved`, `stair`, `lawn`,
-`planted` or `green_roof`; polygon; `level_m`, its own height; the `target` it
-answers to). Ids are unique across spaces and outdoor surfaces. Shafts that
-touch are one piece; a piece above 1 m² is judged as a room, smaller shafts
-count as circulation. `reported` holds only the quantities the judge cannot
-measure from polygons (`cut_m3`, `fill_m3`, `retaining_wall_m`); a measured
-quantity there is refused. `digest()` is the SHA-256 of the export's content as
+a `name`, its `floor_level_m`, `spaces` (an `id` and a `name`; kind `room`,
+`circulation` or `shaft`; polygon to the grid lines; optional clear polygon;
+the `target` it answers to) and `outdoor` surfaces (an `id` and a `name`; kind
+`terrace`, `paved`, `stair`, `lawn`, `planted` or `green_roof`; polygon;
+`level_m`, its own height, which the judge uses in place of the level's; the
+`target` it answers to). Ids are unique across spaces and outdoor surfaces.
+Shafts that touch are one piece; a piece above 1 m² as the report shows it is
+judged as a room, smaller shafts count as circulation. `reported` holds only
+the quantities the judge cannot measure from polygons (`cut_m3`, `fill_m3`,
+`retaining_wall_m`), each a `ReportedQuantity` with its `value` and an
+optional `note`; a measured quantity there is refused. `digest()` is the SHA-256 of the export's content as
 the judge reads it, not of the file's bytes.
 
 `StudyReport` (`study_report`): `study_id`, `project_id`, the

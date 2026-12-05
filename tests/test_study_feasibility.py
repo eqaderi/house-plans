@@ -365,3 +365,21 @@ def test_a_study_that_does_not_report_a_limited_number_proves_nothing_about_it()
         "  - twin: gross_floor_area_m2 140, lawn_m2 96, built_and_paved_share 0.214, "
         "circulation_share 0.3571: misses nothing; does not report cut_m3"
     ) in render_sheet(sheet).splitlines()
+
+
+def test_a_floor_area_limit_under_the_sum_by_less_than_a_square_metre_is_a_conflict():
+    """Review 3, finding 2: the rooms need 116.7 m²; a limit of 116.2 m² is too small."""
+    doc = T.targets_doc()
+    _limit(doc, "gross_floor_area_m2")["max"] = 116.2
+    assert [c.key for c in feasibility(T.targets(doc)).conflicts] == ["floor_area"]
+
+
+def test_with_no_site_limits_no_study_on_record_can_leave_them_unproven():
+    """A study on another parcel meets nothing; with no site limits there is nothing to prove."""
+    doc = T.targets_doc()
+    doc["site_limits"] = []
+    elsewhere = T.export_doc()
+    elsewhere["parcel"] = T.rect(0, 0, 25, 21)
+    sheet = feasibility(T.targets(doc), [T.export(elsewhere)])
+    assert [(p.study_id, p.misses) for p in sheet.precedents] == [("twin", ["parcel"])]
+    assert sheet.unproven is None

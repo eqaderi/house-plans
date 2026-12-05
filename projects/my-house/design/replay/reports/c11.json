@@ -167,7 +167,7 @@
       "limit_source": null,
       "limit_status": null,
       "confirmed_by": null,
-      "message": "no outdoor surface lies on the indoor floor of a level at its height, and every green roof lies on the building"
+      "message": "no outdoor surface lies over or under the indoor floor of a level less than 2 m from its height, and every green roof lies on the building"
     },
     {
       "id": "export.clear_inside_grid",
@@ -1484,7 +1484,21 @@
       "limit_status": null,
       "confirmed_by": null,
       "message": "lawn_m2 was 73.4 m² in c10 and is 55.35 m² now; it may not shrink without the owner's word"
+    },
+    {
+      "id": "growth.removed",
+      "code": "growth",
+      "status": "not_checked",
+      "method": "not_checked",
+      "measured": 5.0,
+      "unit": "items",
+      "limit_min": null,
+      "limit_max": null,
+      "limit_source": null,
+      "limit_status": null,
+      "confirmed_by": null,
+      "message": "not checked: 5 of the spaces and outdoor surfaces of c10 are not in this export: gs-court, gs-lawn, gstair, mlob, path-s. Whether each is gone from the drawings too is for the export auditor of this round"
     }
   ],
-  "result_line": "c11: 10 FAIL, 88 pass, 2 not checked. Limits: 0 confirmed by the owner, 24 agent inferences, 2 agent assumptions. Growth: checked against c10. Exploratory study: size, garden, rooms and growth only; no engineering check."
+  "result_line": "c11: 10 FAIL, 88 pass, 3 not checked. Limits: 0 confirmed by the owner, 24 agent inferences, 2 agent assumptions. Growth: checked against c10. Exploratory study: size, garden, rooms and growth only; no engineering check."
 }

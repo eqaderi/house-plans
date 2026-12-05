@@ -379,13 +379,52 @@ def test_an_outdoor_surface_is_tested_against_every_floor_at_its_height():
     assert M.misplaced_outdoor(T.export(doc)) == []
 
 
-def test_an_outdoor_surface_is_tested_at_its_listed_level_whatever_height_it_gives():
-    """A paved strip on the hall floor of the ground level, claiming a height of 3 m: the
-    upper floor does not reach over it, the ground floor is under it."""
+@pytest.mark.parametrize(
+    ("level_m", "found"),
+    [
+        (None, ["on indoor floor of level ground"]),
+        (0.0, ["on indoor floor of level ground"]),
+        (-0.02, ["0.02 m under the indoor floor of level ground, with no headroom"]),
+        (1.0, ["1.00 m above the indoor floor of level ground, inside its rooms"]),
+        (-1.99, ["1.99 m under the indoor floor of level ground, with no headroom"]),
+        (-2.0, []),  # paving under the hall with 2 m to its floor
+        (3.0, []),  # a roof terrace on the hall, which the upper floor does not reach over
+    ],
+)
+def test_an_outdoor_surface_is_tested_at_its_own_height_against_every_level(level_m, found):
+    """A paved strip drawn over the ground floor's hall, listed under the ground level. Its
+    height is its own ``level_m``, else the ground level's; any indoor floor less than 2 m
+    above or below that height and under or over the strip makes it impossible."""
     doc = T.export_doc()
-    doc["levels"][0]["outdoor"].append(T.outdoor("strip", "paved", (2, 8, 5, 10), level_m=3.0))
+    doc["levels"][0]["outdoor"].append(
+        T.outdoor("strip", "paved", (2, 8, 5, 10), level_m=level_m)
+    )
+    misplaced = [(i, why, round(a, 2)) for i, why, a in M.misplaced_outdoor(T.export(doc))]
+    assert misplaced == [("strip", why, 6.0) for why in found]
+
+
+def test_ground_paving_listed_under_the_upper_level_is_judged_at_its_own_height():
+    """Review 3, finding 7 (b): paving on the ground (``level_m`` 0) under the overhang of
+    the upper floor, listed under the upper level, is not on the upper floor; drawn on the
+    ground floor's rooms it still is on theirs."""
+    doc = T.export_doc()
+    doc["levels"][1]["outdoor"].append(T.outdoor("apron", "paved", (12, 2, 14, 6), level_m=0.0))
+    doc["levels"][1]["spaces"].append(T.room("bay", (12, 2, 14, 6), None))  # upper overhang
+    assert M.misplaced_outdoor(T.export(doc)) == []
+    T.space(doc, "apron")["polygon"] = T.rect(10, 2, 14, 6)  # 2 m of it on the kitchen floor
     found = [(i, why, round(a, 2)) for i, why, a in M.misplaced_outdoor(T.export(doc))]
-    assert found == [("strip", "on indoor floor of level ground", 6.0)]
+    assert found == [("apron", "on indoor floor of level ground", 8.0)]
+
+
+def test_a_terrace_under_a_split_level_with_no_headroom_is_impossible():
+    """Review 3, finding 7 (a): the terrace under a split level 1.2 m above it."""
+    doc = T.export_doc()
+    doc["levels"].append({"key": "split", "name": "Split", "floor_level_m": 1.2,
+                          "spaces": [T.room("study", (12, 2, 15, 7), None)]})  # fmt: skip
+    found = [(i, why, round(a, 2)) for i, why, a in M.misplaced_outdoor(T.export(doc))]
+    assert found == [
+        ("terrace", "1.20 m under the indoor floor of level split, with no headroom", 15.0)
+    ]
 
 
 def test_overlaps_between_levels_at_one_height():
@@ -402,3 +441,25 @@ def test_overlaps_between_levels_at_one_height():
     assert M.overlaps(export.levels[2], export) == []  # counted once, under the first level
     doc["levels"][2]["floor_level_m"] = 0.02
     assert M.overlaps(T.export(doc).levels[0], T.export(doc)) == []
+
+
+def test_a_side_that_slants_by_any_more_than_the_slack_is_off_the_axes():
+    """Review 3, finding 2: a side that moves 0.4 m sideways over 5 m is not along an axis."""
+    assert M.along_the_axes(box(0, 0, 4, 5)) is True
+    assert M.along_the_axes(Polygon([(0, 0), (4, 0), (4.4, 5), (0, 5)])) is False
+    assert M.along_the_axes(Polygon([(0, 0), (4, 0), (4.0000005, 5), (0, 5)])) is True
+
+
+def test_a_rectangle_the_size_of_the_room_fits_despite_rounding():
+    """0.1 + 0.2 is 0.30000000000000004 in floating point: the fit has a micrometre of slack."""
+    assert M.fits_rectangle(box(0, 0, 0.3, 0.7), 0.1 + 0.2, 0.7) is True
+    assert M.fits_rectangle(box(0, 0, 0.3, 0.7), 0.31, 0.7) is False
+
+
+def test_the_ground_a_target_gets_from_outdoor_surfaces():
+    export = T.export()
+    lawn = next(o for lv in export.levels for o in lv.outdoor if o.id == "lawn")
+    terrace = next(o for lv in export.levels for o in lv.outdoor if o.id == "terrace")
+    assert round(M.outdoor_floor([lawn], export, export.parcel).area, 2) == 96.0
+    assert round(M.outdoor_floor([terrace, terrace], export, export.parcel).area, 2) == 15.0
+    assert round(M.outdoor_floor([terrace, lawn], export, export.parcel).area, 2) == 111.0

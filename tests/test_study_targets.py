@@ -167,6 +167,8 @@ def test_every_basis_in_the_targets_file_is_listed():
          "Extra inputs are not permitted"),
         (lambda d: d["spaces"][0].update(colour="red"), "Extra inputs are not permitted"),
         (lambda d: d["spaces"][2].update(max_count=0), "greater than or equal to 1"),
+        (lambda d: d["wall_take"].update(min_m=0.0, max_m=0.0), "greater than 0"),
+        (lambda d: d["spaces"][1].update(min_area_m2=0.0), "greater than 0"),
     ],
 )  # fmt: skip
 def test_targets_the_schema_refuses(change, message):

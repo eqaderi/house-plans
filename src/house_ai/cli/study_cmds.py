@@ -43,10 +43,14 @@ def _load(path: str, model):
         document = load_document(file)
     except (ValueError, yaml.YAMLError) as exc:  # a JSON error is a ValueError
         raise _BadFile(f"UNREADABLE {path}: {exc}") from exc
+    except RecursionError as exc:
+        raise _BadFile(f"UNREADABLE {path}: nested too deep to read") from exc
     try:
         return model.model_validate(document)
     except ValidationError as exc:
         raise _BadFile(f"INVALID {path}\n{exc}") from exc
+    except RecursionError as exc:
+        raise _BadFile(f"INVALID {path}: nested too deep to validate") from exc
 
 
 def _statement_ids(project: str | None) -> frozenset[str] | None:

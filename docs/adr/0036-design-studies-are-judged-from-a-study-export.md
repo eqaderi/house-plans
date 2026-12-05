@@ -2,8 +2,10 @@
 
 Status: proposed. On 2026-12-05 the owner asked for plans without logical or engineering
 mistakes. Narrowing that request to the decisions below is the agent's proposal (DEC-16);
-the owner has not commented on it. Amended on 2026-12-05 after reviews 1 and 2 of stage S13
-(review 2 replaced the average wall take with the bounds of decision 3).
+the owner has not commented on it. Amended on 2026-12-05 after reviews 1, 2 and 3 of stage
+S13 (review 2 replaced the average wall take with the bounds of decision 3; review 3 made an
+outdoor target's size the ground its surfaces give, judged outdoor surfaces at their own
+height, and kept a fix round's export under audit).
 
 ## Context
 
@@ -59,10 +61,10 @@ import them.
    | What the author controls | What the judge does |
    |---|---|
    | The parcel | Land is measured on the targets' parcel polygon; an export that draws another one FAILs. With only a parcel area in the targets, the area is compared (0.5 %) and the parcel may not change between a study and the one before it. With neither, the row is `not_checked` |
-   | The label `shaft` | Shafts that touch are one piece, and a piece above 1 m² is judged as a room: it is counted, and it FAILs as a room nobody asked for. Smaller shafts count as circulation |
+   | The label `shaft` | Shafts that touch are one piece, and a piece above 1 m² as the report shows it (to 0.01 m², so from 1.005 m²) is judged as a room: it is counted, and it FAILs as a room nobody asked for. Smaller shafts count as circulation |
    | The label `circulation` | Floor that is no room (halls, stairs, lifts, shafts) is held to the targets' limit on circulation area or share. Without one, a `not_checked` row gives the area. With a previous export, it may not rise |
-   | Where an outdoor surface is | An outdoor surface drawn on the indoor floor of a level at the height of the level it is listed under, or at its own `level_m`, FAILs, and so does a green roof with no building under it. Levels drawn at one height may not share floor |
-   | The room mapping | A space answers a target only when it is the kind of place the target asks for (a room for an indoor target, an outdoor surface, of the named kind when the target names one, for an outdoor target). Areas of all spaces mapped to one target are added. A room mapped to nothing FAILs. An export that maps nothing gets one `not_checked` row per required target and a result line that says no room was compared |
+   | Where an outdoor surface is | An outdoor surface's height is its own `level_m`, else that of the level it is listed under. Drawn over or under the indoor floor of a level less than 2 m from that height, it is inside a room or has no headroom, and FAILs; so does a green roof with no building under it. Levels drawn at one height may not share floor, and neither may two outdoor surfaces at one height, except a terrace, paving or stair laid on lawn or planting |
+   | The room mapping | A space answers a target only when it is the kind of place the target asks for (a room for an indoor target, an outdoor surface, of the named kind when the target names one, for an outdoor target). Areas of all spaces mapped to one target are added. An outdoor target's size is the ground its surfaces give together: their union inside the parcel, lawn and planting only where nothing hard lies on or over them, as the site's lawn is measured; its rectangle is fitted on that ground. A room mapped to nothing FAILs. An export that maps nothing gets one `not_checked` row per required target and a result line that says no room was compared |
    | The clear polygon | Must lie inside the room's outline. The targets' `wall_take` says where a room's inner wall faces lie: from `min_m` to `max_m` inside its grid outline. The judge uses a clear polygon only where it cannot help the study (below). Without `wall_take` every clear polygon is taken as drawn, and `export.clear_floor` says so |
    | The previous export | An export judged against itself FAILs, and a study cannot name itself as the study it revises |
    | Whether a limit is the owner's | A limit or an allowance is the owner's only when the statement it cites is on record and was stated by the owner. Without a project to look in, none is, and the result line counts it apart |
@@ -81,19 +83,41 @@ import them.
      lies at least `min_m` inside the outline counts.
 
    `export.clear_floor` passes when every room's clear polygon lies within the bounds. Else
-   it is `not_checked` and names each room and how much floor lies outside them; the
-   room's size rows then use the bounds, and say so. What this costs: an open side counts
-   `min_m` less floor against a minimum. A wall thicker than `max_m` counts as if it were
-   `max_m`, so a room against it can FAIL a maximum by up to the extra depth times the
-   wall's length. The row and the message say why, and the remedy is the targets'
-   `max_m`, which is the owner's to confirm. Inside the bounds a clear polygon is taken as
-   drawn: with `my-house`'s bounds a 4 x 5 m room's clear floor can be drawn about 3 m²
-   larger or smaller than its walls make it. That is the export auditor's to catch.
+   it is `not_checked` and names each room and how much floor lies outside them. The size
+   rows always use the two floors; where the clear polygon lies within the bounds both
+   equal it, within drawing noise, and the row shows the size as drawn. Where they differ
+   the row says which it used. A room sized on clear floor that gives no clear polygon is
+   measured on the bounds alone: it FAILs when even they put it outside its range (a 5 x 5 m
+   kitchen against "at most 17 m²" with walls at most 0.25 m deep has at least 20.25 m²), or
+   no rectangle fits in the most floor they allow; otherwise its rows are `not_checked`.
+
+   What this costs:
+
+   - An open side counts `min_m` less floor against a minimum.
+   - A wall thicker than `max_m` counts as if it were `max_m`, so a room against it can
+     FAIL a maximum by up to the extra depth times the wall's length. The row says why,
+     and the remedy is the targets' `max_m`, which is the owner's to confirm.
+   - A hole or notch at least 0.5 m wide in a room's grid outline carries walls up to
+     `max_m` deep round it, as a real riser does. So a shaft cut into a room takes floor
+     away against a maximum: with `my-house`'s 0.225 m about 0.9 m² per 0.51 x 0.51 m
+     shaft. A shaft the drawings do not show is the export auditor's to find.
+   - A chase narrower than 0.5 m in the outline is filled before the outline is shrunk, so
+     the wall faces round it count as floor against a maximum: up to the chase's sides
+     inside the room times `max_m` (0.87 m² for a 0.45 x 2.0 m chase with 0.2 m walls), and
+     the row names that floor as left out of the clear polygon. Filling is what keeps slits
+     and fins from taking floor away; an honest room near its maximum with such a chase
+     can FAIL by that much, and the remedy is the same as for a thick wall.
+   - Inside the bounds a clear polygon is taken as drawn: with `my-house`'s bounds a 4 x 5 m
+     room's clear floor can be drawn about 3 m² larger or smaller than its walls make it.
+     That is the export auditor's to catch.
 
    What stays with the author and is left to the export auditor of the `design-study`
    skill, because polygons alone cannot settle it:
 
-   - leaving a room out of the export, or drawing it as an outdoor surface;
+   - leaving a room out of the export, or drawing it as an outdoor surface. In a fix
+     round the `growth.removed` row names every space and outdoor surface of the previous
+     export that is missing, and the skill's fix-round auditor holds the new export
+     against the fixed drawings;
    - the kind of an outdoor surface: paving labelled `lawn` or `planted` counts as
      garden, and a balcony labelled `planted` takes no lawn;
    - mapping a room to another target of the same kind of place;
@@ -103,8 +127,10 @@ import them.
    - leaving a reported quantity out: its rows become `not_checked`, not FAIL;
    - a clear polygon drawn wrong inside the bounds of `wall_take`;
    - a level drawn at another height than its key says, and an outdoor surface given a
-     height it does not have: a terrace on the ground listed as a roof terrace over the
-     building cannot be told from a real one (the targets name level keys, not heights);
+     height it does not have: a terrace on the ground given the height of a roof terrace
+     over the building cannot be told from a real one (the targets name level keys, not
+     heights). A surface 2 m or more from an indoor floor it lies over or under is taken
+     as standing at that height;
    - shafts drawn a hair apart: only shafts that touch, corners included, are one piece;
    - a green roof over something the export does not draw as indoor floor, such as a
      carport: it FAILs as off the building;
@@ -121,8 +147,12 @@ import them.
    allowances. Every entry carries a source and an `Epistemic` status. An agent writes
    entries as `inference` or `assumption`. An entry is the owner's (`preference`) only
    when it cites a statement the owner made that is on record. The judge shows which a
-   limit is in every row that uses it, in the message and in the row's fields: a citation
-   that is not verified is shown as an inference, with the citation in its source. The
+   limit is in the fields of every row that uses it, and in the message of every row that
+   compares a measured value with it (site limits, sizes, rectangles): a citation that is
+   not verified is shown as an inference, with the citation in its source. A row that only
+   counts mapped spaces (present, count, level) or checks the export (parcel, clear floor)
+   carries the standing in its fields alone; the doubt is in view all the same, because
+   `targets.sources` FAILs or is `not_checked` for every citation that is not verified. The
    result line counts every entry the judge compares a study with: parcel, wall faces,
    site limits, space targets and the study's growth allowances. The targets stand beside the brief and the space program, not in
    their place: they exist because studies are made before the program gate, and the
@@ -142,7 +172,9 @@ import them.
    names this study and cites an owner statement on record. A study that names the
    study it revises FAILs unless it is judged against that study's export, or, in a
    fix round, against an earlier export of itself. The result line says whether
-   growth was checked.
+   growth was checked. The `growth.removed` row names what the previous export had and
+   this one lacks; it is `not_checked`, because only the drawings can say whether it was
+   taken out of the design or only out of the export.
 
 7. **Exploratory, and said so.** A study export is a derived view of an exploratory
    study. It is not design truth, is not stored in `ProjectStore`, and passes no
@@ -154,8 +186,9 @@ import them.
    or rule of any one house. Its fixed figures are general: 0.01 m² of drawing noise,
    the 0.5 % parcel-area tolerance, the 1 m² above which a shaft is a room, the 0.5 m
    under which a slit or notch is closed before a room's floor is shrunk, 0.01 m between
-   levels of one floor, and 0.000001 m of slack when a rectangle is fitted or shafts are
-   joined. Values are compared as the report shows them (decision 2).
+   levels of one floor, 2 m of headroom less than which an outdoor surface cannot lie
+   over or under an indoor floor, and 0.000001 m of slack when a rectangle is fitted,
+   shafts are joined or a side is taken as along an axis. Values are compared as the report shows them (decision 2).
 
 ## Consequences
 

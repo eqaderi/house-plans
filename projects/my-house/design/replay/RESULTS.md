@@ -221,7 +221,7 @@ c10: 2 FAIL, 9 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent 
 
 ### c11
 
-c11: 10 FAIL, 88 pass, 2 not checked. Limits: 0 confirmed by the owner, 24 agent inferences, 2 agent assumptions. Growth: checked against c10. Exploratory study: size, garden, rooms and growth only; no engineering check.
+c11: 10 FAIL, 88 pass, 3 not checked. Limits: 0 confirmed by the owner, 24 agent inferences, 2 agent assumptions. Growth: checked against c10. Exploratory study: size, garden, rooms and growth only; no engineering check.
 
 - **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 510.29 m², outside the limit of at most 440 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big')
 - **FAIL** `site.lawn_m2`: lawn_m2 is 55.35 m², outside the limit of at least 110 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden)
@@ -235,6 +235,7 @@ c11: 10 FAIL, 88 pass, 2 not checked. Limits: 0 confirmed by the owner, 24 agent
 - **FAIL** `growth.cut_m3`: cut_m3 was 228 m³ in c10 and is 397 m³ now; it may not rise without the owner's word
 - **not checked** `growth.retaining_wall_m`: not checked: c10 reports no retaining_wall_m
 - **FAIL** `growth.lawn_m2`: lawn_m2 was 73.4 m² in c10 and is 55.35 m² now; it may not shrink without the owner's word
+- **not checked** `growth.removed`: not checked: 5 of the spaces and outdoor surfaces of c10 are not in this export: gs-court, gs-lawn, gstair, mlob, path-s. Whether each is gone from the drawings too is for the export auditor of this round
 
 ## Not replayed
 

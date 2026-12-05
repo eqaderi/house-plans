@@ -76,7 +76,7 @@ spaces:
   - {id: dining, name: "Dining for 8", level: main, min_rectangle_m: [2.8, 4.0], planning_area_m2: {value: 12.44, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
      basis: {source: "rule 1.5 (stmt-029): 8 people sit with chairs pulled out, table about 2.2 x 1.0 m with 0.9 m clear all round", note: "2.8 x 4.0 m is the table plus 0.9 m on every side."}}
   - {id: living, name: "Living room", level: main, min_area_m2: 32.0, max_area_m2: 37.0, min_rectangle_m: [5.0, 5.0],
-     basis: {source: "rule 3.3 (stmt-024): at least 5.0 m across, about 34 m²", note: "32-37 m² is the agent's reading of 'about 34'."}}
+     basis: {source: "rule 3.3 (stmt-024): at least 5.0 m across, about 34 m²", note: "32-37 m² is the agent's reading of 'about 34', and a 5 x 5 m rectangle the agent's reading of 'at least 5.0 m across'."}}
   - {id: master, name: "Master bedroom", level: main, area_basis: grid, min_area_m2: 21.0, max_area_m2: 23.0,
      basis: {source: "stmt-031: master bedroom about 22 m²; rule 6.5: on the main floor", note: "21-23 m² to the grid lines is the agent's reading of 'about 22' (reading 1, DEC-17)."}}
   - {id: master-ensuite, name: "Master ensuite", level: main, planning_area_m2: {value: 5.43, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
@@ -91,7 +91,7 @@ spaces:
   - {id: grandparents-ensuite, name: "Grandparents' seated-shower ensuite", level: lower, planning_area_m2: {value: 5.49, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
      basis: {source: "rule 6.7 (stmt-029)"}}
   - {id: boys, name: "Boys' room", level: lower, area_basis: grid, min_area_m2: 20.0, max_area_m2: 20.7, min_rectangle_m: [4.3, 4.8],
-     basis: {source: "rule 6.7 (stmt-029): boys' and girls' rooms 4.3 x 4.8 m each", note: "4.3 x 4.8 = 20.64 m². The rule does not say clear floor or grid lines. Grid lines is the agent's reading (reading 1, DEC-17); on clear floor C11's two rooms are 4.14 x 4.59 m and 4.05 x 4.59 m and would FAIL the area and the rectangle."}}
+     basis: {source: "rule 6.7 (stmt-029): boys' and girls' rooms 4.3 x 4.8 m each", note: "4.3 x 4.8 = 20.64 m². The rule does not say clear floor or grid lines. Grid lines is the agent's reading (reading 1, DEC-17); on clear floor C11's boys' and girls' rooms are shapes of 8 and 7 corners, 19.0 and 18.48 m², spanning at most 4.14 x 4.59 m and 4.05 x 4.59 m, and would FAIL the area and the rectangle."}}
   - {id: girls, name: "Girls' room", level: lower, area_basis: grid, min_area_m2: 20.0, max_area_m2: 20.7, min_rectangle_m: [4.3, 4.8],
      basis: {source: "rule 6.7 (stmt-029): boys' and girls' rooms 4.3 x 4.8 m each", note: "As the boys' room."}}
   - {id: lounge, name: "Garden lounge with tea bar", level: lower, planning_area_m2: {value: 23.49, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
