@@ -8,7 +8,15 @@ import pytest
 from pydantic import ValidationError
 
 from house_ai.domain.epistemics import Epistemic
-from house_ai.domain.study import Basis, DesignTargets, Quantity, StudyExport
+from house_ai.domain.study import (
+    MAY_NOT_RISE,
+    MAY_NOT_SHRINK,
+    REPORTED_QUANTITIES,
+    Basis,
+    DesignTargets,
+    Quantity,
+    StudyExport,
+)
 
 from . import study_twins as T
 
@@ -50,12 +58,83 @@ def test_a_target_cannot_be_a_fact_or_an_approval(status):
 def test_only_the_owner_can_allow_growth():
     doc = T.targets_doc()
     doc["growth_allowances"] = [
-        {"quantity": "gross_floor_area_m2", "limit": 160.0, "basis": T.inferred("agent")}
-    ]
+        {"study_id": "twin", "quantity": "gross_floor_area_m2", "limit": 160.0,
+         "basis": T.inferred("agent")}
+    ]  # fmt: skip
+    with pytest.raises(ValidationError, match="needs an owner statement"):
+        DesignTargets.model_validate(doc)
+    doc["growth_allowances"][0]["basis"] = {"source": "agent", "status": "assumption"}
     with pytest.raises(ValidationError, match="needs an owner statement"):
         DesignTargets.model_validate(doc)
     doc["growth_allowances"][0]["basis"] = T.owner("owner said so", "stmt-009")
     assert DesignTargets.model_validate(doc).growth_allowances[0].limit == 160.0
+
+
+def test_an_allowance_names_its_study_and_a_quantity_the_growth_rule_covers():
+    assert MAY_NOT_RISE == (
+        Quantity.GROSS_FLOOR_AREA_M2, Quantity.BUILT_AND_PAVED_M2, Quantity.ROOM_COUNT,
+        Quantity.CIRCULATION_M2, Quantity.CUT_M3, Quantity.RETAINING_WALL_M,
+    )  # fmt: skip
+    assert MAY_NOT_SHRINK == (Quantity.LAWN_M2,)
+    doc = T.targets_doc()
+    allowance = {"study_id": "twin", "quantity": "planted_m2", "limit": 100.0,
+                 "basis": T.owner("owner said so", "stmt-009")}  # fmt: skip
+    doc["growth_allowances"] = [allowance]
+    with pytest.raises(ValidationError, match="no growth rule covers planted_m2"):
+        DesignTargets.model_validate(doc)
+    allowance["quantity"] = "lawn_m2"
+    doc["growth_allowances"] = [allowance, dict(allowance, study_id="twin-2")]
+    assert len(DesignTargets.model_validate(doc).growth_allowances) == 2
+    doc["growth_allowances"] = [allowance, dict(allowance)]
+    with pytest.raises(ValidationError, match="duplicate growth allowance for lawn_m2 in twin"):
+        DesignTargets.model_validate(doc)
+    allowance.pop("study_id")
+    doc["growth_allowances"] = [allowance]
+    with pytest.raises(ValidationError, match="study_id"):
+        DesignTargets.model_validate(doc)
+
+
+def test_the_author_may_report_only_what_the_judge_cannot_measure():
+    assert REPORTED_QUANTITIES == {Quantity.CUT_M3, Quantity.FILL_M3, Quantity.RETAINING_WALL_M}
+    for quantity in Quantity:
+        doc = T.export_doc()
+        doc["reported"] = [{"quantity": quantity.value, "value": 1.0}]
+        if quantity in REPORTED_QUANTITIES:
+            assert StudyExport.model_validate(doc).reported_value(quantity) == 1.0
+        else:
+            with pytest.raises(ValidationError, match="cannot be reported by the author"):
+                StudyExport.model_validate(doc)
+
+
+def test_every_basis_in_the_targets_file_is_listed():
+    doc = T.targets_doc()
+    doc["spaces"][0]["min_area_m2"] = None
+    doc["spaces"][0]["planning_area_m2"] = {"value": 24.0, "basis": T.inferred("as drawn")}
+    doc["growth_allowances"] = [
+        {"study_id": "twin", "quantity": "lawn_m2", "limit": 90.0,
+         "basis": T.owner("owner said so", "stmt-009")}
+    ]  # fmt: skip
+    assert [(name, b.source) for name, b in DesignTargets.model_validate(doc).bases()] == [
+        ("site limit gross_floor_area_m2", "rule a"),
+        ("site limit lawn_m2", "rule b"),
+        ("site limit built_and_paved_share", "rule c"),
+        ("site limit circulation_share", "rule d"),
+        ("site limit cut_m3", "rule e"),
+        ("space living", "rule f"),
+        ("space living planning area", "as drawn"),
+        ("space kitchen", "rule g"),
+        ("space bedroom", "rule h"),
+        ("space terrace", "rule i"),
+        ("parcel_area_m2", "drawn parcel"),
+        ("parcel", "site record"),
+        ("wall_take", "twin walls"),
+        ("assumption wall_share", "twin studies"),
+        ("assumption circulation_share_min", "twin studies"),
+        ("assumption unusable_land_m2", "boundary strips"),
+        ("growth allowance lawn_m2 for twin", "owner said so"),
+    ]
+    bare = {"project_id": "bare"}
+    assert DesignTargets.model_validate(bare).bases() == []
 
 
 @pytest.mark.parametrize(
@@ -72,6 +151,20 @@ def test_only_the_owner_can_allow_growth():
             lambda d: d["assumptions"]["wall_share"].update(value=1.0),
             "wall_share is a share below 1",
         ),
+        (
+            lambda d: d["assumptions"]["circulation_share_min"].update(value=1.0),
+            "circulation_share_min is a share below 1",
+        ),
+        (lambda d: d["parcel_area_m2"].update(value=0.0), "parcel_area_m2 must be above 0"),
+        (lambda d: d["parcel_area_m2"].update(value=503.0),
+         "parcel polygon is 500.00 m² and parcel_area_m2 says 503"),
+        (lambda d: d["parcel_area_m2"].update(value=497.0),
+         "parcel polygon is 500.00 m² and parcel_area_m2 says 497"),
+        (lambda d: d["wall_take"].update(min_m=0.3), "wall take: min 0.3 is above max 0.25"),
+        (lambda d: d["spaces"][0].update(surface="terrace"),
+         "target living: only an outdoor target names a surface"),
+        (lambda d: d["spaces"][0].update(clear_rectangle_m=(4.5, 5.5)),
+         "Extra inputs are not permitted"),
         (lambda d: d["spaces"][0].update(colour="red"), "Extra inputs are not permitted"),
     ],
 )  # fmt: skip
@@ -102,3 +195,11 @@ def test_exports_the_schema_refuses(change, message):
     change(doc)
     with pytest.raises(ValidationError, match=message):
         StudyExport.model_validate(doc)
+
+
+def test_a_parcel_area_within_half_a_percent_of_the_polygon_is_accepted():
+    doc = T.targets_doc()
+    doc["parcel_area_m2"]["value"] = 502.0
+    assert DesignTargets.model_validate(doc).parcel.polygon.area_m2 == 500.0
+    doc["spaces"][3]["surface"] = "terrace"
+    assert DesignTargets.model_validate(doc).spaces[3].surface == "terrace"

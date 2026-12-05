@@ -3,10 +3,13 @@
     "CheckCode": {
       "description": "Every kind of check the judge makes. Each has a seeded twin in the tests.",
       "enum": [
+        "parcel",
         "spaces_overlap",
         "outside_parcel",
         "clear_outside_grid",
+        "wall_take",
         "unknown_target",
+        "wrong_kind",
         "target_source",
         "site_limit",
         "space_area",
@@ -15,6 +18,7 @@
         "space_missing",
         "space_level",
         "space_unlisted",
+        "previous_study",
         "growth"
       ],
       "title": "CheckCode",
@@ -233,6 +237,13 @@
       },
       "title": "Checks",
       "type": "array"
+    },
+    "floor_area_by_level_m2": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Floor Area By Level M2",
+      "type": "object"
     },
     "measurements": {
       "items": {

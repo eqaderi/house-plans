@@ -91,7 +91,7 @@
     },
     "GrowthAllowance": {
       "additionalProperties": false,
-      "description": "The owner allows one quantity to pass the previous study's value, up to ``limit``\n(down to ``limit`` for a quantity that may not shrink). Only the owner can allow it.",
+      "description": "The owner allows one quantity of one study to pass the value of the study it\nrevises, up to ``limit`` (down to ``limit`` for a quantity that may not shrink).\nOnly the owner can allow it, and only for the study named.",
       "properties": {
         "basis": {
           "$ref": "#/$defs/Basis"
@@ -102,15 +102,35 @@
         },
         "quantity": {
           "$ref": "#/$defs/Quantity"
+        },
+        "study_id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$",
+          "title": "Study Id",
+          "type": "string"
         }
       },
       "required": [
+        "study_id",
         "quantity",
         "limit",
         "basis"
       ],
       "title": "GrowthAllowance",
       "type": "object"
+    },
+    "OutdoorKind": {
+      "enum": [
+        "terrace",
+        "paved",
+        "stair",
+        "lawn",
+        "planted",
+        "green_roof"
+      ],
+      "title": "OutdoorKind",
+      "type": "string"
     },
     "PlanningAssumptions": {
       "additionalProperties": false,
@@ -132,6 +152,56 @@
         "unusable_land_m2"
       ],
       "title": "PlanningAssumptions",
+      "type": "object"
+    },
+    "Polygon2D": {
+      "additionalProperties": false,
+      "description": "A simple polygon, optionally with holes. Rings are not closed explicitly.",
+      "properties": {
+        "holes": {
+          "items": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "minItems": 3,
+            "type": "array"
+          },
+          "title": "Holes",
+          "type": "array"
+        },
+        "outer": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 3,
+          "title": "Outer",
+          "type": "array"
+        }
+      },
+      "required": [
+        "outer"
+      ],
+      "title": "Polygon2D",
       "type": "object"
     },
     "Quantity": {
@@ -195,6 +265,30 @@
       "title": "SiteLimit",
       "type": "object"
     },
+    "SiteParcel": {
+      "additionalProperties": false,
+      "description": "The parcel every study of the project is measured on, in the studies' plan frame.\n\nIt comes from the site record, not from a study: the judge measures land on this\npolygon and fails an export that draws another one.",
+      "properties": {
+        "basis": {
+          "$ref": "#/$defs/Basis"
+        },
+        "frame": {
+          "minLength": 1,
+          "title": "Frame",
+          "type": "string"
+        },
+        "polygon": {
+          "$ref": "#/$defs/Polygon2D"
+        }
+      },
+      "required": [
+        "polygon",
+        "frame",
+        "basis"
+      ],
+      "title": "SiteParcel",
+      "type": "object"
+    },
     "SpaceTarget": {
       "additionalProperties": false,
       "description": "One room or outdoor place the owner asked for.\n\nThe area range is for all spaces mapped to the target together: their areas are\nadded before the comparison, so splitting a room in two does not get around a maximum.",
@@ -205,30 +299,6 @@
         },
         "basis": {
           "$ref": "#/$defs/Basis"
-        },
-        "clear_rectangle_m": {
-          "anyOf": [
-            {
-              "maxItems": 2,
-              "minItems": 2,
-              "prefixItems": [
-                {
-                  "exclusiveMinimum": 0,
-                  "type": "number"
-                },
-                {
-                  "exclusiveMinimum": 0,
-                  "type": "number"
-                }
-              ],
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Clear Rectangle M"
         },
         "id": {
           "maxLength": 64,
@@ -284,6 +354,30 @@
           "default": null,
           "title": "Min Area M2"
         },
+        "min_rectangle_m": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                },
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Min Rectangle M"
+        },
         "name": {
           "minLength": 1,
           "title": "Name",
@@ -308,6 +402,17 @@
           "default": true,
           "title": "Required",
           "type": "boolean"
+        },
+        "surface": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OutdoorKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         }
       },
       "required": [
@@ -325,6 +430,32 @@
       ],
       "title": "TargetPlace",
       "type": "string"
+    },
+    "WallTake": {
+      "additionalProperties": false,
+      "description": "How much floor a room's walls take: (grid area - clear area) / the grid outline's\nlength, in metres. A clear polygon outside this range is not believed.",
+      "properties": {
+        "basis": {
+          "$ref": "#/$defs/Basis"
+        },
+        "max_m": {
+          "exclusiveMinimum": 0,
+          "title": "Max M",
+          "type": "number"
+        },
+        "min_m": {
+          "minimum": 0,
+          "title": "Min M",
+          "type": "number"
+        }
+      },
+      "required": [
+        "min_m",
+        "max_m",
+        "basis"
+      ],
+      "title": "WallTake",
+      "type": "object"
     }
   },
   "$id": "https://house-ai.local/schemas/design_targets.schema.json",
@@ -362,6 +493,17 @@
       "default": null,
       "title": "Notes"
     },
+    "parcel": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SiteParcel"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
     "parcel_area_m2": {
       "anyOf": [
         {
@@ -398,6 +540,17 @@
       },
       "title": "Spaces",
       "type": "array"
+    },
+    "wall_take": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/WallTake"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     }
   },
   "required": [

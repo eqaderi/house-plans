@@ -7,6 +7,7 @@ import json
 import pytest
 
 from house_ai.cli.main import main
+from house_ai.cli.study_cmds import report_json
 from house_ai.domain.study import StudyReport
 
 from . import study_twins as T
@@ -102,8 +103,9 @@ def test_check_passes_the_clean_twin_and_shows_the_result_line_first(files, caps
     assert main(["study", "check", files["export"], "--targets", files["targets"]]) == 0
     lines = capsys.readouterr().out.splitlines()
     assert lines[0].startswith(
-        "twin: 0 FAIL, 29 pass, 0 not checked. Limits: 0 confirmed by the owner"
+        "twin: 0 FAIL, 32 pass, 0 not checked. Limits: 0 confirmed by the owner"
     )
+    assert "  floor area by level: ground 80 m², upper 60 m² (measured)" in lines
     assert "  lawn_m2: 96 m² (measured)" in lines
     assert "  built_and_paved_share: 21.4% (measured)" in lines
     assert "  cut_m3: 120 m³ (inferred)" in lines
@@ -120,7 +122,7 @@ def test_check_exits_1_on_a_fail_and_lists_fails_first(tmp_path, files, capsys):
     export = _write(tmp_path, "bad.json", doc)
     assert main(["study", "check", export, "--targets", files["targets"]]) == 1
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0].startswith("twin: 1 FAIL, 27 pass, 1 not checked.")
+    assert lines[0].startswith("twin: 1 FAIL, 30 pass, 1 not checked.")
     checks = lines[lines.index("Checks:") + 1 :]
     assert (
         checks[0]
@@ -146,7 +148,9 @@ def test_check_writes_the_report_and_prints_json(tmp_path, files, capsys):
     printed = capsys.readouterr().out
     assert printed == out_file.read_text(encoding="utf-8")
     report = StudyReport.model_validate_json(printed)
-    assert (report.study_id, report.failed, len(report.checks)) == ("twin", False, 29)
+    assert (report.study_id, report.failed, len(report.checks)) == ("twin", False, 32)
+    assert report.floor_area_by_level_m2 == {"ground": 80.0, "upper": 60.0}
+    assert printed == report_json(report)
 
 
 def test_check_with_a_previous_export_applies_the_no_growth_rule(tmp_path, files, capsys):
@@ -177,15 +181,27 @@ def test_check_looks_cited_statements_up_in_the_project(tmp_path, files, capsys)
 
     argv = ["study", "check", files["export"], "--targets", cited]
     assert main(argv) == 0
+    out = capsys.readouterr().out
+    assert "  not checked targets.sources: not checked: targets cite stmt-001" in out
     assert (
-        "  not checked targets.sources: not checked: targets cite stmt-001"
-        in capsys.readouterr().out
+        "Limits: 0 confirmed by the owner, 1 citing an owner statement that is not verified, "
+        "8 agent inferences." in out
     )
     assert main([*argv, "--project", str(project)]) == 0
+    out = capsys.readouterr().out
     assert (
-        "  pass        targets.sources: every cited owner statement is on record: stmt-001"
-        in capsys.readouterr().out
+        "  pass        targets.sources: every cited owner statement is on record: stmt-001" in out
     )
+    assert "Limits: 1 confirmed by the owner, 8 agent inferences." in out
+
+    sheet = ["study", "feasibility", cited]
+    assert main(sheet) == 0
+    assert (
+        "  - lawn_m2 at least 90 (cited as the owner's, stmt-001 not looked up: no project was "
+        "given; source: rule b)" in capsys.readouterr().out
+    )
+    assert main([*sheet, "--project", str(project)]) == 0
+    assert "  - lawn_m2 at least 90 (owner, stmt-001; source: rule b)" in capsys.readouterr().out
 
     _limit(doc, "lawn_m2")["basis"] = T.owner("rule b", "stmt-777")
     forged = _write(tmp_path, "forged.json", doc)
@@ -213,8 +229,58 @@ def test_bad_files_are_refused_with_a_usage_exit(tmp_path, files, capsys):
     assert "INVALID" in capsys.readouterr().out
 
 
-def test_the_study_commands_store_nothing(tmp_path, files):
-    before = sorted(p.name for p in tmp_path.iterdir())
-    assert main(["study", "check", files["export"], "--targets", files["targets"]]) == 0
-    assert main(["study", "feasibility", files["targets"]]) == 0
-    assert sorted(p.name for p in tmp_path.iterdir()) == before
+def test_input_that_cannot_be_read_is_a_usage_error_not_a_fail(tmp_path, files, capsys):
+    """Exit 1 means the judge found a FAIL or the sheet a conflict; bad input is exit 2."""
+    check = ["study", "check", files["export"], "--targets", files["targets"]]
+    assert main([*check, "--project", str(tmp_path / "nosuch")]) == 2
+    assert capsys.readouterr().out.startswith("no such project: ")
+    assert main(["study", "feasibility", files["targets"], "--project", "nosuch-project"]) == 2
+    assert capsys.readouterr().out.strip() == "no such project: nosuch-project"
+
+    broken_yaml = tmp_path / "broken.yaml"
+    broken_yaml.write_text("project_id: [unclosed\n", encoding="utf-8")
+    assert main(["study", "check", files["export"], "--targets", str(broken_yaml)]) == 2
+    assert capsys.readouterr().out.startswith(f"UNREADABLE {broken_yaml}: ")
+    assert main(["study", "feasibility", str(broken_yaml)]) == 2
+    capsys.readouterr()
+    broken_json = tmp_path / "broken.json"
+    broken_json.write_text('{"study_id": ', encoding="utf-8")
+    assert main(["study", "check", str(broken_json), "--targets", files["targets"]]) == 2
+    assert main([*check, "--previous", str(broken_json)]) == 2
+    assert main(["study", "feasibility", files["targets"], "--precedent", str(broken_json)]) == 2
+    text = tmp_path / "targets.txt"
+    text.write_text("{}", encoding="utf-8")
+    assert main(["study", "feasibility", str(text)]) == 2
+    assert "unsupported document type" in capsys.readouterr().out
+
+    missing = tmp_path / "no-folder" / "report.json"
+    assert main([*check, "--out", str(missing)]) == 2
+    assert capsys.readouterr().out.strip() == f"no such folder for --out: {missing.parent}"
+    assert not missing.parent.exists()
+
+
+def _tree(root) -> dict[str, bytes]:
+    return {
+        str(p.relative_to(root)): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()
+    }
+
+
+def test_the_study_commands_store_nothing(tmp_path, files, monkeypatch, capsys):
+    """Not beside the inputs, not in the folder they run in, not in the project they read."""
+    project, cwd = tmp_path / "proj", tmp_path / "cwd"
+    cwd.mkdir()
+    assert main(["example", "load", str(project), "--actor", "agent:claude-code"]) == 0
+    assert main(["statement", "add", str(project), "--subject", "lawn", "--words", "a big lawn",
+                 "--channel", "test", "--actor", "agent:claude-code"]) == 0  # fmt: skip
+    monkeypatch.chdir(cwd)
+    before = _tree(tmp_path)
+    assert len(before) > 3  # the two input files and the project record
+    check = ["study", "check", files["export"], "--targets", files["targets"]]
+    assert main([*check, "--previous", files["export"], "--project", str(project)]) == 0
+    sheet = ["study", "feasibility", files["targets"], "--precedent", files["export"]]
+    assert main([*sheet, "--project", str(project)]) == 0
+    assert _tree(tmp_path) == before
+    assert list(cwd.iterdir()) == []
+    assert main([*check, "--out", "report.json"]) == 0  # --out writes that one file
+    assert [p.name for p in cwd.iterdir()] == ["report.json"]
+    capsys.readouterr()

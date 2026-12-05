@@ -2,8 +2,10 @@
 
 Two questions, answered separately:
 
-- Can the targets all hold? The sums give lower bounds. A conflict is proven by
-  arithmetic. No conflict proves nothing about a layout.
+- Can the targets all hold? The sums give lower bounds. A conflict follows from the
+  targets and from the planning figures the sheet lists under "Based on", which are
+  an agent's assumptions until the owner confirms them. No conflict proves nothing
+  about a layout.
 - Has any study on record met the site limits together? If none has, the limits are
   unproven: nobody should promise them to the owner before a study meets them.
 """
@@ -16,6 +18,7 @@ from pydantic import Field
 
 from house_ai.domain.base import Id, StrictModel
 from house_ai.domain.study import (
+    HARD_OUTDOOR,
     AreaBasis,
     Assumed,
     Basis,
@@ -52,7 +55,8 @@ class Precedent(StrictModel):
     study_id: Id
     #: Each limited quantity as the judge measured it (or as the author reported it).
     values: dict[str, float]
-    #: Limited quantities the study misses, and ones it does not report.
+    #: Limited quantities the study misses (``parcel`` when it draws another parcel than
+    #: the targets'), and ones it does not report.
     misses: list[str]
     not_reported: list[str]
 
@@ -77,8 +81,16 @@ class FeasibilitySheet(StrictModel):
         return next((ln.value for ln in self.lines if ln.key == key), None)
 
 
-def _standing(basis: Basis) -> str:
-    who = f"owner, {basis.confirmed_by}" if basis.owner_confirmed else f"agent {basis.status.value}"
+def _standing(basis: Basis, statements: frozenset[str] | None) -> str:
+    """Who stands behind a figure. It is the owner's only when its statement is on record."""
+    if not basis.owner_confirmed:
+        who = f"agent {basis.status.value}"
+    elif statements is None:
+        who = f"cited as the owner's, {basis.confirmed_by} not looked up: no project was given"
+    elif basis.confirmed_by in statements:
+        who = f"owner, {basis.confirmed_by}"
+    else:
+        who = f"cited as the owner's, {basis.confirmed_by} is not on record"
     return f"{who}; source: {basis.source}"
 
 
@@ -95,8 +107,9 @@ def _grid_area(t: SpaceTarget, wall_share: float) -> float:
 
 
 class _Sheet:
-    def __init__(self, targets: DesignTargets):
+    def __init__(self, targets: DesignTargets, statements: frozenset[str] | None):
         self.targets = targets
+        self.statements = statements
         self.sheet = FeasibilitySheet(project_id=targets.project_id)
 
     def line(self, key: str, label: str, value: float, unit: str, how: str) -> float:
@@ -108,7 +121,8 @@ class _Sheet:
         self.sheet.conflicts.append(Conflict(key=key, involves=involves, message=message))
 
     def assumed(self, name: str, a: Assumed, unit: str) -> float:
-        self.sheet.based_on.append(f"{name} = {a.value:g} {unit} ({_standing(a.basis)})")
+        standing = _standing(a.basis, self.statements)
+        self.sheet.based_on.append(f"{name} = {a.value:g} {unit} ({standing})")
         return a.value
 
     def limit(self, quantity: Quantity, side: str) -> float | None:
@@ -118,16 +132,22 @@ class _Sheet:
             self.sheet.not_counted.append(f"no {side} limit on {quantity.value}: not compared")
             return None
         word = "at most" if side == "max" else "at least"
-        self.sheet.based_on.append(f"{quantity.value} {word} {value:g} ({_standing(lim.basis)})")
+        standing = _standing(lim.basis, self.statements)
+        self.sheet.based_on.append(f"{quantity.value} {word} {value:g} ({standing})")
         return value
 
 
 def feasibility(
-    targets: DesignTargets, precedents: tuple[StudyExport, ...] | list[StudyExport] = ()
+    targets: DesignTargets,
+    precedents: tuple[StudyExport, ...] | list[StudyExport] = (),
+    statement_ids: frozenset[str] | None = None,
 ) -> FeasibilitySheet:
     """Lower bounds for floor area and land use from the targets, the conflicts they show,
-    and whether any of ``precedents`` (studies on record) meets the site limits together."""
-    s = _Sheet(targets)
+    and whether any of ``precedents`` (studies on record) meets the site limits together.
+
+    ``statement_ids`` are the owner statements on record: a figure is shown as the owner's
+    only when it cites one of them."""
+    s = _Sheet(targets, statement_ids)
     _sums(s)
     _precedents(s, list(precedents))
     return s.sheet
@@ -157,7 +177,8 @@ def _precedents(s: _Sheet, exports: list[StudyExport]) -> None:
         s.sheet.not_counted.append("no study on record was given: the limits are untested")
         return
     for export in exports:
-        values = M.quantities(export)
+        values = M.quantities(export, M.site_parcel(export, s.targets))
+        other_parcel = M.parcel_matches(export, s.targets) is False
         s.sheet.precedents.append(
             Precedent(
                 study_id=export.study_id,
@@ -167,10 +188,13 @@ def _precedents(s: _Sheet, exports: list[StudyExport]) -> None:
                     if lim.quantity in values
                 },
                 misses=[
-                    lim.quantity.value
-                    for lim in limits
-                    if lim.quantity in values
-                    and not M.in_range(values[lim.quantity], lim.min, lim.max)
+                    *(["parcel"] if other_parcel else []),
+                    *(
+                        lim.quantity.value
+                        for lim in limits
+                        if lim.quantity in values
+                        and not M.in_range(values[lim.quantity], lim.min, lim.max)
+                    ),
                 ],
                 not_reported=[lim.quantity.value for lim in limits if lim.quantity not in values],
             )
@@ -183,12 +207,17 @@ def _precedents(s: _Sheet, exports: list[StudyExport]) -> None:
 
 
 def _sized(s: _Sheet, place: TargetPlace) -> list[SpaceTarget]:
-    """Required targets with a minimum or a planning area; the others are named as left out."""
+    """Required targets with a minimum or a planning area; the others are named as left out.
+
+    Outdoors only terraces, paving and stairs take land from the lawn: a target that asks
+    for lawn, planting or a green roof is left out of the paving sum."""
     out, planned = [], []
     for t in s.targets.spaces:
         if t.place is not place:
             continue
-        if not t.required:
+        if t.surface is not None and t.surface not in HARD_OUTDOOR:
+            s.sheet.not_counted.append(f"{t.id}: {t.surface.value}, not paving")
+        elif not t.required:
             s.sheet.not_counted.append(f"{t.id}: not required")
         elif t.min_area_m2 is None and t.planning_area_m2 is None:
             s.sheet.not_counted.append(f"{t.id}: no minimum area given")
@@ -225,6 +254,13 @@ def _floor_area(s: _Sheet, indoor: list[SpaceTarget], wall: float, circ: float) 
     )
     limit = s.limit(Quantity.GROSS_FLOOR_AREA_M2, "max")
     if limit is None:
+        return
+    if limit <= 0:
+        s.conflict(
+            "floor_area",
+            [Quantity.GROSS_FLOOR_AREA_M2.value, *(t.id for t in indoor)],
+            f"The floor-area limit is {limit:g} m²: no room fits.",
+        )
         return
     left = s.line(
         "circulation_share_left",

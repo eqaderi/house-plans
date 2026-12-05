@@ -176,7 +176,7 @@ export interface ChangeRequest {
 export type ChangeRequestKind = "modify" | "alternatives" | "restart_from_program" | "combine" | "other";
 
 /** Every kind of check the judge makes. Each has a seeded twin in the tests. */
-export type CheckCode = "spaces_overlap" | "outside_parcel" | "clear_outside_grid" | "unknown_target" | "target_source" | "site_limit" | "space_area" | "space_clear_rectangle" | "space_count" | "space_missing" | "space_level" | "space_unlisted" | "growth";
+export type CheckCode = "parcel" | "spaces_overlap" | "outside_parcel" | "clear_outside_grid" | "wall_take" | "unknown_target" | "wrong_kind" | "target_source" | "site_limit" | "space_area" | "space_clear_rectangle" | "space_count" | "space_missing" | "space_level" | "space_unlisted" | "previous_study" | "growth";
 
 export type CheckStatus = "pass" | "fail" | "not_checked";
 
@@ -376,12 +376,14 @@ export interface GenerationRecord {
   solver_version: string;
 }
 
-/** The owner allows one quantity to pass the previous study's value, up to ``limit``
-(down to ``limit`` for a quantity that may not shrink). Only the owner can allow it. */
+/** The owner allows one quantity of one study to pass the value of the study it
+revises, up to ``limit`` (down to ``limit`` for a quantity that may not shrink).
+Only the owner can allow it, and only for the study named. */
 export interface GrowthAllowance {
   basis: Basis;
   limit: number;
   quantity: Quantity;
+  study_id: string;
 }
 
 /** A height label drawn exactly at a surveyed point, compared with the point's z.
@@ -859,6 +861,16 @@ export interface SiteLimit {
   quantity: Quantity;
 }
 
+/** The parcel every study of the project is measured on, in the studies' plan frame.
+
+It comes from the site record, not from a study: the judge measures land on this
+polygon and fails an export that draws another one. */
+export interface SiteParcel {
+  basis: Basis;
+  frame: string;
+  polygon: Polygon2D;
+}
+
 export interface Slab {
   boundary: Polygon2D;
   id: string;
@@ -953,16 +965,17 @@ added before the comparison, so splitting a room in two does not get around a ma
 export interface SpaceTarget {
   area_basis?: AreaBasis;
   basis: Basis;
-  clear_rectangle_m?: any[] | null;
   id: string;
   level?: string | null;
   max_area_m2?: number | null;
   max_count?: number;
   min_area_m2?: number | null;
+  min_rectangle_m?: any[] | null;
   name: string;
   place?: TargetPlace;
   planning_area_m2?: Assumed | null;
   required?: boolean;
+  surface?: OutdoorKind | null;
 }
 
 export interface SpotElevation {
@@ -1173,6 +1186,14 @@ export interface Wall {
 
 export type WallKind = "exterior" | "interior" | "retaining" | "parapet";
 
+/** How much floor a room's walls take: (grid area - clear area) / the grid outline's
+length, in metres. A clear polygon outside this range is not believed. */
+export interface WallTake {
+  basis: Basis;
+  max_m: number;
+  min_m: number;
+}
+
 export interface WithinEnvelopeRule {
   kind?: string;
 }
@@ -1304,11 +1325,13 @@ export interface DesignTargets {
   assumptions?: PlanningAssumptions | null;
   growth_allowances?: GrowthAllowance[];
   notes?: string | null;
+  parcel?: SiteParcel | null;
   parcel_area_m2?: Assumed | null;
   project_id: string;
   schema_version?: string;
   site_limits?: SiteLimit[];
   spaces?: SpaceTarget[];
+  wall_take?: WallTake | null;
 }
 
 export interface EvaluationReport {
@@ -1469,6 +1492,7 @@ export interface StudyExport {
   levels: StudyLevel[];
   parcel: Polygon2D;
   reported?: ReportedQuantity[];
+  revises?: string | null;
   schema_version?: string;
   source: string;
   study_id: string;
@@ -1478,6 +1502,7 @@ export interface StudyExport {
 /** The judge's report on one study export. Exploratory: it passes no gate. */
 export interface StudyReport {
   checks: StudyCheck[];
+  floor_area_by_level_m2?: Record<string, number>;
   measurements: Measurement[];
   previous_study_id?: string | null;
   project_id: string;

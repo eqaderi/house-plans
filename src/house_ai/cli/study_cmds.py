@@ -9,6 +9,7 @@ import argparse
 import json
 from pathlib import Path
 
+import yaml
 from pydantic import ValidationError
 
 from house_ai.domain.study import CheckStatus, DesignTargets, StudyExport, StudyReport
@@ -36,7 +37,11 @@ def _load(path: str, model):
     if not file.is_file():
         raise _BadFile(f"no such file: {path}")
     try:
-        return model.model_validate(load_document(file))
+        document = load_document(file)
+    except (ValueError, yaml.YAMLError) as exc:  # a JSON error is a ValueError
+        raise _BadFile(f"UNREADABLE {path}: {exc}") from exc
+    try:
+        return model.model_validate(document)
     except ValidationError as exc:
         raise _BadFile(f"INVALID {path}\n{exc}") from exc
 
@@ -44,8 +49,15 @@ def _load(path: str, model):
 def _statement_ids(project: str | None) -> frozenset[str] | None:
     if project is None:
         return None
-    store = ProjectStore(resolve_project_dir(project))
-    return frozenset(st.id for st in owner_statements(store))
+    folder = resolve_project_dir(project)
+    if not (folder / "project.json").is_file():
+        raise _BadFile(f"no such project: {project}")
+    return frozenset(st.id for st in owner_statements(ProjectStore(folder)))
+
+
+def report_json(report: StudyReport) -> str:
+    """The report as the file ``--out`` writes; every writer of a report uses this."""
+    return json.dumps(report.model_dump(mode="json"), indent=2, ensure_ascii=False) + "\n"
 
 
 def render_sheet(sheet: FeasibilitySheet) -> str:
@@ -69,7 +81,10 @@ def render_sheet(sheet: FeasibilitySheet) -> str:
         out += ["", "Not counted:"] + [f"  - {n}" for n in sheet.not_counted]
     out.append("")
     if sheet.conflicts:
-        out.append(f"CONFLICT: {len(sheet.conflicts)} set(s) of targets cannot all hold")
+        out.append(
+            f"CONFLICT: {len(sheet.conflicts)} set(s) of targets cannot all hold, "
+            'given the figures under "Based on"'
+        )
         out += [f"  - {c.key}: {c.message}" for c in sheet.conflicts]
     else:
         out.append("No conflict found by arithmetic. This does not prove a layout exists.")
@@ -83,6 +98,9 @@ def render_report(report: StudyReport) -> str:
     for m in report.measurements:
         value = f"{m.value:.1%}" if m.unit == "share" else f"{m.value:g} {m.unit}"
         out.append(f"  {m.quantity.value}: {value} ({m.method.value})")
+    if report.floor_area_by_level_m2:
+        levels = ", ".join(f"{k} {v:g} m²" for k, v in report.floor_area_by_level_m2.items())
+        out.append(f"  floor area by level: {levels} (measured)")
     out += ["", "Checks:"]
     order = {CheckStatus.FAIL: 0, CheckStatus.NOT_CHECKED: 1, CheckStatus.PASS: 2}
     for c in sorted(report.checks, key=lambda c: order[c.status]):
@@ -98,10 +116,11 @@ def cmd_study_feasibility(args: argparse.Namespace) -> int:
         return EXIT_USAGE
     try:
         precedents = [_load(path, StudyExport) for path in args.precedent or []]
+        statements = _statement_ids(args.project)
     except _BadFile as exc:
         print(exc)
         return EXIT_USAGE
-    sheet = feasibility(targets, precedents)
+    sheet = feasibility(targets, precedents, statements)
     _out(sheet.model_dump_json(indent=2) if args.json else render_sheet(sheet))
     return EXIT_FAIL if sheet.conflicts else EXIT_OK
 
@@ -111,11 +130,14 @@ def cmd_study_check(args: argparse.Namespace) -> int:
         export = _load(args.export, StudyExport)
         targets = _load(args.targets, DesignTargets)
         previous = _load(args.previous, StudyExport) if args.previous else None
+        statements = _statement_ids(args.project)
+        if args.out and not Path(args.out).resolve().parent.is_dir():
+            raise _BadFile(f"no such folder for --out: {Path(args.out).parent}")
     except _BadFile as exc:
         print(exc)
         return EXIT_USAGE
-    report = judge(export, targets, previous, _statement_ids(args.project))
-    text = json.dumps(report.model_dump(mode="json"), indent=2, ensure_ascii=False) + "\n"
+    report = judge(export, targets, previous, statements)
+    text = report_json(report)
     if args.out:
         Path(args.out).write_text(text, encoding="utf-8")
     _out(text.rstrip("\n") if args.json else render_report(report))
@@ -136,6 +158,9 @@ def register(sub, actor_arg=None) -> None:
         "--precedent",
         action="append",
         help="export of a study on record; repeat it. Shows whether any study meets the limits",
+    )
+    s.add_argument(
+        "--project", help="project directory or name: cited owner statements are looked up in it"
     )
     s.add_argument("--json", action="store_true", help="print the sheet as JSON")
     s.set_defaults(func=cmd_study_feasibility)

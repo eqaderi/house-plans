@@ -54,9 +54,39 @@ def test_every_figure_used_is_listed_with_its_source_and_standing():
 def test_an_owner_confirmed_limit_is_shown_as_the_owners():
     doc = T.targets_doc()
     _limit(doc, "lawn_m2")["basis"] = T.owner("rule b", "stmt-004")
+    doc["parcel_area_m2"]["basis"] = T.owner("survey", "stmt-005")
+    on_record = feasibility(T.targets(doc), statement_ids=frozenset({"stmt-004", "stmt-005"}))
+    assert "lawn_m2 at least 90 (owner, stmt-004; source: rule b)" in on_record.based_on
+    assert "parcel_area_m2 = 500 m² (owner, stmt-005; source: survey)" in on_record.based_on
+
+
+def test_a_figure_is_the_owners_only_when_its_statement_is_on_record():
+    doc = T.targets_doc()
+    _limit(doc, "lawn_m2")["basis"] = T.owner("rule b", "stmt-004")
+    doc["assumptions"]["wall_share"]["basis"] = T.owner("twin studies", "stmt-004")
+    not_looked_up = feasibility(T.targets(doc)).based_on
     assert (
-        "lawn_m2 at least 90 (owner, stmt-004; source: rule b)"
-        in feasibility(T.targets(doc)).based_on
+        "lawn_m2 at least 90 (cited as the owner's, stmt-004 not looked up: no project was "
+        "given; source: rule b)"
+    ) in not_looked_up
+    assert not_looked_up[0] == (
+        "wall_share = 0.2 of a room's grid area (cited as the owner's, stmt-004 not looked up: "
+        "no project was given; source: twin studies)"
+    )
+    for record in (frozenset({"stmt-001"}), frozenset()):
+        forged = feasibility(T.targets(doc), statement_ids=record).based_on
+        assert (
+            "lawn_m2 at least 90 (cited as the owner's, stmt-004 is not on record; source: rule b)"
+        ) in forged
+        assert not [line for line in forged if "(owner, " in line]
+
+
+def test_an_assumption_is_listed_as_the_agents():
+    doc = T.targets_doc()
+    doc["parcel_area_m2"]["basis"] = {"source": "survey CAD", "status": "assumption"}
+    assert (
+        "parcel_area_m2 = 500 m² (agent assumption; source: survey CAD)"
+        in feasibility(T.targets(doc), statement_ids=frozenset({"stmt-001"})).based_on
     )
 
 
@@ -107,6 +137,50 @@ def test_paved_share_and_building_cover_limits_are_compared():
     assert sheet.conflicts[1].message == (
         "Building and paving take at least 15.7% of the parcel; the limit is 15.0%."
     )
+    assert sheet.conflicts[0].involves == ["building_cover_m2", "level ground"]
+    assert sheet.conflicts[1].involves == ["built_and_paved_share", "terrace"]
+
+
+@pytest.mark.parametrize(
+    ("cover_max", "share_max", "conflicts"),
+    [
+        (66.7, 0.1574, []),  # exactly the sums: no conflict
+        (66.6, 0.1574, ["building_cover"]),
+        (66.7, 0.1573, ["built_and_paved_share"]),
+    ],
+)
+def test_cover_and_paved_share_conflict_only_past_the_limit(cover_max, share_max, conflicts):
+    doc = T.targets_doc()
+    _limit(doc, "built_and_paved_share")["max"] = share_max
+    doc["site_limits"].append(
+        {"quantity": "building_cover_m2", "max": cover_max, "basis": T.inferred("rule j")}
+    )
+    assert [c.key for c in feasibility(T.targets(doc)).conflicts] == conflicts
+
+
+def test_an_outdoor_target_that_asks_for_planting_is_not_added_to_the_paving():
+    doc = T.targets_doc()
+    doc["spaces"] += [
+        {"id": "orchard", "name": "Orchard", "place": "outdoor", "surface": "planted",
+         "min_area_m2": 300.0, "basis": T.inferred("rule n")},
+        {"id": "court", "name": "Court", "place": "outdoor", "surface": "paved",
+         "min_area_m2": 20.0, "basis": T.inferred("rule o")},
+    ]  # fmt: skip
+    sheet = feasibility(T.targets(doc))
+    assert sheet.value("outdoor_hard_min_m2") == 32.0  # terrace 12 + court 20, no orchard
+    assert sheet.value("lawn_max_m2") == 351.3  # 500 - 66.7 - 32 - 50
+    assert sheet.conflicts == []
+    assert "orchard: planted, not paving" in sheet.not_counted
+
+
+def test_a_floor_area_limit_of_zero_is_a_conflict_not_a_crash():
+    doc = T.targets_doc()
+    _limit(doc, "gross_floor_area_m2")["max"] = 0.0
+    sheet = feasibility(T.targets(doc))
+    assert [c.key for c in sheet.conflicts] == ["floor_area"]
+    assert sheet.conflicts[0].message == "The floor-area limit is 0 m²: no room fits."
+    assert sheet.value("circulation_share_left") is None
+    assert sheet.value("lawn_max_m2") == 371.3  # the land sums are still made
 
 
 def test_a_room_given_to_the_grid_lines_gets_no_wall_added():
@@ -239,6 +313,37 @@ def test_limits_no_study_on_record_meets_together_are_unproven():
         "as untested: do not promise them before a study meets them."
     )
     assert sheet.conflicts == []  # unproven is not a proven conflict
+
+
+def test_one_study_that_meets_every_limit_is_enough_beside_one_that_does_not():
+    big = T.export_doc()
+    big["study_id"] = "twin-big"
+    big["levels"][1]["spaces"].append(T.room("den", (12, 2, 15, 6), "bedroom"))  # 152 m²
+    for exports in ([T.export(), T.export(big)], [T.export(big), T.export()]):
+        sheet = feasibility(T.targets(), exports)
+        assert sorted((p.study_id, p.meets_all) for p in sheet.precedents) == [
+            ("twin", True),
+            ("twin-big", False),
+        ]
+        assert sheet.unproven is None
+    assert feasibility(T.targets(), [T.export(big)]).unproven is not None
+
+
+def test_a_study_on_record_is_measured_on_the_targets_parcel():
+    """A study that drew a larger parcel proves nothing about the limits on the real one."""
+    doc = T.export_doc()
+    doc["parcel"] = T.rect(0, 0, 50, 40)
+    T.space(doc, "lawn")["polygon"] = T.rect(30, 20, 40, 30)  # off the real land
+    (twin,) = feasibility(T.targets(), [T.export(doc)]).precedents
+    assert (twin.values["lawn_m2"], twin.values["built_and_paved_share"]) == (0.0, 0.214)
+    assert (twin.misses, twin.meets_all) == (["parcel", "lawn_m2"], False)
+    # With only an area in the targets, a parcel of another size is still a miss.
+    area_only = T.targets_doc()
+    area_only.pop("parcel")
+    (twin,) = feasibility(T.targets(area_only), [T.export(doc)]).precedents
+    assert (twin.values["lawn_m2"], twin.misses) == (100.0, ["parcel"])
+    (clean,) = feasibility(T.targets(area_only), [T.export()]).precedents
+    assert clean.meets_all is True
 
 
 def test_a_study_that_does_not_report_a_limited_number_proves_nothing_about_it():

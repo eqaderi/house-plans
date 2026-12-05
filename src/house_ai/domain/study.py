@@ -14,7 +14,6 @@ checkable by code its author does not write:
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Annotated
 
 from pydantic import Field, model_validator
 
@@ -61,7 +60,49 @@ QUANTITY_UNITS: dict[Quantity, str] = {
     Quantity.RETAINING_WALL_M: "m",
 }
 
-Share = Annotated[float, Field(ge=0, lt=1)]
+#: Quantities a later study may not raise against the one it revises, and may not lower.
+MAY_NOT_RISE = (
+    Quantity.GROSS_FLOOR_AREA_M2,
+    Quantity.BUILT_AND_PAVED_M2,
+    Quantity.ROOM_COUNT,
+    Quantity.CIRCULATION_M2,
+    Quantity.CUT_M3,
+    Quantity.RETAINING_WALL_M,
+)
+MAY_NOT_SHRINK = (Quantity.LAWN_M2,)
+
+#: The export's parcel may differ from the targets' parcel area by this share of it.
+PARCEL_AREA_TOLERANCE = 0.005
+#: A space labelled ``shaft`` above this area (m²) is judged as a room: a riser or a duct
+#: is smaller than a place a person can stand in.
+SHAFT_MAX_M2 = 1.0
+
+
+class SpaceKind(StrEnum):
+    #: A room: it must answer to a space target.
+    ROOM = "room"
+    #: Hall, lobby, stair or lift: counted in the circulation share.
+    CIRCULATION = "circulation"
+    #: Riser or duct shaft of at most ``SHAFT_MAX_M2``: floor area, no room.
+    SHAFT = "shaft"
+
+
+class OutdoorKind(StrEnum):
+    #: A slab or deck at any level: terrace, balcony, roof terrace, pergola floor.
+    TERRACE = "terrace"
+    #: Paving on the ground: court, path, landing.
+    PAVED = "paved"
+    STAIR = "stair"
+    #: Grass on the ground.
+    LAWN = "lawn"
+    #: Other planted or natural ground: bank, bed.
+    PLANTED = "planted"
+    #: Planting on a roof of the building; it is not land.
+    GREEN_ROOF = "green_roof"
+
+
+#: Outdoor kinds that cover the ground with something hard.
+HARD_OUTDOOR = frozenset({OutdoorKind.TERRACE, OutdoorKind.PAVED, OutdoorKind.STAIR})
 
 
 # --------------------------------------------------------------------- targets
@@ -125,6 +166,34 @@ class Assumed(StrictModel):
     basis: Basis
 
 
+class SiteParcel(StrictModel):
+    """The parcel every study of the project is measured on, in the studies' plan frame.
+
+    It comes from the site record, not from a study: the judge measures land on this
+    polygon and fails an export that draws another one.
+    """
+
+    polygon: Polygon2D
+    #: The plan frame in words; exports of the project use the same one.
+    frame: str = Field(min_length=1)
+    basis: Basis
+
+
+class WallTake(StrictModel):
+    """How much floor a room's walls take: (grid area - clear area) / the grid outline's
+    length, in metres. A clear polygon outside this range is not believed."""
+
+    min_m: NonNegativeFloat
+    max_m: PositiveFloat
+    basis: Basis
+
+    @model_validator(mode="after")
+    def _ordered(self) -> WallTake:
+        if self.min_m > self.max_m:
+            raise ValueError(f"wall take: min {self.min_m} is above max {self.max_m}")
+        return self
+
+
 class TargetPlace(StrEnum):
     INDOOR = "indoor"
     OUTDOOR = "outdoor"
@@ -153,11 +222,15 @@ class SpaceTarget(StrictModel):
     max_count: int = Field(default=1, ge=1)
     #: A required target with no space mapped to it fails.
     required: bool = True
+    #: For an outdoor target: the kind of surface that may answer it; ``None`` allows any.
+    surface: OutdoorKind | None = None
+    #: The floor every size of this target is measured on.
     area_basis: AreaBasis = AreaBasis.CLEAR
     min_area_m2: PositiveFloat | None = None
     max_area_m2: PositiveFloat | None = None
-    #: An axis-aligned rectangle (metres) that must fit inside one mapped space.
-    clear_rectangle_m: tuple[PositiveFloat, PositiveFloat] | None = None
+    #: A rectangle (metres), sides along the frame's axes, that must fit inside one mapped
+    #: space, on the floor ``area_basis`` names.
+    min_rectangle_m: tuple[PositiveFloat, PositiveFloat] | None = None
     #: A size for the feasibility sheet's sums where the owner gave no minimum. Never a limit:
     #: the judge does not read it.
     planning_area_m2: Assumed | None = None
@@ -177,6 +250,8 @@ class SpaceTarget(StrictModel):
             raise ValueError(
                 f"target {self.id}: has a minimum area, so it takes no planning area as well"
             )
+        if self.surface is not None and self.place is not TargetPlace.OUTDOOR:
+            raise ValueError(f"target {self.id}: only an outdoor target names a surface")
         return self
 
 
@@ -200,15 +275,22 @@ class PlanningAssumptions(StrictModel):
 
 
 class GrowthAllowance(StrictModel):
-    """The owner allows one quantity to pass the previous study's value, up to ``limit``
-    (down to ``limit`` for a quantity that may not shrink). Only the owner can allow it."""
+    """The owner allows one quantity of one study to pass the value of the study it
+    revises, up to ``limit`` (down to ``limit`` for a quantity that may not shrink).
+    Only the owner can allow it, and only for the study named."""
 
+    #: The study the owner allowed it for; it does not carry over to a later round.
+    study_id: Id
     quantity: Quantity
     limit: float
     basis: Basis
 
     @model_validator(mode="after")
     def _owner_only(self) -> GrowthAllowance:
+        if self.quantity not in (*MAY_NOT_RISE, *MAY_NOT_SHRINK):
+            raise ValueError(
+                f"no growth rule covers {self.quantity.value}, so it takes no allowance"
+            )
         if not self.basis.owner_confirmed:
             raise ValueError(
                 f"a growth allowance for {self.quantity.value} needs an owner statement "
@@ -223,8 +305,12 @@ class DesignTargets(StrictModel):
     schema_version: str = SCHEMA_VERSION
     project_id: Id
     notes: str | None = None
-    #: Area of the parcel, m², for the feasibility sheet.
+    #: Area of the parcel, m², for the feasibility sheet and the judge's parcel check.
     parcel_area_m2: Assumed | None = None
+    #: The parcel itself; with it the judge measures land on this polygon.
+    parcel: SiteParcel | None = None
+    #: Bounds on the floor a room's walls take; with them a clear polygon is checked.
+    wall_take: WallTake | None = None
     site_limits: list[SiteLimit] = Field(default_factory=list)
     spaces: list[SpaceTarget] = Field(default_factory=list)
     assumptions: PlanningAssumptions | None = None
@@ -234,41 +320,49 @@ class DesignTargets(StrictModel):
     def _unique(self) -> DesignTargets:
         _no_repeats([t.id for t in self.spaces], "space target")
         _no_repeats([lim.quantity.value for lim in self.site_limits], "site limit on")
-        _no_repeats([g.quantity.value for g in self.growth_allowances], "growth allowance for")
+        _no_repeats(
+            [f"{g.quantity.value} in {g.study_id}" for g in self.growth_allowances],
+            "growth allowance for",
+        )
+        if self.parcel_area_m2 is not None:
+            area = self.parcel_area_m2.value
+            if area <= 0:
+                raise ValueError("parcel_area_m2 must be above 0")
+            if self.parcel is not None:
+                drawn = self.parcel.polygon.area_m2
+                if abs(drawn - area) > PARCEL_AREA_TOLERANCE * area:
+                    raise ValueError(
+                        f"parcel polygon is {drawn:.2f} m² and parcel_area_m2 says {area:g}"
+                    )
         return self
+
+    def bases(self) -> list[tuple[str, Basis]]:
+        """Every basis in the file with the entry it stands behind, so none goes unread."""
+        out = [(f"site limit {lim.quantity.value}", lim.basis) for lim in self.site_limits]
+        for t in self.spaces:
+            out.append((f"space {t.id}", t.basis))
+            if t.planning_area_m2 is not None:
+                out.append((f"space {t.id} planning area", t.planning_area_m2.basis))
+        if self.parcel_area_m2 is not None:
+            out.append(("parcel_area_m2", self.parcel_area_m2.basis))
+        if self.parcel is not None:
+            out.append(("parcel", self.parcel.basis))
+        if self.wall_take is not None:
+            out.append(("wall_take", self.wall_take.basis))
+        if self.assumptions is not None:
+            for name in ("wall_share", "circulation_share_min", "unusable_land_m2"):
+                out.append((f"assumption {name}", getattr(self.assumptions, name).basis))
+        out += [
+            (f"growth allowance {g.quantity.value} for {g.study_id}", g.basis)
+            for g in self.growth_allowances
+        ]
+        return out
 
     def site_limit(self, quantity: Quantity) -> SiteLimit | None:
         return next((lim for lim in self.site_limits if lim.quantity is quantity), None)
 
 
 # ---------------------------------------------------------------------- export
-class SpaceKind(StrEnum):
-    #: A room: it must answer to a space target.
-    ROOM = "room"
-    #: Hall, lobby, stair or lift: counted in the circulation share.
-    CIRCULATION = "circulation"
-    #: Riser or duct shaft: floor area, no room.
-    SHAFT = "shaft"
-
-
-class OutdoorKind(StrEnum):
-    #: A slab or deck at any level: terrace, balcony, roof terrace, pergola floor.
-    TERRACE = "terrace"
-    #: Paving on the ground: court, path, landing.
-    PAVED = "paved"
-    STAIR = "stair"
-    #: Grass on the ground.
-    LAWN = "lawn"
-    #: Other planted or natural ground: bank, bed.
-    PLANTED = "planted"
-    #: Planting on a roof of the building; it is not land.
-    GREEN_ROOF = "green_roof"
-
-
-#: Outdoor kinds that cover the ground with something hard.
-HARD_OUTDOOR = frozenset({OutdoorKind.TERRACE, OutdoorKind.PAVED, OutdoorKind.STAIR})
-
-
 class StudySpace(StrictModel):
     id: Id
     name: str = Field(min_length=1)
@@ -325,6 +419,10 @@ class StudyExport(StrictModel):
     source: str = Field(min_length=1)
     #: The study's plan frame in words; all coordinates are metres in it.
     frame: str = Field(min_length=1)
+    #: Id of the study this one revises (a fix round, a next version); the judge then
+    #: wants that study's export as the previous one.
+    revises: Id | None = None
+    #: The parcel as the study draws it. The judge compares it with the targets' parcel.
     parcel: Polygon2D
     levels: list[StudyLevel] = Field(min_length=1)
     reported: list[ReportedQuantity] = Field(default_factory=list)
@@ -352,10 +450,13 @@ class CheckStatus(StrEnum):
 class CheckCode(StrEnum):
     """Every kind of check the judge makes. Each has a seeded twin in the tests."""
 
+    PARCEL = "parcel"
     SPACES_OVERLAP = "spaces_overlap"
     OUTSIDE_PARCEL = "outside_parcel"
     CLEAR_OUTSIDE_GRID = "clear_outside_grid"
+    WALL_TAKE = "wall_take"
     UNKNOWN_TARGET = "unknown_target"
+    WRONG_KIND = "wrong_kind"
     TARGET_SOURCE = "target_source"
     SITE_LIMIT = "site_limit"
     SPACE_AREA = "space_area"
@@ -364,6 +465,7 @@ class CheckCode(StrEnum):
     SPACE_MISSING = "space_missing"
     SPACE_LEVEL = "space_level"
     SPACE_UNLISTED = "space_unlisted"
+    PREVIOUS_STUDY = "previous_study"
     GROWTH = "growth"
 
 
@@ -380,8 +482,9 @@ class StudyCheck(StrictModel):
     id: str = Field(min_length=1)
     code: CheckCode
     status: CheckStatus
-    #: ``measured`` from the export's polygons, ``inferred`` when it rests on a number
-    #: the author reported, ``not_checked`` when the export lacks what the check needs.
+    #: ``measured`` from the export's polygons or looked up in the project record,
+    #: ``inferred`` when it rests on a number, a label or a room mapping the author
+    #: declared, ``not_checked`` when the inputs lack what the check needs.
     method: ClaimStatus
     measured: float | None = None
     unit: str | None = None
@@ -411,6 +514,8 @@ class StudyReport(StrictModel):
     project_id: Id
     previous_study_id: Id | None = None
     measurements: list[Measurement]
+    #: Floor area of each level to the grid lines, m², by level key.
+    floor_area_by_level_m2: dict[str, float] = Field(default_factory=dict)
     checks: list[StudyCheck]
     #: The one line a study must be shown with.
     result_line: str = Field(min_length=1)

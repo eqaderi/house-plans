@@ -308,6 +308,21 @@
       "title": "Reported",
       "type": "array"
     },
+    "revises": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Revises"
+    },
     "schema_version": {
       "default": "0.1.0",
       "title": "Schema Version",

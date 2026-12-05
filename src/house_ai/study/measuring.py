@@ -10,15 +10,20 @@ from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
 
 from house_ai.domain.epistemics import ClaimStatus
+from house_ai.domain.geometry import Polygon2D
 from house_ai.domain.study import (
     HARD_OUTDOOR,
+    PARCEL_AREA_TOLERANCE,
     QUANTITY_UNITS,
+    SHAFT_MAX_M2,
+    DesignTargets,
     Measurement,
     OutdoorKind,
     Quantity,
     SpaceKind,
     StudyExport,
     StudyLevel,
+    StudySpace,
 )
 
 #: Areas below this are drawing noise, not an overlap or a crossing (m²).
@@ -30,7 +35,11 @@ _SHARES = frozenset({Quantity.BUILT_AND_PAVED_SHARE, Quantity.CIRCULATION_SHARE}
 
 
 def rounded(quantity: Quantity, value: float) -> float:
-    """The value as the report shows it and as limits are compared with it."""
+    """The value as the report shows it and as limits are compared with it.
+
+    Compared as shown: 0.01 m² is drawing noise (``AREA_NOISE_M2``), so a value that
+    rounds to its limit meets it.
+    """
     if quantity in _SHARES:
         return round(value, 4)
     if quantity is Quantity.ROOM_COUNT:
@@ -43,14 +52,44 @@ def plate(level: StudyLevel) -> BaseGeometry:
     return unary_union([s.polygon.to_shapely() for s in level.spaces])
 
 
-def measure(export: StudyExport) -> dict[Quantity, float]:
+def is_room(space: StudySpace) -> bool:
+    """A room, whatever its label says: a ``shaft`` above ``SHAFT_MAX_M2`` is one."""
+    if space.kind is SpaceKind.SHAFT:
+        return space.polygon.area_m2 > SHAFT_MAX_M2
+    return space.kind is SpaceKind.ROOM
+
+
+def site_parcel(export: StudyExport, targets: DesignTargets | None) -> Polygon2D:
+    """The parcel land is measured on: the targets' when they hold one, else the export's."""
+    if targets is not None and targets.parcel is not None:
+        return targets.parcel.polygon
+    return export.parcel
+
+
+def parcel_difference(a: Polygon2D, b: Polygon2D) -> float:
+    """Area that lies in one parcel and not in the other, m²."""
+    return a.to_shapely().symmetric_difference(b.to_shapely()).area
+
+
+def parcel_matches(export: StudyExport, targets: DesignTargets) -> bool | None:
+    """Whether the export draws the targets' parcel; ``None`` when the targets hold none."""
+    if targets.parcel is not None:
+        return parcel_difference(export.parcel, targets.parcel.polygon) <= AREA_NOISE_M2
+    if targets.parcel_area_m2 is not None:
+        area = targets.parcel_area_m2.value
+        return abs(export.parcel.area_m2 - area) <= PARCEL_AREA_TOLERANCE * area
+    return None
+
+
+def measure(export: StudyExport, parcel: Polygon2D | None = None) -> dict[Quantity, float]:
     """Every quantity the judge can take from the polygons, unrounded.
 
     Seen from above: the building and every terrace, paving and stair, at any level,
     cover the ground. Lawn and planted ground count only where nothing of that lies
-    on them or hangs over them, and only inside the parcel.
+    on them or hangs over them, and only inside the parcel. ``parcel`` is the land to
+    measure on; without it the export's own parcel is used.
     """
-    parcel = export.parcel.to_shapely()
+    parcel = (parcel or export.parcel).to_shapely()
     plates = [plate(lv) for lv in export.levels]
     cover = unary_union(plates)
     outdoor = [o for lv in export.levels for o in lv.outdoor]
@@ -71,13 +110,18 @@ def measure(export: StudyExport) -> dict[Quantity, float]:
         Quantity.PLANTED_M2: planted,
         Quantity.CIRCULATION_M2: circulation,
         Quantity.CIRCULATION_SHARE: circulation / gross if gross else 0.0,
-        Quantity.ROOM_COUNT: float(sum(1 for s in spaces if s.kind is SpaceKind.ROOM)),
+        Quantity.ROOM_COUNT: float(sum(1 for s in spaces if is_room(s))),
     }
 
 
-def quantities(export: StudyExport) -> dict[Quantity, float]:
+def floor_area_by_level(export: StudyExport) -> dict[str, float]:
+    """Floor area of each level to the grid lines, m², rounded as the report shows it."""
+    return {lv.key: round(plate(lv).area, 2) for lv in export.levels}
+
+
+def quantities(export: StudyExport, parcel: Polygon2D | None = None) -> dict[Quantity, float]:
     """Measured quantities and the author's reported ones, rounded as the report shows them."""
-    values = {q: rounded(q, v) for q, v in measure(export).items()}
+    values = {q: rounded(q, v) for q, v in measure(export, parcel).items()}
     values.update({r.quantity: rounded(r.quantity, r.value) for r in export.reported})
     return values
 
@@ -91,13 +135,13 @@ def _open_ground(outdoor, kinds, hard: BaseGeometry, parcel: BaseGeometry) -> fl
     return ground.difference(hard).intersection(parcel).area
 
 
-def measurements(export: StudyExport) -> list[Measurement]:
+def measurements(export: StudyExport, parcel: Polygon2D | None = None) -> list[Measurement]:
     """The report's measurement table: measured quantities, then the author's numbers."""
     rows = [
         Measurement(
             quantity=q, value=rounded(q, v), unit=QUANTITY_UNITS[q], method=ClaimStatus.MEASURED
         )
-        for q, v in measure(export).items()
+        for q, v in measure(export, parcel).items()
     ]
     rows += [
         Measurement(
@@ -133,9 +177,9 @@ def overlaps(level: StudyLevel) -> list[tuple[str, str, float]]:
     return out
 
 
-def outside_parcel(export: StudyExport) -> list[tuple[str, float]]:
+def outside_parcel(export: StudyExport, parcel: Polygon2D | None = None) -> list[tuple[str, float]]:
     """Spaces and outdoor surfaces that reach past the parcel, with the area outside."""
-    parcel = export.parcel.to_shapely()
+    parcel = (parcel or export.parcel).to_shapely()
     out = []
     for lv in export.levels:
         for item in (*lv.spaces, *lv.outdoor):
@@ -156,6 +200,35 @@ def clear_outside_grid(export: StudyExport) -> list[tuple[str, float]]:
             if beyond > AREA_NOISE_M2:
                 out.append((s.id, beyond))
     return out
+
+
+def wall_take(space: StudySpace) -> float | None:
+    """Floor the walls take per metre of the room's outline: (grid - clear) / outline, m."""
+    if space.clear_polygon is None:
+        return None
+    grid = space.polygon.to_shapely()
+    return (grid.area - space.clear_polygon.area_m2) / grid.length
+
+
+def unbelieved_clear(export: StudyExport, lo: float, hi: float) -> list[tuple[str, float]]:
+    """Rooms whose clear polygon the walls do not explain: wall take outside ``lo``..``hi``."""
+    out = []
+    for lv in export.levels:
+        for s in lv.spaces:
+            take = wall_take(s) if is_room(s) else None
+            if take is not None and not in_range(round(take, 3), lo, hi):
+                out.append((s.id, round(take, 3)))
+    return out
+
+
+def along_the_axes(polygon: ShapelyPolygon) -> bool:
+    """Whether every side of the polygon runs along one of the frame's axes."""
+    for ring in (polygon.exterior, *polygon.interiors):
+        pts = list(ring.coords)
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:], strict=False):
+            if abs(x1 - x0) > FIT_SLACK_M and abs(y1 - y0) > FIT_SLACK_M:
+                return False
+    return True
 
 
 def fits_rectangle(polygon: ShapelyPolygon, a: float, b: float) -> bool:
