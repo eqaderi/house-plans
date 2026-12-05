@@ -236,7 +236,7 @@ def test_overlaps_and_crossings_are_found_with_their_areas():
     T.space(doc, "path")["polygon"] = T.rect(-1, 10, 4, 14)
     T.space(doc, "bed-1")["clear_polygon"] = T.rect(2.2, 2.2, 7.3, 5.8)
     export = T.export(doc)
-    assert [(a, b, round(x, 2)) for a, b, x in M.overlaps(export.levels[0])] == [
+    assert [(a, b, round(x, 2)) for a, b, x, _ in M.overlaps(export.levels[0])] == [
         ("living", "kitchen", 2.5)
     ]
     assert M.overlaps(export.levels[1]) == []
@@ -249,10 +249,10 @@ def test_an_overlap_is_found_between_any_two_spaces_not_only_the_first_two():
     T.space(doc, "kitchen")["polygon"] = T.rect(8, 2, 12, 7.5)  # the second and third space
     T.space(doc, "landing")["polygon"] = T.rect(2, 5.5, 12, 8)  # over both bedrooms
     export = T.export(doc)
-    assert [(a, b, round(x, 2)) for a, b, x in M.overlaps(export.levels[0])] == [
+    assert [(a, b, round(x, 2)) for a, b, x, _ in M.overlaps(export.levels[0])] == [
         ("kitchen", "hall", 2.0)
     ]
-    assert [(a, b, round(x, 2)) for a, b, x in M.overlaps(export.levels[1])] == [
+    assert [(a, b, round(x, 2)) for a, b, x, _ in M.overlaps(export.levels[1])] == [
         ("bed-1", "landing", 2.5),
         ("bed-2", "landing", 2.5),
     ]
@@ -434,13 +434,28 @@ def test_overlaps_between_levels_at_one_height():
     export = T.export(doc)
     ground = export.levels[0]
     assert M.overlaps(ground) == []  # within the level
-    assert [(a, b, round(x, 2)) for a, b, x in M.overlaps(ground, export)] == [
+    assert [(a, b, round(x, 2)) for a, b, x, _ in M.overlaps(ground, export)] == [
         ("kitchen", "den", 4.0)
     ]
     assert M.overlaps(export.levels[1], export) == []  # the upper level is 3 m higher
     assert M.overlaps(export.levels[2], export) == []  # counted once, under the first level
-    doc["levels"][2]["floor_level_m"] = 0.02
-    assert M.overlaps(T.export(doc).levels[0], T.export(doc)) == []
+
+
+@pytest.mark.parametrize(
+    ("height", "found"),
+    [
+        (0.02, [("kitchen", "den", 4.0, 0.02)]),  # review 4, finding 2: 2 cm up is no storey
+        (-1.99, [("kitchen", "den", 4.0, 1.99)]),  # below, still less than 2 m
+        (2.0, []),  # a storey: room to stand in the lower one
+    ],
+)
+def test_levels_less_than_2_m_apart_may_not_share_floor(height, found):
+    doc = T.export_doc()
+    doc["levels"].append({"key": "annex", "name": "Annex", "floor_level_m": height,
+                          "spaces": [T.room("den", (11, 2, 14, 6), None)]})  # fmt: skip
+    export = T.export(doc)
+    got = [(a, b, round(x, 2), round(g, 2)) for a, b, x, g in M.overlaps(export.levels[0], export)]
+    assert got == found
 
 
 def test_a_side_that_slants_by_any_more_than_the_slack_is_off_the_axes():

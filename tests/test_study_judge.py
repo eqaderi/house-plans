@@ -1563,6 +1563,10 @@ def test_a_rectangle_on_lawn_is_fitted_where_nothing_lies_over_it():
         (("paved", "lawn"), (0.0, 0.0), None),  # paving laid on lawn: the lawn counts around it
         (("paved", "terrace"), (0.0, 3.0), None),  # a balcony over paving
         (("paved", "terrace"), (0.0, 0.009), 6.0),  # under 0.01 m apart is one height
+        (("paved", "terrace"), (0.0, 1.99), 6.0),  # review 4: no one stands under it
+        (("paved", "terrace"), (0.0, 2.0), None),  # 2 m: room to stand under it
+        (("lawn", "planted"), (0.0, 0.5), 6.0),
+        (("paved", "lawn"), (0.0, 0.5), None),  # raised lawn: counted only off the paving
     ],
 )
 def test_outdoor_surfaces_may_not_be_drawn_on_one_another(kinds, levels, shared):
@@ -1575,7 +1579,10 @@ def test_outdoor_surfaces_may_not_be_drawn_on_one_another(kinds, levels, shared)
         assert row.status is CheckStatus.PASS
     else:
         assert (row.status, row.measured) == (CheckStatus.FAIL, shared)
-        assert row.message == f"level ground: spaces share floor: one and two ({shared:.2f} m²)"
+        apart = "" if levels[1] < 0.01 else f", one {levels[1]:.2f} m over the other"
+        assert row.message == (
+            f"level ground: spaces share floor: one and two ({shared:.2f} m²{apart})"
+        )
 
 
 def test_a_room_with_no_clear_polygon_fails_when_the_bounds_prove_it_too_big():
@@ -1815,3 +1822,60 @@ def test_a_room_under_one_square_metre_is_still_tested_for_its_rectangle():
     case.export["levels"][1]["spaces"].append(T.room("cupboard", (2, 8, 2.95, 8.95), "cupboard"))
     row = _row(case.report(), "space.cupboard.rectangle")
     assert (row.status, row.measured) == (CheckStatus.PASS, 1.0)
+
+
+# ------------------------------------------------------------------ review 4
+def test_a_place_drawn_twice_2_cm_apart_cannot_answer_two_outdoor_targets():
+    """Review 4, finding 1: the twin's terrace drawn again 0.02 m higher answered a second
+    'at least 12 m²' terrace with the same 15 m², and no row showed it."""
+    case = Case()
+    case.targets["spaces"].append({"id": "terrace2", "name": "Second terrace",
+                                   "place": "outdoor", "min_area_m2": 12.0,
+                                   "basis": T.inferred("rule q")})  # fmt: skip
+    case.export["levels"][0]["outdoor"].append(
+        T.outdoor("terrace-copy", "terrace", (12, 2, 15, 7), "terrace2", level_m=0.02)
+    )
+    report = case.report()
+    row = _row(report, "export.overlap.ground")
+    assert (row.status, row.measured) == (CheckStatus.FAIL, 15.0)
+    assert row.message == (
+        "level ground: spaces share floor: "
+        "terrace and terrace-copy (15.00 m², one 0.02 m over the other)"
+    )
+    assert report.result_line.startswith("twin: 1 FAIL, 35 pass")
+
+
+def test_a_lawn_drawn_again_half_a_metre_up_cannot_answer_a_second_lawn_target():
+    """Review 4, finding 1: two 90 m² lawn targets each passed at 96 m² on one lawn."""
+    case = Case()
+    for key in ("garden", "garden2"):
+        case.targets["spaces"].append({"id": key, "name": key, "place": "outdoor",
+                                       "surface": "lawn", "min_area_m2": 90.0,
+                                       "basis": T.inferred("rule n")})  # fmt: skip
+    T.space(case.export, "lawn")["target"] = "garden"
+    case.export["levels"][0]["outdoor"].append(
+        T.outdoor("lawn-copy", "lawn", (12, 7, 22, 17), "garden2", level_m=0.5)
+    )
+    row = _row(case.report(), "export.overlap.ground")
+    assert (row.status, row.measured) == (CheckStatus.FAIL, 100.0)
+    assert row.message.endswith("lawn and lawn-copy (100.00 m², one 0.50 m over the other)")
+
+
+def test_a_room_drawn_again_2_cm_up_cannot_stand_in_for_a_second_room():
+    """Review 4, finding 2: bed-2 left out and bed-1 drawn again on a level 3.02 m up made
+    two bedrooms of 33.12 m² against a target that names no level."""
+    case = Case()
+    case.targets["spaces"][2].pop("level")
+    upper = case.export["levels"][1]
+    upper["spaces"] = [s for s in upper["spaces"] if s["id"] != "bed-2"]
+    copy = T.room("bed-1b", (2, 2, 7, 6), "bedroom")
+    case.export["levels"].append(
+        {"key": "upper-b", "name": "Upper b", "floor_level_m": 3.02, "spaces": [copy]}
+    )
+    report = case.report()
+    assert _row(report, "space.bedroom.area").status is CheckStatus.PASS  # 33.12, as reported
+    row = _row(report, "export.overlap.upper")
+    assert (row.status, row.measured) == (CheckStatus.FAIL, 20.0)
+    assert row.message == (
+        "level upper: spaces share floor: bed-1 and bed-1b (20.00 m², one 0.02 m over the other)"
+    )

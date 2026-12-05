@@ -5,7 +5,8 @@ mistakes. Narrowing that request to the decisions below is the agent's proposal 
 the owner has not commented on it. Amended on 2026-12-05 after reviews 1, 2 and 3 of stage
 S13 (review 2 replaced the average wall take with the bounds of decision 3; review 3 made an
 outdoor target's size the ground its surfaces give, judged outdoor surfaces at their own
-height, and kept a fix round's export under audit).
+height, and kept a fix round's export under audit; review 4 widened the overlap rows from
+one height to the 2 m of headroom).
 
 ## Context
 
@@ -63,7 +64,7 @@ import them.
    | The parcel | Land is measured on the targets' parcel polygon; an export that draws another one FAILs. With only a parcel area in the targets, the area is compared (0.5 %) and the parcel may not change between a study and the one before it. With neither, the row is `not_checked` |
    | The label `shaft` | Shafts that touch are one piece, and a piece above 1 m² as the report shows it (to 0.01 m², so from 1.005 m²) is judged as a room: it is counted, and it FAILs as a room nobody asked for. Smaller shafts count as circulation |
    | The label `circulation` | Floor that is no room (halls, stairs, lifts, shafts) is held to the targets' limit on circulation area or share. Without one, a `not_checked` row gives the area. With a previous export, it may not rise |
-   | Where an outdoor surface is | An outdoor surface's height is its own `level_m`, else that of the level it is listed under. Drawn over or under the indoor floor of a level less than 2 m from that height, it is inside a room or has no headroom, and FAILs; so does a green roof with no building under it. Levels drawn at one height may not share floor, and neither may two outdoor surfaces at one height, except a terrace, paving or stair laid on lawn or planting |
+   | Where an outdoor surface is | An outdoor surface's height is its own `level_m`, else that of the level it is listed under. Drawn over or under the indoor floor of a level less than 2 m from that height, it is inside a room or has no headroom, and FAILs; so does a green roof with no building under it. Two places drawn one over the other less than 2 m apart in height are one place drawn twice, as no one could stand on the lower one: spaces of levels less than 2 m apart may not share floor, and neither may two outdoor surfaces less than 2 m apart, except a terrace, paving or stair laid on lawn or planting (the ground counts only where nothing hard lies on or over it). The `export.overlap` row names each pair and how far apart it is. So one place drawn twice, at any height under 2 m, cannot answer two targets |
    | The room mapping | A space answers a target only when it is the kind of place the target asks for (a room for an indoor target, an outdoor surface, of the named kind when the target names one, for an outdoor target). Areas of all spaces mapped to one target are added. An outdoor target's size is the ground its surfaces give together: their union inside the parcel, lawn and planting only where nothing hard lies on or over them, as the site's lawn is measured; its rectangle is fitted on that ground. A room mapped to nothing FAILs. An export that maps nothing gets one `not_checked` row per required target and a result line that says no room was compared |
    | The clear polygon | Must lie inside the room's outline. The targets' `wall_take` says where a room's inner wall faces lie: from `min_m` to `max_m` inside its grid outline. The judge uses a clear polygon only where it cannot help the study (below). Without `wall_take` every clear polygon is taken as drawn, and `export.clear_floor` says so |
    | The previous export | An export judged against itself FAILs, and a study cannot name itself as the study it revises |
@@ -130,7 +131,8 @@ import them.
      height it does not have: a terrace on the ground given the height of a roof terrace
      over the building cannot be told from a real one (the targets name level keys, not
      heights). A surface 2 m or more from an indoor floor it lies over or under is taken
-     as standing at that height;
+     as standing at that height, and a room or outdoor surface drawn again 2 m or more
+     above or below itself is taken as a second place (a balcony over a terrace is one);
    - shafts drawn a hair apart: only shafts that touch, corners included, are one piece;
    - a green roof over something the export does not draw as indoor floor, such as a
      carport: it FAILs as off the building;
@@ -187,7 +189,8 @@ import them.
    the 0.5 % parcel-area tolerance, the 1 m² above which a shaft is a room, the 0.5 m
    under which a slit or notch is closed before a room's floor is shrunk, 0.01 m between
    levels of one floor, 2 m of headroom less than which an outdoor surface cannot lie
-   over or under an indoor floor, and 0.000001 m of slack when a rectangle is fitted,
+   over or under an indoor floor and two spaces or two outdoor surfaces cannot lie one
+   over the other, and 0.000001 m of slack when a rectangle is fitted,
    shafts are joined or a side is taken as along an axis. Values are compared as the report shows them (decision 2).
 
 ## Consequences

@@ -214,19 +214,24 @@ def wall_share(export: StudyExport) -> float | None:
     return 1.0 - sum(c for _, c in pairs) / grid if grid else None
 
 
-def overlaps(level: StudyLevel, export: StudyExport | None = None) -> list[tuple[str, str, float]]:
-    """Pairs of spaces that share floor, with the shared area: on this level and, given
-    the export, between this level and each later level drawn at the same floor level."""
-    pairs = list(combinations(level.spaces, 2))
+def overlaps(
+    level: StudyLevel, export: StudyExport | None = None
+) -> list[tuple[str, str, float, float]]:
+    """Pairs of spaces that share floor, as (id, id, shared area, height between them): on
+    this level and, given the export, between this level and each later level less than
+    ``HEADROOM_M`` above or below it. One room over another that close leaves no room to
+    stand in the lower one, so the pair is one place drawn twice."""
+    pairs = [(a, b, 0.0) for a, b in combinations(level.spaces, 2)]
     if export is not None:
-        later = export.levels[export.levels.index(level) + 1 :]
-        same = [lv for lv in later if abs(lv.floor_level_m - level.floor_level_m) < SAME_FLOOR_M]
-        pairs += [(a, b) for lv in same for a in level.spaces for b in lv.spaces]
+        for lv in export.levels[export.levels.index(level) + 1 :]:
+            gap = abs(lv.floor_level_m - level.floor_level_m)
+            if gap < HEADROOM_M:
+                pairs += [(a, b, gap) for a in level.spaces for b in lv.spaces]
     out = []
-    for a, b in pairs:
+    for a, b, gap in pairs:
         shared = a.polygon.to_shapely().intersection(b.polygon.to_shapely()).area
         if shared > AREA_NOISE_M2:
-            out.append((a.id, b.id, shared))
+            out.append((a.id, b.id, shared, gap))
     return out
 
 
@@ -236,18 +241,20 @@ def outdoor_height(level: StudyLevel, item: StudyOutdoor) -> float:
     return level.floor_level_m if item.level_m is None else item.level_m
 
 
-def outdoor_overlaps(export: StudyExport) -> list[tuple[str, str, str, float]]:
-    """Outdoor surfaces drawn on one another at one height, as (level key of the first,
-    id, id, shared area): one place drawn twice. A terrace, paving or stair laid on lawn
-    or planted ground is not one: the ground counts only around it."""
+def outdoor_overlaps(export: StudyExport) -> list[tuple[str, str, str, float, float]]:
+    """Outdoor surfaces drawn on one another less than ``HEADROOM_M`` apart in height, as
+    (level key of the first, id, id, shared area, height between them): one place drawn
+    twice, as no one can stand on the lower one. A terrace, paving or stair laid on lawn or
+    planted ground is not one: the ground counts only around and under nothing hard."""
     items = [(lv.key, o, outdoor_height(lv, o)) for lv in export.levels for o in lv.outdoor]
     out = []
     for (key, a, ha), (_, b, hb) in combinations(items, 2):
-        if abs(ha - hb) >= SAME_FLOOR_M or (a.kind in SOFT_GROUND) != (b.kind in SOFT_GROUND):
+        gap = abs(ha - hb)
+        if gap >= HEADROOM_M or (a.kind in SOFT_GROUND) != (b.kind in SOFT_GROUND):
             continue
         shared = a.polygon.to_shapely().intersection(b.polygon.to_shapely()).area
         if shared > AREA_NOISE_M2:
-            out.append((key, a.id, b.id, shared))
+            out.append((key, a.id, b.id, shared, gap))
     return out
 
 

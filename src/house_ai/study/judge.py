@@ -10,8 +10,10 @@ judge does about that (ADR 0036):
   checked, and a space answers a target only when it is the kind of place the target
   asks for;
 - an outdoor surface cannot lie over or under the indoor floor of a level less than 2 m
-  from its own height, nor on another surface at that height, nor a green roof off the
-  building; an outdoor target's size is the ground its surfaces give, not their outlines;
+  from its own height, nor on or under another surface less than 2 m from it (hard on
+  soft ground excepted), nor a green roof off the building; two spaces may not share
+  floor on one level or on levels less than 2 m apart; an outdoor target's size is the
+  ground its surfaces give, not their outlines;
 - a clear polygon counts only where it cannot help the study: against a maximum the
   clear floor is at least the grid polygon shrunk by the deepest wall face, against a
   minimum at most the clear floor beyond the nearest one;
@@ -265,6 +267,11 @@ def _parcel(
 
 
 # ------------------------------------------------------------ the export itself
+def _apart(gap: float) -> str:
+    """How far apart in height two places drawn on one another are, when not at one."""
+    return "" if gap < M.SAME_FLOOR_M else f", one {gap:.2f} m over the other"
+
+
 def _export_checks(
     export: StudyExport,
     targets: DesignTargets,
@@ -276,9 +283,9 @@ def _export_checks(
     outdoor_pairs = M.outdoor_overlaps(export)
     for lv in export.levels:
         pairs = M.overlaps(lv, export)
-        pairs += [(a, b, area) for key, a, b, area in outdoor_pairs if key == lv.key]
-        shared = round(sum(a for _, _, a in pairs), 2)
-        listed = ", ".join(f"{a} and {b} ({area:.2f} m²)" for a, b, area in pairs)
+        pairs += [(a, b, area, gap) for key, a, b, area, gap in outdoor_pairs if key == lv.key]
+        shared = round(sum(area for _, _, area, _ in pairs), 2)
+        listed = ", ".join(f"{a} and {b} ({area:.2f} m²{_apart(gap)})" for a, b, area, gap in pairs)
         rows.append(
             _row(
                 f"export.overlap.{lv.key}",
