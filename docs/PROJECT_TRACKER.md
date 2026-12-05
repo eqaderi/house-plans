@@ -116,8 +116,8 @@ to reopen A–D):
 
 | | |
 |---|---|
-| **Current stage** | S13 Owner-rules checker and area budget IN_PROGRESS on `stage/S13-owner-rules-checker` (opened 2026-12-05, DEC-16; §N S13 handoff 1); human track H2 Real interview and program IN_PROGRESS |
-| **Awaiting review** | none |
+| **Current stage** | S13 Owner-rules checker and area budget IN_PROGRESS on `stage/S13-owner-rules-checker` (opened 2026-12-05, DEC-16), review PENDING (§N S13 handoff 2); human track H2 Real interview and program IN_PROGRESS |
+| **Awaiting review** | S13 Owner-rules checker and area budget: review PENDING at code head `7e95db2` (§N S13 handoff 2; PR #58) |
 | **Next eligible stage** | S13 (in progress); then the study engine and engineering checks (ISS-69, not yet a stage); H1 Real site verification and H2 Real interview and program (human parallel tracks), or X1 Optional tool research |
 | **Path to good floor plans** | S1 (done) → S2 (done) → S3 (done) → S4 (done) → S5 (done) → S6 (done) → S7 (done) → S8 (done) → S10 (done) → S9 (done; 10 stages complete) |
 | **Blocked** | H1 site facts (owner or surveyor input); program gate (needs site gate); H3 real design (needs H1 and H2) |
@@ -1776,7 +1776,7 @@ claimed without a recorded professional verification.
 |---|---|
 | Kind | implementation |
 | Status | IN_PROGRESS |
-| Review | NOT_REQUESTED |
+| Review | PENDING |
 | Branch | `stage/S13-owner-rules-checker` |
 | Depends on | S12 |
 | Tasks | S13-01, S13-02, S13-03, S13-04, S13-05, S13-06, S13-07, S13-08 |
@@ -1787,7 +1787,7 @@ claimed without a recorded professional verification.
 | Demonstration | The replay table (rejection, check, measured value, limit, result) for the stored `my-house` studies; the feasibility sheet for the `my-house` targets |
 | Artifacts | ADR 0036; `schemas/design_targets.schema.json`, `schemas/study_export.schema.json`, `schemas/study_report.schema.json`; `.agents/skills/design-study/SKILL.md`; contract §9b; `projects/my-house/design/targets.yaml`; `projects/my-house/design/replay/` |
 | Review requirements | The reviewer breaks each check's behaviour and sees its test fail; re-runs the replay from the stored study folders and compares it with the table; confirms that no report row can be set by the study's author; confirms that every `my-house` target is recorded as an inference with its source and that none is marked owner-confirmed without a recorded statement |
-| Evidence | Branch `stage/S13-owner-rules-checker`; at handoff 1: `pytest -q` 1321 passed, 9 xfailed in 68.57 s on macOS arm64; 109 study tests in `tests/test_study_*.py`; `ruff check src tests examples tools` clean; `schemas check` 33 up to date; `leak_scan.py` clean; `check_tracker.py` exit 0; `project verify my-house` intact; replay results in `projects/my-house/design/replay/RESULTS.md`; §N S13 handoff 1 |
+| Evidence | Branch `stage/S13-owner-rules-checker`; at handoff 1: `pytest -q` 1321 passed, 9 xfailed in 68.57 s on macOS arm64; 109 study tests in `tests/test_study_*.py`; `ruff check src tests examples tools` clean; `schemas check` 33 up to date; `leak_scan.py` clean; `check_tracker.py` exit 0; `project verify my-house` intact; replay results in `projects/my-house/design/replay/RESULTS.md`; §N S13 handoff 1; code head `7e95db2`: CI run 47526633451 success (1320 passed, 2 skipped, 8 xfailed in 226.14 s on Python 3.13; Reviewer App job passed), and run 47526413991 on `2679a49` success; PR #58; §N S13 handoff 2 |
 
 #### Decision and inputs
 
@@ -2704,6 +2704,15 @@ Closure record template:
 ```
 
 ### S13 records
+
+#### S13 handoff 2 — CI green on the code head, review PENDING
+- Code head `7e95db234456bf0606500811fbe6f8676783344d` on `stage/S13-owner-rules-checker`; the commit after it changes only this tracker (this note, the Review row, the Evidence row, §D, §O).
+- Since handoff 1: the `design-study` skill and the contract §9b paragraph were rewritten on the owner's order with the `writing-for-agents` guidance (`7e95db2`); no code or test changed. PR #58 opened on the owner's order ("gimee the pr"); it is not to be merged before "Close stage S13".
+- CI: run 47526633451 on `7e95db2`: success; 1320 passed, 2 skipped (no ODA converter, no anthropic package), 8 xfailed in 226.14 s on Python 3.13; Reviewer App job passed. Run 47526413991 on `2679a49`: success; 1320 passed, 2 skipped, 8 xfailed in 230.72 s; Reviewer App 19 Vitest, 8 Playwright.
+- Local, at `7e95db2`: `tests/test_skills.py`, `tests/test_agent_instructions.py` and `tests/test_skills_workflows.py` 38 passed after the rewrite; the full suite was last run at handoff 1 (1321 passed, 9 xfailed), before the skill text changed.
+- Mutation run by the implementer after the feasibility refactor: 22 behaviours broken one at a time, each made a study test fail (the 19 of S13-06 with their patterns updated, plus: sheet never says unproven; a study that does not report a number still proves a limit; a planning size accepted beside an owner minimum).
+- For the reviewer: the three scope changes of handoff 1; the narrowing recorded in DEC-16, which the owner has not commented on; the `my-house` targets and the C11 room mapping, both written by the implementer.
+- Review prompt: `Review stage S13. Branch stage/S13-owner-rules-checker, head <sha of this tracker commit>, code head 7e95db2. Follow docs/PROJECT_TRACKER.md §O "Review stage". Do not trust the implementer's report.`
 
 #### S13 handoff 1 — all eight tasks implemented, review not yet requested
 - Branch `stage/S13-owner-rules-checker`, opened from `main` at `689feb4` on 2026-12-05 by agent:claude-code (Claude Fable 5.2) on the owner's order (DEC-16). Worked in a git worktree, because another session was working on the house design in the main checkout at the same time; that work (study C12, statements stmt-030 onwards) is not on this branch.
@@ -4357,7 +4366,7 @@ homeowner approval of any site, program, plan or model.
 
 ### Current handoff note
 
-- Stage S13 (owner-rules checker and area budget) is IN_PROGRESS on `stage/S13-owner-rules-checker`, opened 2026-12-05 on the owner's order (DEC-16). Read §F Stage S13 and the newest S13 handoff in §N before continuing. The same day's house design work (study C12 and the owner's statements stmt-030 onwards) is not part of this stage and was uncommitted in the main checkout when the stage opened.
+- Stage S13 (owner-rules checker and area budget) is IN_PROGRESS on `stage/S13-owner-rules-checker`, opened 2026-12-05 on the owner's order (DEC-16); review PENDING since handoff 2 (PR #58). Read §F Stage S13 and the newest S13 handoff in §N before continuing. The same day's house design work (study C12 and the owner's statements stmt-030 onwards) is not part of this stage and was uncommitted in the main checkout when the stage opened.
 - Stage S12 (fast and sound test suite) is closed: merged to `main` as `caf089b` on 2026-11-22 after review 3 APPROVED; see §N S12 records. No software stage is in progress; next eligible: the human tracks H1 and H2, or X1 Optional tool research.
 - Stage S11 (glossary vocabulary, issues #2–#4) is closed: merged to `main` by PR #5 as `59da504`, then reviewed and closed on 2026-11-21 on the owner's order; see §N S11 records.
 - Continuation entry point: `projects/my-house/reviews/CONTINUE-H2.md` (private detailed handoff, current records, preserved requirements and next deliverable). Committed on `stage/H2-interview-program` (PR #41).
