@@ -6,7 +6,7 @@ No other TODO, roadmap or stage-status file is kept. Format and update rules
 are in [§P](#p-rules-for-updating-the-tracker); `python tools/check_tracker.py`
 checks them.
 
-Last updated: 2026-11-18, Stage H2 branch (PR #41) brought up to date with `main` by `agent:claude-code`; interview complete, program v7 built, site and program gates not approved.
+Last updated: 2026-12-05, Stage S13 (owner-rules checker and area budget) opened on `stage/S13-owner-rules-checker` by `agent:claude-code` on the owner's order (DEC-16); site and program gates not approved.
 
 ## A. Mission and immediate objective
 
@@ -116,9 +116,9 @@ to reopen A–D):
 
 | | |
 |---|---|
-| **Current stage** | no software stage in progress: S12 Fast and sound test suite closed on 2026-11-22 (§N S12 closure); human track H2 Real interview and program IN_PROGRESS |
+| **Current stage** | S13 Owner-rules checker and area budget IN_PROGRESS on `stage/S13-owner-rules-checker` (opened 2026-12-05, DEC-16; §N S13 handoff 1); human track H2 Real interview and program IN_PROGRESS |
 | **Awaiting review** | none |
-| **Next eligible stage** | H1 Real site verification and H2 Real interview and program (human parallel tracks), or X1 Optional tool research |
+| **Next eligible stage** | S13 (in progress); then the study engine and engineering checks (ISS-69, not yet a stage); H1 Real site verification and H2 Real interview and program (human parallel tracks), or X1 Optional tool research |
 | **Path to good floor plans** | S1 (done) → S2 (done) → S3 (done) → S4 (done) → S5 (done) → S6 (done) → S7 (done) → S8 (done) → S10 (done) → S9 (done; 10 stages complete) |
 | **Blocked** | H1 site facts (owner or surveyor input); program gate (needs site gate); H3 real design (needs H1 and H2) |
 | **Human parallel tracks** | H1 site verification with the owner any time; H2 interview any time (S1-09 closed) |
@@ -153,6 +153,7 @@ until done, then goes to review once.
 | 10 | S9 Floor-plan readiness gate | S2, S5, S6, S7, S8, S10 |
 | 11 | S11 Align code vocabulary with the glossary (DEC-14) | S9 |
 | 12 | S12 Fast and sound test suite (owner request 2026-11-21) | S9 |
+| 13 | S13 Owner-rules checker and area budget (owner request 2026-12-05, DEC-16) | S12 |
 | — | X1 Optional tool research | T0.1 |
 | — | H1 Real site verification (human) | none |
 | — | H2 Real interview and program (human) | S1-09, H1 |
@@ -185,6 +186,8 @@ stages A–D and T0.1 keep their IDs.
 | A–D, T0.1 | Done: milestones A–D and this tracker |
 | S1–S10 | Software path to the floor-plan readiness gate (S10 added by DEC-11) |
 | S11 | Code vocabulary aligned with GLOSSARY.md (DEC-14) |
+| S12 | Fast and sound test suite (ADR 0035) |
+| S13 | Owner-rules checker and area budget for hand-made design studies (DEC-16) |
 | X1 | Optional tool research, any time, not on the critical path |
 | H1–H3 | Real house: site, interview and program, design (needs the homeowner) |
 | F, G | Blender, IFC, Unreal (deferred) |
@@ -1767,6 +1770,66 @@ claimed without a recorded professional verification.
   - Verify: reviewer reads ADR 0035 and contract §10
   - Evidence: `docs/adr/0035-fast-and-sound-test-suite.md`; `docs/AGENT_CONTRACT.md` §10; merge `caf089b`
 
+### Stage S13 — Owner-rules checker and area budget
+
+| Field | Value |
+|---|---|
+| Kind | implementation |
+| Status | IN_PROGRESS |
+| Review | NOT_REQUESTED |
+| Branch | `stage/S13-owner-rules-checker` |
+| Depends on | S12 |
+| Tasks | S13-01, S13-02, S13-03, S13-04, S13-05, S13-06, S13-07, S13-08 |
+| Objective | A hand-made design study is judged by shared, tested code that its author does not write, against one typed list of the owner's targets: a study that is too big, leaves too little garden, adds rooms nobody asked for or grows in a fix round cannot be shown as passing (owner request 2026-12-05, DEC-16, [output-quality audit](research/2026-12-05-output-quality-audit.md)) |
+| Scope | In: a typed targets file (schema in `house_ai.domain`) and the `my-house` targets as inferences for the owner to confirm; a feasibility sheet computed from the targets before anything is drawn; a study export (the data file a study hands in) and measurements taken from it alone; the judge `house-ai study check` with the no-growth rule; seeded twins for every check; a replay on the stored `my-house` studies; the `design-study` skill and contract §9b; new files under `projects/my-house/design/` (`targets.yaml`, `replay/`). Out: moving the studies' drawing engine, ground model, support analysis, guards and routes into `src/` (ISS-69, the stage after this one); walk-through, sightline and sun checks (ISS-69); the solver and its strategies (ISS-68); a new house design; reviewer rounds; the `my-house` project record and every existing study folder |
+| Acceptance | `house-ai study feasibility` and `house-ai study check` exist and store nothing; every row of the judge's report is computed from the study export, states how its value was obtained, and cannot be typed by the study's author; each check FAILs on its seeded twin with the exact measured value and passes on the clean twin; a study that grows against the one before it FAILs unless the targets file carries an allowance citing an owner statement; a limit not confirmed by the owner is shown as an agent inference in every row that uses it; the feasibility sheet reproduces a seeded conflict with exact numbers and names the targets in conflict; on `my-house`, C08-1 to C08-3, C10 and C11 FAIL floor area and lawn and C11 FAILs growth against C10, or the tracker says exactly what was measured instead; every row of the "Rejected designs" table is listed as checked or not yet checkable with the issue that tracks it; `project verify my-house` stays intact and `git diff main...HEAD -- projects/` lists only new files under `projects/my-house/design/targets.yaml` and `projects/my-house/design/replay/` |
+| Tests | `tests/test_study_targets.py`, `tests/test_study_feasibility.py`, `tests/test_study_measure.py`, `tests/test_study_judge.py`, `tests/test_study_cli.py`, synthetic data only; `tests/test_skills.py`; the full suite and the five contract commands |
+| Demonstration | The replay table (rejection, check, measured value, limit, result) for the stored `my-house` studies; the feasibility sheet for the `my-house` targets |
+| Artifacts | ADR 0036; `schemas/design_targets.schema.json`, `schemas/study_export.schema.json`, `schemas/study_report.schema.json`; `.agents/skills/design-study/SKILL.md`; contract §9b; `projects/my-house/design/targets.yaml`; `projects/my-house/design/replay/` |
+| Review requirements | The reviewer breaks each check's behaviour and sees its test fail; re-runs the replay from the stored study folders and compares it with the table; confirms that no report row can be set by the study's author; confirms that every `my-house` target is recorded as an inference with its source and that none is marked owner-confirmed without a recorded statement |
+| Evidence | pending |
+
+#### Decision and inputs
+
+- [ ] **S13-01** Record the decision: studies are judged from a study export — `IN_PROGRESS` · P1 · deps: none
+  - Accept: ADR 0036 says what a study export is (a derived view of an exploratory study, not design truth), why the judge reads a data file and not the study's code, how report rows state their method, and how this relates to the canonical `HouseModel`
+  - Verify: reviewer reads ADR 0036 against contract §3 and §6
+  - Evidence: pending
+- [ ] **S13-02** Typed design targets, and the `my-house` targets as inferences — `NOT_STARTED` · P1 · deps: S13-01
+  - Accept: `DesignTargets` in `house_ai.domain` (site limits, space targets with area range, clear rectangle, level and count, planning assumptions, growth allowances); every entry carries its source and epistemic status; an entry marked as the owner's must cite a statement id; `projects/my-house/design/targets.yaml` validates, cites a rule or statement on every line and marks every line an inference
+  - Verify: `tests/test_study_targets.py`; `house-ai validate design_targets projects/my-house/design/targets.yaml`
+  - Evidence: pending
+- [ ] **S13-03** Feasibility sheet before drawing — `NOT_STARTED` · P1 · deps: S13-02
+  - Accept: `house-ai study feasibility <targets>` adds up the room minimums, walls and circulation per level, compares them with the floor-area limit, the land and the lawn target, and lists the targets that cannot all hold; exit 1 when a conflict is found; every assumption it uses is printed with its source
+  - Verify: `tests/test_study_feasibility.py` (exact numbers on synthetic targets, one feasible and one in conflict)
+  - Evidence: pending
+
+#### The judge
+
+- [ ] **S13-04** Study export and measurements taken from it alone — `NOT_STARTED` · P1 · deps: S13-01
+  - Accept: `StudyExport` in `house_ai.domain` (parcel, envelope, levels, spaces with grid and clear polygons, outdoor surfaces by kind, quantities reported by the author and labelled so); `house_ai.study` measures floor area per level and in total, building cover, built-and-paved area and share, lawn counted only where nothing hard lies on or over it, circulation area and share, and each space's area and clear rectangle; overlapping spaces and anything outside the parcel are found
+  - Verify: `tests/test_study_measure.py` (exact areas on synthetic exports)
+  - Evidence: pending
+- [ ] **S13-05** `house-ai study check`: limits, rooms, unlisted rooms, no growth — `NOT_STARTED` · P1 · deps: S13-02, S13-04
+  - Accept: one report row per site limit, space target and growth quantity, each pass, FAIL or not checked with its reason, its measured value, its limit, the limit's source and whether the owner confirmed it; a space mapped to no target and not circulation FAILs; with a previous export, floor area, built-and-paved area and the count of rooms may not rise and the lawn may not shrink without an allowance; exit 1 on any FAIL; `--json` and `--out` write the report; nothing is stored in the project
+  - Verify: `tests/test_study_judge.py`; `tests/test_study_cli.py`
+  - Evidence: pending
+- [ ] **S13-06** A seeded bad twin and a clean twin for every check — `NOT_STARTED` · P1 · deps: S13-05
+  - Accept: every check id the judge can emit FAILs on a synthetic export seeded with exactly that defect, with the exact measured value in the row, and passes on the clean twin; a test lists the judge's check ids and fails when one has no twin
+  - Verify: `tests/test_study_judge.py`; reviewer breaks each check and sees its test fail
+  - Evidence: pending
+
+#### Proof and procedure
+
+- [ ] **S13-07** Replay on the stored `my-house` studies — `NOT_STARTED` · P1 · deps: S13-05
+  - Accept: `projects/my-house/design/replay/` holds one export per stored study option (C08-1 to C08-3, C10, C11; C12 once it is on `main`), each written by a script that reads that study with its own code, and the judge's report for each; the replay table in the folder's README matches the reports; rejection reasons the judge cannot measure are listed with ISS-69
+  - Verify: reviewer re-runs the export scripts and `house-ai study check` and compares the reports byte for byte
+  - Evidence: pending
+- [ ] **S13-08** `design-study` skill and contract §9b — `NOT_STARTED` · P2 · deps: S13-05
+  - Accept: the skill gives the order of work (targets, feasibility sheet, draw, export, judge, two independent reviewers of which one audits the checks, fix round under the no-growth rule) with exact commands; contract §9b says a study is shown to the owner only with the judge's result line and never with a FAIL hidden; `tests/test_skills.py` passes with the new skill
+  - Verify: `tests/test_skills.py`; `tests/test_agent_instructions.py`
+  - Evidence: pending
+
 ### Stage X1 — Optional tool research
 
 | Field | Value |
@@ -2551,6 +2614,9 @@ changed), **decision** (owner must choose), **risk**.
 | ISS-65 | CI installs the newest release of every dependency (`pip install -e '.[dev]'`), not `requirements-lock.txt`: run 44936702603 used pytest 9.2.0 and numpy 2.5.5 where the lock has 9.1.1 and 2.5.4, and pytest 9.2.0 rejected a nested `pytest.approx` that 9.1.1 accepted. A new release can turn CI red with no change in the repository, and the lock is written for macOS arm64 | risk | CI run 44936702603; `.github/workflows/ci.yml`; `requirements-lock.txt` | Decide: install CI from a lock that also resolves on Linux, or keep CI on newest releases as an early warning and say so in ADR 0035 | §K backlog |
 | ISS-66 | The S5 reviewer demonstration draws a seeded window that is not a valid model state: 1.2 m wide at 1.0 m along the 2.0 m wall `w-down-300-001`, opening onto `sp-study`, which the plan lacks; its critique asks to rethink `sp-study-1`, a room on another Level, and the after drawing moves the window to an interior wall already filled by an opening (the README says so) | stale doc | `examples/reviewer/demonstration/make_demonstration.py`, `README.md`; `tests/test_visual_demonstration.py` now seeds the window soundly for the Evaluation test | Seed the window at 0.4 m opening off `sp-flex-b-walkout-front`, move it to an exposed wall, name that room in the critique, regenerate the drawings | §K backlog |
 | ISS-67 | The bar engine solves an identical CP-SAT model twice in one `compact` layout of the synthetic hillside: three solves, the first and the third with the same model and parameters (about 0.1 s) | defect | `generation/engines.py:249` (`lay_out`), `generation/solver.py:571`; fingerprints of one `CpSatPlanGenerator().candidates` call | Keep the first result instead of solving again | §K backlog |
+| ISS-68 | The plan generator cannot design the real house, and the tracker says it can: on `my-house` the exploratory preview returns "CP-SAT found no layout" for 5 of 6 strategies with no reason, and the sixth has 3 hard and 68 soft findings; its bar layout (rooms on both sides of a corridor, ADR 0013) is what owner rule 2.2 forbids, and it has no notion of south or view. §O "Current handoff note" still says "The software pipeline is verified ready to design the real house"; that was graded on the synthetic site (§H) | defect, stale doc | [output-quality audit](research/2026-12-05-output-quality-audit.md) §1.1 (run by the audit agent on 2026-12-05; not re-run in S13) | A generator stage after the study checks: the owner's own layouts and the accepted studies as parametric templates, the solver sizing rooms inside the targets and naming the rule that makes a strategy impossible (audit recommendation 8); reword the handoff note when that stage opens | a stage after S13 and ISS-69 |
+| ISS-69 | The engineering and daily-life checks of the hand-made design studies are still private code in each study folder, with no tests: ground model and earthworks, support analysis, guards, route continuity, step-free routes, walk-throughs, sightlines, winter sun (about 28,500 lines over C08 to C12, copied forward each time). S13 judges size, garden, rooms and growth only | defect | [output-quality audit](research/2026-12-05-output-quality-audit.md) §1.2, §1.3, §5; `projects/my-house/reviews/` (C10 and C11 review rounds) | The stage after S13: move the ground model, support analysis, guards and routes into `house_ai.study` with a seeded twin per check, then walk-throughs with a body and the numbers for sightlines, hall length, façade use and sun (audit recommendations 3, 5, 6, 9); C11 as reviewed must FAIL guards, route continuity and support on glass | the stage after S13 |
+| ISS-70 | `projects/my-house/design/space_program.yaml` is stale and contradicts the owner's rules: built from brief v32 (the brief is now v42), kitchen 23 m² against rule 1.5's 15 to 17, garage 36 against 55 to 60, children's rooms 11 against 4.3 x 4.8 m; owner statements stmt-014 onwards are filed as not formal with no slot change, so no study can be compared with the program | conflict | [output-quality audit](research/2026-12-05-output-quality-audit.md) §1.4 | S13 gives the studies their own typed targets (`design/targets.yaml`), each line an inference citing its rule or statement; rebuilding the formal program from the confirmed targets belongs to H2 | S13-02 (targets), H2 (program) |
 
 ## L. Decisions
 
@@ -2571,6 +2637,7 @@ changed), **decision** (owner must choose), **risk**.
 | DEC-13 | ISS-37: support L-shaped or opposite-wall fixture arrangements; retain approved program areas and existing fixture clearances | Homeowner, 2026-10-19 ("(c) Support L-shaped or opposite-wall fixture arrangements.") | S10-08, S10-09; ISS-37 |
 | DEC-14 | GLOSSARY.md is the project vocabulary; code is renamed to match, but records already saved keep their old names (no rewrite); new records use new names and readers accept both; the owner's floor count is a storey count | Homeowner, 2026-11-17 ("You don't need to rewrite the history ... use the table that you said to map them") | ADR 0025; Stage S11 |
 | DEC-15 | The repository may be public, so that GitHub Actions runs: the site, its exact location, the household's requirements and ambitions, and commit emails may be published; no personal name (the owner's or anyone else's) in a tracked file. | Homeowner, 2026-11-21 ("It's okay for people to know the exact location of our place and the exact requirements I have but as long as they don't know my name, that is fine"; "it is ok to have my email") | AGENT_CONTRACT §5; ISS-48 |
+| DEC-16 | Open a software stage that makes the plans free of logical and engineering mistakes, starting with the first stage the output-quality audit recommends. The agent narrowed that stage before opening it and told the owner so in the same reply: the judge, the targets, the feasibility sheet and the no-growth rule first; moving the studies' engine and the engineering checks into `src/` in the stage after (ISS-69). The narrowing is the agent's proposal; the owner has not yet commented on it | Homeowner, 2026-12-05 ("I want to improve the app so the plans it produces have no logical or engineering mistakes. Explain the recommended first stage to me in plain words, tell me what you would change in it, and then follow the tracker protocol (\"Next stage\") to open it.") | Stage S13; [output-quality audit](research/2026-12-05-output-quality-audit.md) |
 
 Existing ADRs (all in force): 0001 canonical semantic model · 0002 Pydantic
 schemas and JSON Schema export · 0003 file-based store and event log · 0004
@@ -4274,6 +4341,7 @@ homeowner approval of any site, program, plan or model.
 
 ### Current handoff note
 
+- Stage S13 (owner-rules checker and area budget) is IN_PROGRESS on `stage/S13-owner-rules-checker`, opened 2026-12-05 on the owner's order (DEC-16). Read §F Stage S13 and the newest S13 handoff in §N before continuing. The same day's house design work (study C12 and the owner's statements stmt-030 onwards) is not part of this stage and was uncommitted in the main checkout when the stage opened.
 - Stage S12 (fast and sound test suite) is closed: merged to `main` as `caf089b` on 2026-11-22 after review 3 APPROVED; see §N S12 records. No software stage is in progress; next eligible: the human tracks H1 and H2, or X1 Optional tool research.
 - Stage S11 (glossary vocabulary, issues #2–#4) is closed: merged to `main` by PR #5 as `59da504`, then reviewed and closed on 2026-11-21 on the owner's order; see §N S11 records.
 - Continuation entry point: `projects/my-house/reviews/CONTINUE-H2.md` (private detailed handoff, current records, preserved requirements and next deliverable). Committed on `stage/H2-interview-program` (PR #41).
