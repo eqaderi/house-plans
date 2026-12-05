@@ -4,6 +4,7 @@
  "title": "C10: One design, fitted to both falls of the field",
  "source": "projects/my-house/design/replay/export_study.py on 990_2026-11-18_claude-c10",
  "frame": "u = metres east along the north boundary (downhill), v = metres south; origin at the NW parcel corner",
+ "revises": null,
  "parcel": {
   "outer": [
    [

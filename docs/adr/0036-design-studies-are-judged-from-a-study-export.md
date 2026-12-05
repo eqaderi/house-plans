@@ -1,6 +1,8 @@
 # ADR 0036: Design studies are judged from a study export
 
-Status: proposed (requested by the owner 2026-12-05, DEC-16).
+Status: proposed. On 2026-12-05 the owner asked for plans without logical or engineering
+mistakes. Narrowing that request to the decisions below is the agent's proposal (DEC-16);
+the owner has not commented on it. Amended on 2026-12-05 after review 1 of stage S13.
 
 ## Context
 
@@ -28,54 +30,91 @@ import them.
 ## Decision
 
 1. **A study hands in a data file, the study export.** `StudyExport`
-   (`house_ai.domain.study`) holds the parcel, the buildable envelope, and per level
-   the spaces (polygon to the grid lines, optional clear polygon inside the wall
-   faces, kind, and the target it answers to) and the outdoor surfaces (polygon,
-   kind, level). Numbers the judge cannot measure from polygons, such as digging,
-   may be added as reported quantities and are always labelled as the author's.
+   (`house_ai.domain.study`) holds the parcel as the study draws it and, per level, the
+   spaces (polygon to the grid lines, optional clear polygon inside the wall faces,
+   kind, and the target it answers to) and the outdoor surfaces (polygon, kind, level).
+   It may name the study it revises. Numbers the judge cannot measure from polygons,
+   such as digging, may be added as reported quantities and are always labelled as the
+   author's. The export holds no buildable envelope: a site fact must not come from
+   the study's author (decision 3). Comparing a study with the site record's setback
+   envelope is not built yet (ISS-69).
 
-2. **The judge reads only the export and the targets.** `house_ai.study` measures
-   areas from the polygons and compares them with `DesignTargets`. It imports no
-   study code. Every report row is computed; there is no input by which an author
-   can set a row to pass. A row's method is a `ClaimStatus`: `measured` when the
-   judge computed it from geometry, `inferred` when it rests on a number the author
-   reported, `not_checked` with a reason when the export lacks what the check needs.
+2. **The judge reads the export, the targets and the record, and no study code.**
+   `house_ai.study` measures the polygons and compares them with `DesignTargets`; given
+   the previous export it applies the no-growth rule, and given the owner statements on
+   record it verifies every statement the targets cite. No field of an export or of the
+   targets states a result. A row's method is a `ClaimStatus`: `measured` when the
+   judge computed it from geometry or looked it up in the record, `inferred` when it
+   rests on a number, a label or a room mapping the author declared, `not_checked`
+   with a reason when the inputs lack what the check needs. Values are compared as the
+   report shows them (0.01 m², 0.0001 for a share): less is drawing noise.
 
-3. **One typed list of targets.** `DesignTargets` holds the site limits, the space
-   targets, the planning assumptions and the growth allowances. Every entry carries
-   a source and an `Epistemic` status. An agent writes entries as `inference`. An
-   entry is the owner's (`preference`) only when it cites a recorded owner
-   statement; the judge shows which of the two a limit is in every row that uses it.
+3. **The author writes the export, so the judge bounds what an export can claim.**
 
-4. **Arithmetic before drawing.** The feasibility sheet adds up the targets and
-   reports the ones that cannot all hold. It proves a conflict; it does not prove
-   that a layout exists.
+   | What the author controls | What the judge does |
+   |---|---|
+   | The parcel | Land is measured on the targets' parcel polygon; an export that draws another one FAILs. With only a parcel area in the targets, the area is compared (0.5 %) and the parcel may not change between a study and the one before it. With neither, the row is `not_checked` |
+   | The label `shaft` | A shaft above 1 m² is judged as a room: it is counted, and it FAILs as a room nobody asked for |
+   | The label `circulation` | Held to the targets' limit on circulation area or share. Without one, a `not_checked` row gives the area. With a previous export, circulation area may not rise |
+   | The room mapping | A space answers a target only when it is the kind of place the target asks for (a room for an indoor target, an outdoor surface, of the named kind when the target names one, for an outdoor target). Areas of all spaces mapped to one target are added. A room mapped to nothing FAILs. An export that maps nothing gets one `not_checked` row per required target and a result line that says no room was compared |
+   | The clear polygon | Must lie inside the room's outline, and the floor its walls take, (grid area - clear area) / outline length, must lie inside the targets' `wall_take` bounds. A room that fails this is not sized on its clear floor. Without bounds the row is `not_checked` |
+   | Whether a limit is the owner's | A limit or an allowance is the owner's only when the statement it cites is on record. Without a project to look in, none is, and the result line counts it apart |
 
-5. **No growth in a fix round.** Given the previous export, floor area,
-   built-and-paved area and the number of rooms may not rise and the lawn may not
-   shrink, unless the targets carry an allowance that cites an owner statement.
+   What stays with the author and is left to the export auditor of the `design-study`
+   skill: leaving a room out of the export, mapping a room to another target of the
+   same kind, labelling a room `circulation` where the targets set no limit and no
+   previous study exists, drawing a clear polygon wrong inside the wall-take bounds,
+   and not naming the study a study revises.
 
-6. **Exploratory, and said so.** A study export is a derived view of an exploratory
+4. **One typed list of targets.** `DesignTargets` holds the parcel, the site limits,
+   the space targets, the wall-take bounds, the planning assumptions and the growth
+   allowances. Every entry carries a source and an `Epistemic` status. An agent writes
+   entries as `inference` or `assumption`. An entry is the owner's (`preference`) only
+   when it cites a recorded owner statement; the judge shows which a limit is in every
+   row that uses it. The targets stand beside the brief and the space program, not in
+   their place: they exist because studies are made before the program gate, and the
+   formal program is rebuilt from the confirmed targets later (ISS-70).
+
+5. **Arithmetic before drawing.** The feasibility sheet adds up the targets and reports
+   the ones that cannot all hold. A conflict follows from the targets and from the
+   planning figures the sheet lists, which are an agent's assumptions until the owner
+   confirms them; no conflict does not prove that a layout exists. Given the exports
+   of the studies on record (`--precedent`), the sheet also says whether any of them
+   meets the site limits together; when none does, the limits are `UNPROVEN` and are
+   not to be promised to the owner.
+
+6. **No growth in a fix round.** Given the previous export, floor area, built-and-paved
+   area, the number of rooms, circulation area, digging and retaining-wall length may
+   not rise and the lawn may not shrink, unless the targets carry an allowance that
+   names this study and cites an owner statement on record. A study that names the
+   study it revises FAILs unless it is judged against that study's export, or, in a
+   fix round, against an earlier export of itself. The result line says whether
+   growth was checked.
+
+7. **Exploratory, and said so.** A study export is a derived view of an exploratory
    study. It is not design truth, is not stored in `ProjectStore`, and passes no
    gate. The judge's report never says a study is validated, only which limits it
    meets. The canonical `HouseModel` stays the only design truth for stored plans.
 
-7. **Project facts stay in project data.** The owner's limits live in
+8. **Project facts stay in project data.** The owner's limits live in
    `projects/<name>/design/targets.yaml`. `house_ai.study` holds no room name, size
-   or rule of any one house.
+   or rule of any one house. Its three fixed figures are general: 0.01 m² of drawing
+   noise, the 0.5 % parcel-area tolerance, and the 1 m² above which a shaft is a room.
 
 ## Consequences
 
 - An old study can be judged without running its engine in the product: a small
   script beside the replay data reads the study with its own code and writes the
   export. The judge runs the same way on C08 and on a study made tomorrow.
-- The author still writes the export, including which target each room answers to.
-  The judge limits what that can hide: areas of all rooms mapped to one target are
-  added, a room mapped to nothing fails, and an export that maps no rooms leaves the
-  room checks `not_checked`, in view.
-- The studies' engineering checks (ground, support, guards, routes) are not covered.
-  They stay in the study folders until the stage that moves them into `house_ai.study`
-  (ISS-69). Until then a judge report with no FAIL says nothing about them.
+- A judge report with no FAIL is not a statement that the export is true. The export
+  is checked against the drawings by a fresh agent (the `design-study` skill), and
+  decision 3 lists what only that check can find.
+- The rectangle test is exact for rooms whose sides run along the frame's axes. A room
+  drawn off the axes in which no rectangle is found is `not_checked`, not failed.
+- The studies' engineering checks (ground, support, guards, routes) are not covered,
+  and neither is a buildable envelope. They stay in the study folders until the stage
+  that moves them into `house_ai.study` (ISS-69). Until then a judge report with no
+  FAIL says nothing about them.
 - Converting a study export to a `HouseModel`, so that the product's evaluators run
   on hand-made studies, is possible later and not part of this decision.
 

@@ -7,7 +7,12 @@
 #
 # Check it:   .venv/bin/house-ai validate design_targets projects/my-house/design/targets.yaml
 # Arithmetic: .venv/bin/house-ai study feasibility projects/my-house/design/targets.yaml
-# Judge:      .venv/bin/house-ai study check <export.json> --targets projects/my-house/design/targets.yaml
+# Judge:      .venv/bin/house-ai study check <export.json> --targets projects/my-house/design/targets.yaml --project my-house
+#
+# Open questions for the owner (the agent chose a reading; the notes say which):
+#   1. Are the room sizes of rules 5.5, 6.7 and stmt-031 (garage, boys' and girls' rooms, master
+#      bedroom, grandparents' room) clear floor, or measured to the wall centre lines?
+#   2. Is "about 430 m²" met at 440, and "about 110-120 m²" of lawn at 110?
 schema_version: 0.1.0
 project_id: my-house
 notes: >-
@@ -15,28 +20,42 @@ notes: >-
   covering about half the field fails, with no accepted figure), digging (rule 4.4: no fixed
   limit), circulation share. Level keys are the ones the studies use: road, main, lower.
   stmt-030 and stmt-031 (2026-12-05) are cited as sources; they are recorded in the project
-  record of the main checkout and reach this branch when that work is committed.
+  record of the main checkout and reach this branch when that work is committed. Until then
+  the four lines that cite them cannot be checked against the owner's words on this branch.
 
 parcel_area_m2:
   value: 600.0
   basis: {source: "site record: parcel area measured from the survey CAD, about 600 m² (contract §7); boundary not yet confirmed by the owner", status: assumption}
+
+# The parcel every study is measured on. A study that draws another parcel FAILs export.parcel.
+parcel:
+  polygon: {outer: [[0.0, 0.0], [-10.081, 18.422], [22.489, 18.422], [32.57, 0.0]]}
+  frame: "u = metres east along the north boundary (downhill), v = metres south; origin at the NW parcel corner"
+  basis: {source: "the boundary of the stored site model, turned into the studies' plan frame by the engines of C08 to C11 (all compute these four corners): 600.0 m², 21.0 m along the road; boundary not yet confirmed by the owner", status: assumption}
+
+# How much floor a room's walls take, per metre of the room's outline. A clear polygon outside
+# these bounds is not believed (export.clear_floor) and the room's clear size is not checked.
+wall_take:
+  min_m: 0.05
+  max_m: 0.2
+  basis: {source: "measured by the judge on C11, the only stored study with clear polygons: the walls of its rooms take 0.058 to 0.157 m per metre of outline (inner faces 0.06 to 0.225 m inside the grid lines); 0.05 to 0.2 is the agent's margin around that", status: assumption}
 
 site_limits:
   - quantity: gross_floor_area_m2
     max: 440.0
     basis:
       source: "stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big'"
-      note: "440 is the agent's reading of 'about 430'. C12 then measured 468 m² and its author found no way to 430 under rules 1.5, 3.3 and 6.5; the owner's decision on that is open (C12 HANDOFF.md, decision 1)."
+      note: "440 is the agent's reading of 'about 430' (10 m² of slack; open question 2). C12 then measured 468 m² and its author found no way to 430 under rules 1.5, 3.3 and 6.5; the owner's decision on that is open (C12 HANDOFF.md, decision 1)."
   - quantity: lawn_m2
     min: 110.0
     basis:
       source: "stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden"
-      note: "Lawn as the judge counts it: grass on the ground with nothing built over it. C12 measured 105 m² by its own count; the owner's decision is open."
+      note: "110 is the low end of 'about 110-120', with no slack (open question 2). Lawn as the judge counts it: grass on the ground with nothing built over it. C12 measured 105 m² by its own count; the owner's decision is open."
 
 spaces:
   # ---- road level
   - {id: garage, name: "Garage, 2 cars and workbench", level: road, area_basis: grid, min_area_m2: 55.0, max_area_m2: 60.0,
-     basis: {source: "rule 5.5 and 6.3 (stmt-018): oversized garage, about 55-60 m², workbench inside", note: "The rule does not say clear or grid; grid lines, as C11 and C12 read it."}}
+     basis: {source: "rule 5.5 and 6.3 (stmt-018): oversized garage, about 55-60 m², workbench inside", note: "The rule does not say clear floor or grid lines. Grid lines is the agent's reading (open question 1); on clear floor C11's garage is 53.0 m² and would FAIL."}}
   - {id: office, name: "Quiet office", level: road, planning_area_m2: {value: 9.84, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
      basis: {source: "rule 5.5 (stmt-018); rule 6.7 road level"}}
   - {id: wc-road, name: "WC and shower by the office", level: road, planning_area_m2: {value: 2.61, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
@@ -48,12 +67,12 @@ spaces:
      basis: {source: "rule 1.5 (stmt-029): kitchen around 15-17 m²"}}
   - {id: pantry, name: "Walk-in pantry", level: main, min_area_m2: 4.0, max_area_m2: 5.0,
      basis: {source: "rule 1.5 (stmt-029): pantry 4-5 m²; rule 6.7"}}
-  - {id: dining, name: "Dining for 8", level: main, clear_rectangle_m: [2.8, 4.0], planning_area_m2: {value: 12.44, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
+  - {id: dining, name: "Dining for 8", level: main, min_rectangle_m: [2.8, 4.0], planning_area_m2: {value: 12.44, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
      basis: {source: "rule 1.5 (stmt-029): 8 people sit with chairs pulled out, table about 2.2 x 1.0 m with 0.9 m clear all round", note: "2.8 x 4.0 m is the table plus 0.9 m on every side."}}
-  - {id: living, name: "Living room", level: main, min_area_m2: 32.0, max_area_m2: 37.0, clear_rectangle_m: [5.0, 5.0],
+  - {id: living, name: "Living room", level: main, min_area_m2: 32.0, max_area_m2: 37.0, min_rectangle_m: [5.0, 5.0],
      basis: {source: "rule 3.3 (stmt-024): at least 5.0 m across, about 34 m²", note: "32-37 m² is the agent's reading of 'about 34'."}}
   - {id: master, name: "Master bedroom", level: main, area_basis: grid, min_area_m2: 21.0, max_area_m2: 23.0,
-     basis: {source: "stmt-031: master bedroom about 22 m²; rule 6.5: on the main floor", note: "21-23 m² to the grid lines is the agent's reading of 'about 22'."}}
+     basis: {source: "stmt-031: master bedroom about 22 m²; rule 6.5: on the main floor", note: "21-23 m² to the grid lines is the agent's reading of 'about 22' (open question 1)."}}
   - {id: master-ensuite, name: "Master ensuite", level: main, planning_area_m2: {value: 5.43, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
      basis: {source: "rule 6.1 (brief): the master bedroom has its own bathroom"}}
   - {id: master-dressing, name: "Master dressing", level: main, planning_area_m2: {value: 3.51, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
@@ -62,12 +81,12 @@ spaces:
      basis: {source: "rule 6.7 (stmt-029): the 4-part screened WC / shower / wudu / lobby cluster on the main floor"}}
   # ---- lower floor
   - {id: grandparents, name: "Grandparents' room", level: lower, area_basis: grid, min_area_m2: 21.0, max_area_m2: 23.0,
-     basis: {source: "stmt-031: grandparents' room about 22 m²; rule 6.7: a grandparents' suite", note: "21-23 m² to the grid lines is the agent's reading of 'about 22'."}}
+     basis: {source: "stmt-031: grandparents' room about 22 m²; rule 6.7: a grandparents' suite", note: "21-23 m² to the grid lines is the agent's reading of 'about 22' (open question 1)."}}
   - {id: grandparents-ensuite, name: "Grandparents' seated-shower ensuite", level: lower, planning_area_m2: {value: 5.49, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
      basis: {source: "rule 6.7 (stmt-029)"}}
-  - {id: boys, name: "Boys' room", level: lower, area_basis: grid, min_area_m2: 20.0, max_area_m2: 20.7, clear_rectangle_m: [4.3, 4.8],
-     basis: {source: "rule 6.7 (stmt-029): boys' and girls' rooms 4.3 x 4.8 m each", note: "4.3 x 4.8 = 20.64 m², read to the grid lines as C11 and C12 draw it."}}
-  - {id: girls, name: "Girls' room", level: lower, area_basis: grid, min_area_m2: 20.0, max_area_m2: 20.7, clear_rectangle_m: [4.3, 4.8],
+  - {id: boys, name: "Boys' room", level: lower, area_basis: grid, min_area_m2: 20.0, max_area_m2: 20.7, min_rectangle_m: [4.3, 4.8],
+     basis: {source: "rule 6.7 (stmt-029): boys' and girls' rooms 4.3 x 4.8 m each", note: "4.3 x 4.8 = 20.64 m². The rule does not say clear floor or grid lines. Grid lines is the agent's reading (open question 1); on clear floor C11's two rooms are 4.14 x 4.59 m and 4.05 x 4.59 m and would FAIL the area and the rectangle."}}
+  - {id: girls, name: "Girls' room", level: lower, area_basis: grid, min_area_m2: 20.0, max_area_m2: 20.7, min_rectangle_m: [4.3, 4.8],
      basis: {source: "rule 6.7 (stmt-029): boys' and girls' rooms 4.3 x 4.8 m each", note: "As the boys' room."}}
   - {id: lounge, name: "Garden lounge with tea bar", level: lower, planning_area_m2: {value: 23.49, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
      basis: {source: "rule 6.6 (stmt-015, stmt-018); rule 6.7; rule 4.7: keep a separate downstairs lounge"}}
@@ -78,9 +97,9 @@ spaces:
   - {id: bathroom-lower, name: "Shared bathroom, lower floor", level: lower, max_count: 3, planning_area_m2: {value: 6.99, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json); three compartments together", status: assumption}},
      basis: {source: "rule 6.1 (brief): the other bedrooms share bathrooms, ideally one per floor", note: "Up to 3 compartments (shower, WC, basins) is the agent's reading."}}
   # ---- outdoor (no size from the owner; planning sizes only, for the land sums)
-  - {id: arrival-court, name: "Arrival court", place: outdoor, planning_area_m2: {value: 40.6, basis: {source: "as drawn in C11, (replay/exports/c11.json)", status: assumption}},
+  - {id: arrival-court, name: "Arrival court", place: outdoor, surface: paved, planning_area_m2: {value: 40.6, basis: {source: "as drawn in C11, (replay/exports/c11.json)", status: assumption}},
      basis: {source: "rule 4.10 (stmt-027): make the arrival court as big as the land allows"}}
-  - {id: terrace-south, name: "South terrace at the kitchen", place: outdoor, planning_area_m2: {value: 35.4, basis: {source: "as drawn in C11, (replay/exports/c11.json)", status: assumption}},
+  - {id: terrace-south, name: "South terrace at the kitchen", place: outdoor, surface: terrace, planning_area_m2: {value: 35.4, basis: {source: "as drawn in C11, (replay/exports/c11.json)", status: assumption}},
      basis: {source: "rule 1.1 (stmt-012): the kitchen opens directly onto a terrace on the south side; rule 4.3"}}
 
 assumptions:
@@ -91,5 +110,5 @@ assumptions:
     value: 0.267
     basis: {source: "the lowest share the judge measured on a stored study: C11 26.7 %; C08 to C10 are 31.6 to 34.7 % (replay/RESULTS.md)", status: assumption}
   unusable_land_m2:
-    value: 60.0
-    basis: {source: "agent's estimate: 1 m strips inside the boundaries that rule 4.7 keeps free, about 100 m of boundary less the road side", status: assumption}
+    value: 52.4
+    basis: {source: "the site record's setback envelope (site v3, an inference: reviews/CONFIRM-SITE.md): 547.57 m² of the 600.0 m² parcel lies inside the 1 m setbacks, so 52.4 m² does not; rule 4.7 keeps house, terraces and paths out of the setbacks", note: "Whether lawn may lie in the setbacks is not stated; the sheet counts them as neither building nor lawn.", status: assumption}

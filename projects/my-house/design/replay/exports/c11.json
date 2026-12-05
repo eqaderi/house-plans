@@ -4,6 +4,7 @@
  "title": "C11: C10 corrected: every floor stands on something",
  "source": "projects/my-house/design/replay/export_study.py on 989_2026-11-22_claude-c11",
  "frame": "u = metres east along the north boundary (downhill), v = metres south; origin at the NW parcel corner",
+ "revises": "c10",
  "parcel": {
   "outer": [
    [

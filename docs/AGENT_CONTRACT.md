@@ -31,8 +31,8 @@ Authorities: [MASTER_SPEC.md](MASTER_SPEC.md) (wins every conflict),
 `src/house_ai/` is layered: `domain` (canonical Pydantic schemas, units,
 geometry, integrity checks) ← `storage` ← `orchestration` (workflow, site,
 interview) ← `cli`. Pipeline packages (`cad`, `geospatial`, `interview`,
-`program`, `render2d`, later `constraints`, `generation`, `evaluation`,
-`blender`, `unreal`) depend on `domain` only. No AI vendor SDK, CAD backend or
+`program`, `render2d`, `study`, later `constraints`, `generation`,
+`evaluation`, `blender`, `unreal`) depend on `domain` only. No AI vendor SDK, CAD backend or
 game engine may become a dependency of `domain`; each sits behind an adapter.
 
 ## 3. One model, many views
@@ -149,8 +149,8 @@ Never rename an existing study folder.
 Use the `design-study` skill to make, revise or fix a hand-typed design study,
 and before telling the owner any size or garden number. The judge
 (`house-ai study check`, [ADR 0036](adr/0036-design-studies-are-judged-from-a-study-export.md))
-marks a study, its author does not: show a study with the judge's result line
-and every FAIL.
+marks a study, its author does not: show a study only with the judge's result
+line and every FAIL and not-checked row.
 
 ## 10. Professional boundary, conventions, tests, and Git
 

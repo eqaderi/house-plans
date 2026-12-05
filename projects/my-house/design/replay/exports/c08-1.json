@@ -4,6 +4,7 @@
  "title": "C08-1: Family-hall house · from owner's B",
  "source": "projects/my-house/design/replay/export_study.py on 992_2026-10-27_claude-c08",
  "frame": "u = metres east along the north boundary (downhill), v = metres south; origin at the NW parcel corner",
+ "revises": null,
  "parcel": {
   "outer": [
    [

@@ -3,7 +3,7 @@
 Run from the repository root, one process per study so that no two engines meet:
 
     .venv/bin/python projects/my-house/design/replay/export_study.py <study-folder> <out.json>
-        [--option N] [--mapping rooms.yaml] [--id c11]
+        [--option N] [--mapping rooms.yaml] [--id c11] [--revises c10]
 
 The study's rooms and outdoor surfaces are taken as they are drawn. Nothing is judged here:
 `house-ai study check` reads the file this writes. A new study can use this script as it is,
@@ -80,6 +80,7 @@ def main() -> None:
     ap.add_argument("--option", type=int, default=0, help="index into OPTIONS for a study with options.py")
     ap.add_argument("--mapping", help="YAML: room or outdoor id -> target id")
     ap.add_argument("--id", help="study id written to the export (default: the option's code)")
+    ap.add_argument("--revises", help="id of the study this one revises; the judge then wants its export")
     args = ap.parse_args()
     study = Path(args.study).resolve()
     opt = load_option(study, args.option)
@@ -130,6 +131,7 @@ def main() -> None:
         "title": f"{opt.code}: {opt.title}",
         "source": f"projects/my-house/design/replay/export_study.py on {study.name}",
         "frame": "u = metres east along the north boundary (downhill), v = metres south; origin at the NW parcel corner",
+        "revises": args.revises,
         "parcel": polygon(engine.PARCEL),
         "levels": levels,
         "reported": reported(study, opt.code),

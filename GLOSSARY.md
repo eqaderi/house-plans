@@ -154,12 +154,14 @@ _Avoid_: Budget, brief (the Brief is the interview's record), requirements
 
 **Study export**:
 The data file a Design study hands in: its rooms and outdoor surfaces as
-polygons, per Level. The only thing the Judge reads of a study.
+polygons, per Level. The only thing the Judge reads of a study. Its author
+writes it, so it is itself checked against the drawings.
 _Avoid_: Dump, model (the House model is something else)
 
 **Judge** (داور):
 The tested code that measures a Study export and compares it with the Design
-targets. The study's author cannot set any of its results.
+targets. No field of its inputs states a result; ADR 0036 lists how it bounds
+what an export can claim and what it cannot find.
 _Avoid_: Checker (each study has its own checks), validator, evaluator
 
 ## Evidence

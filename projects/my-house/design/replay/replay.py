@@ -10,13 +10,14 @@ every export as a study on record. Everything written here is derived; run it ag
 
 from __future__ import annotations
 
-import json
 import subprocess
 import sys
 from pathlib import Path
 
-from house_ai.cli.study_cmds import render_sheet
+from house_ai.cli.study_cmds import render_sheet, report_json
 from house_ai.domain.study import CheckStatus, DesignTargets, Quantity, StudyExport
+from house_ai.orchestration.statements import owner_statements
+from house_ai.storage import ProjectStore
 from house_ai.storage.hashing import load_document
 from house_ai.study import feasibility, judge
 from house_ai.study.measuring import wall_share
@@ -51,8 +52,9 @@ def main() -> None:
     targets = DesignTargets.model_validate(load_document(DESIGN / "targets.yaml"))
     (HERE / "exports").mkdir(exist_ok=True)
     (HERE / "reports").mkdir(exist_ok=True)
+    statements = frozenset(st.id for st in owner_statements(ProjectStore(DESIGN.parent)))
     exports, reports, absent = {}, {}, []
-    for sid, folder, index, mapping, _ in STUDIES:
+    for sid, folder, index, mapping, before in STUDIES:
         study = DESIGN / folder
         if not study.is_dir() or (mapping and not (HERE / mapping).exists()):
             absent.append((sid, folder))
@@ -61,17 +63,19 @@ def main() -> None:
         cmd = [sys.executable, str(HERE / "export_study.py"), str(study), str(out), "--option", str(index), "--id", sid]
         if mapping:
             cmd += ["--mapping", str(HERE / mapping)]
+        if before:
+            cmd += ["--revises", before]
         subprocess.run(cmd, check=True, cwd=ROOT)
         exports[sid] = StudyExport.model_validate(load_document(out))
     for sid, _, _, _, before in STUDIES:
         if sid not in exports:
             continue
-        report = judge(exports[sid], targets, exports.get(before) if before else None)
+        # The same call and the same file as `house-ai study check --project my-house --out`.
+        report = judge(exports[sid], targets, exports.get(before) if before else None, statements)
         reports[sid] = report
-        (HERE / "reports" / f"{sid}.json").write_text(
-            json.dumps(report.model_dump(mode="json"), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        (HERE / "reports" / f"{sid}.json").write_text(report_json(report), encoding="utf-8")
     (HERE / "RESULTS.md").write_text(results(targets, exports, reports, absent), encoding="utf-8")
-    sheet = feasibility(targets, list(exports.values()))
+    sheet = feasibility(targets, list(exports.values()), statements)
     (HERE / "FEASIBILITY.txt").write_text(render_sheet(sheet) + "\n", encoding="utf-8")
     for sid, report in reports.items():
         print(report.result_line)

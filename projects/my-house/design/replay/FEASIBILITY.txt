@@ -10,7 +10,7 @@ Feasibility sheet for my-house (lower bounds from the targets; nothing drawn)
   Smallest building cover (the largest level, as if levels were stacked): 158.1 m²   [level main]
   Terraces, courts and paths at their smallest: 76 m²   [2 outdoor targets]
   Smallest share of the parcel that is built or paved: 39.0%   [(158.1 + 76) / 600]
-  Largest lawn the land allows: 305.9 m²   [600 - 158.1 - 76 - 60]
+  Largest lawn the land allows: 313.5 m²   [600 - 158.1 - 76 - 52.4]
 
 Based on:
   - wall_share = 0.116 of a room's grid area (agent assumption; source: measured by the judge on C11: 11.6 % of the rooms' area to the grid lines is wall (replay/RESULTS.md); C11 is the only stored study with clear polygons)
@@ -19,7 +19,7 @@ Based on:
   - outdoor sizes assumed where the owner gave none: arrival-court 40.6 m², terrace-south 35.4 m² (each with its source in the targets file)
   - gross_floor_area_m2 at most 440 (agent inference; source: stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big')
   - parcel_area_m2 = 600 m² (agent assumption; source: site record: parcel area measured from the survey CAD, about 600 m² (contract §7); boundary not yet confirmed by the owner)
-  - unusable_land_m2 = 60 m² (agent assumption; source: agent's estimate: 1 m strips inside the boundaries that rule 4.7 keeps free, about 100 m of boundary less the road side)
+  - unusable_land_m2 = 52.4 m² (agent assumption; source: the site record's setback envelope (site v3, an inference: reviews/CONFIRM-SITE.md): 547.57 m² of the 600.0 m² parcel lies inside the 1 m setbacks, so 52.4 m² does not; rule 4.7 keeps house, terraces and paths out of the setbacks)
   - lawn_m2 at least 110 (agent inference; source: stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden)
 
 Studies on record against the site limits:

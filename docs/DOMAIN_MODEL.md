@@ -334,28 +334,39 @@ not stored in `ProjectStore` and passes no gate. Three schemas in
 They are plain files, not artifact kinds.
 
 `DesignTargets` (`design_targets`): the owner's limits for one project.
-`site_limits` are a `min` and/or `max` on a `Quantity`. `spaces` are
-`SpaceTarget`s: level, `max_count`, an area range on clear floor or to the grid
-lines (for all spaces mapped to the target together), a `clear_rectangle_m`
-that must fit, and an optional `planning_area_m2` used only by the feasibility
-sheet. `assumptions` holds the planning figures of the sheet. Every entry has a
-`Basis`: `source`, and a status that is `inference` or `assumption` when an
-agent wrote it and `preference` only with `confirmed_by`, the id of a recorded
-owner statement. A `GrowthAllowance` must be the owner's.
+`parcel` is the parcel polygon every study is measured on, in the studies' plan
+frame; `parcel_area_m2` its area. `site_limits` are a `min` and/or `max` on a
+`Quantity`. `spaces` are `SpaceTarget`s: `place` (indoor or outdoor), for an
+outdoor target the `surface` that may answer it, level, `max_count`, an area
+range and a `min_rectangle_m`, both measured on the floor `area_basis` names
+(clear floor, or to the grid lines) for all spaces mapped to the target, and an
+optional `planning_area_m2` used only by the feasibility sheet. `wall_take`
+bounds the floor a room's walls take per metre of its outline. `assumptions`
+holds the planning figures of the sheet. Every entry has a `Basis`: `source`,
+and a status that is `inference` or `assumption` when an agent wrote it and
+`preference` only with `confirmed_by`, the id of a recorded owner statement. A
+`GrowthAllowance` names one study and one quantity the no-growth rule covers,
+and must be the owner's.
 
-`StudyExport` (`study_export`): the parcel and, per level, `spaces` (kind
-`room`, `circulation` or `shaft`; polygon to the grid lines; optional clear
-polygon; the `target` it answers to) and `outdoor` surfaces (kind `terrace`,
-`paved`, `stair`, `lawn`, `planted` or `green_roof`). `reported` holds only the
-quantities the judge cannot measure from polygons (`cut_m3`, `fill_m3`,
-`retaining_wall_m`); a measured quantity there is refused.
+`StudyExport` (`study_export`): the parcel as the study draws it, optionally
+the id of the study it `revises`, and, per level, `spaces` (kind `room`,
+`circulation` or `shaft`; polygon to the grid lines; optional clear polygon;
+the `target` it answers to) and `outdoor` surfaces (kind `terrace`, `paved`,
+`stair`, `lawn`, `planted` or `green_roof`). A `shaft` above 1 m² is judged as a
+room. `reported` holds only the quantities the judge cannot measure from
+polygons (`cut_m3`, `fill_m3`, `retaining_wall_m`); a measured quantity there
+is refused.
 
-`StudyReport` (`study_report`): `measurements` and one `StudyCheck` per check.
-A check has a `CheckCode`, a status (`pass`, `fail`, `not_checked`), its method
-as a `ClaimStatus` (`measured` from polygons, `inferred` when it rests on the
-author's number, `not_checked` with the reason), the measured value, the limit,
+`StudyReport` (`study_report`): `measurements`, `floor_area_by_level_m2` and one
+`StudyCheck` per check. A check has a `CheckCode`, a status (`pass`, `fail`,
+`not_checked`), its method as a `ClaimStatus` (`measured` from polygons or
+looked up in the record, `inferred` when it rests on the author's number, label
+or room mapping, `not_checked` with the reason), the measured value, the limit,
 and the limit's source and standing. No field of an export or of the targets
-sets a check's status. `result_line` is the one line a study is shown with.
+states a check's status; ADR 0036 decision 3 lists how the judge bounds what an
+export can claim. `result_line` is the one line a study is shown with: the
+counts, how many limits are the owner's, whether growth was checked, and
+whether any room was compared.
 
 Measured quantities: gross floor area (sum of the level plates), building
 cover (union of the plates), built-and-paved area and share (building plus
