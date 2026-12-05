@@ -141,6 +141,27 @@ The walls, openings, slabs and ceilings derived around the spaces of a plan
 version, whichever strategy placed the spaces.
 _Avoid_: Envelope (a buildable envelope is something else), shell
 
+**Design study** (مطالعه طراحی):
+An exploratory design typed by hand by an agent or drawn by the Owner, kept in
+its own folder under `design/`. It is not a Plan option: nothing is stored in
+the project record and it passes no gate.
+_Avoid_: Concept, plan (for a hand-made design), option (for the folder)
+
+**Design targets** (اهداف طراحی):
+The one typed list of the Owner's limits for Design studies: site limits and
+the rooms asked for, each with its source and whether the Owner Confirmed it.
+_Avoid_: Budget, brief (the Brief is the interview's record), requirements
+
+**Study export**:
+The data file a Design study hands in: its rooms and outdoor surfaces as
+polygons, per Level. The only thing the Judge reads of a study.
+_Avoid_: Dump, model (the House model is something else)
+
+**Judge** (داور):
+The tested code that measures a Study export and compares it with the Design
+targets. The study's author cannot set any of its results.
+_Avoid_: Checker (each study has its own checks), validator, evaluator
+
 ## Evidence
 
 **Confirmed** (تأییدشده):

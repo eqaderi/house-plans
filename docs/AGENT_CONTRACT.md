@@ -146,6 +146,13 @@ Put each design study in its own `design/` folder named
 `<rank>_<YYYY-MM-DD>_<tool>-c<NN>`, where the rank counts down from 999 so the
 newest sorts first, and add it to the top of the table in `design/README.md`.
 Never rename an existing study folder.
+Make or revise a hand-made study with the `design-study` skill
+([ADR 0036](adr/0036-design-studies-are-judged-from-a-study-export.md)): the
+owner's limits live in `design/targets.yaml`; run `house-ai study feasibility`
+before promising or drawing a size; show a study only with the result line of
+`house-ai study check`, every FAIL visible. Never mark your own study as
+passing, never move a target to make it pass, and never let a fix round grow
+the house or shrink the lawn without the owner's recorded word.
 
 ## 10. Professional boundary, conventions, tests, and Git
 

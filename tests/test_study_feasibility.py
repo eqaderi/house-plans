@@ -7,6 +7,9 @@ least 25 % of the gross floor area; parcel 500 m², 50 m² unusable, terrace at 
 
 from __future__ import annotations
 
+import pytest
+from pydantic import ValidationError
+
 from house_ai.study import feasibility
 
 from . import study_twins as T
@@ -23,6 +26,7 @@ def test_the_twin_targets_can_all_hold_and_the_sums_are_exact():
         "rooms_grid_min_m2": 87.5,  # 70 / 0.8
         "gross_min_m2": 116.7,  # 87.5 / 0.75
         "circulation_share_left": 0.4167,  # 1 - 87.5 / 150
+        "floor_area_slack_m2": 33.3,  # 150 - 116.7
         "level_ground_gross_min_m2": 66.7,  # (24 + 16) / 0.8 / 0.75
         "level_upper_gross_min_m2": 50.0,  # 30 / 0.8 / 0.75
         "cover_min_m2": 66.7,
@@ -131,6 +135,7 @@ def test_what_is_left_out_of_the_sums_is_named():
         "study: no level given, so not in any level's sum",
         "no max limit on building_cover_m2: not compared",
         "no min limit on lawn_m2: not compared",
+        "no study on record was given: the limits are untested",
     ]
     assert (
         sheet.value("rooms_grid_min_m2") == 97.5
@@ -143,7 +148,10 @@ def test_without_assumptions_or_levels_the_sheet_says_what_it_could_not_compute(
     doc["assumptions"] = None
     sheet = feasibility(T.targets(doc))
     assert (sheet.lines, sheet.conflicts) == ([], [])
-    assert sheet.not_counted == ["no planning assumptions in the targets: nothing computed"]
+    assert sheet.not_counted == [
+        "no planning assumptions in the targets: nothing computed",
+        "no study on record was given: the limits are untested",
+    ]
 
     doc = T.targets_doc()
     for t in doc["spaces"]:
@@ -151,9 +159,9 @@ def test_without_assumptions_or_levels_the_sheet_says_what_it_could_not_compute(
     doc["parcel_area_m2"] = None
     sheet = feasibility(T.targets(doc))
     assert [ln.key for ln in sheet.lines] == [
-        "rooms_grid_min_m2", "gross_min_m2", "circulation_share_left",
+        "rooms_grid_min_m2", "gross_min_m2", "circulation_share_left", "floor_area_slack_m2",
     ]  # fmt: skip
-    assert sheet.not_counted[-1] == (
+    assert sheet.not_counted[-2] == (
         "no target names its level: building cover and land not computed"
     )
 
@@ -162,4 +170,81 @@ def test_without_assumptions_or_levels_the_sheet_says_what_it_could_not_compute(
     sheet = feasibility(T.targets(doc))
     assert sheet.value("cover_min_m2") == 66.7
     assert sheet.value("lawn_max_m2") is None
-    assert sheet.not_counted[-1] == "no parcel area in the targets: land use not computed"
+    assert sheet.not_counted[-2] == "no parcel area in the targets: land use not computed"
+
+
+def test_a_room_with_no_owner_size_counts_at_its_planning_size_and_is_named_as_assumed():
+    doc = T.targets_doc()
+    doc["spaces"].append(
+        {"id": "store", "name": "Store", "level": "upper",
+         "planning_area_m2": {"value": 4.0, "basis": T.inferred("as drawn in the twin")},
+         "basis": T.inferred("rule k")}
+    )  # fmt: skip
+    sheet = feasibility(T.targets(doc))
+    assert sheet.value("rooms_grid_min_m2") == 92.5  # (70 + 4) / 0.8
+    assert sheet.value("level_upper_gross_min_m2") == 56.7  # (30 + 4) / 0.8 / 0.75
+    assert sheet.value("floor_area_slack_m2") == 26.7  # 150 - 123.3
+    assert sheet.based_on[2] == (
+        "indoor sizes assumed where the owner gave none: store 4 m² "
+        "(each with its source in the targets file)"
+    )
+    assert "store: no minimum area given" not in sheet.not_counted
+
+
+def test_a_planning_size_is_refused_beside_an_owner_minimum():
+    doc = T.targets_doc()
+    doc["spaces"][0]["planning_area_m2"] = {"value": 30.0, "basis": T.inferred("x")}
+    with pytest.raises(ValidationError, match="takes no planning area as well"):
+        T.targets(doc)
+
+
+def test_the_slack_is_negative_when_the_rooms_do_not_fit():
+    doc = T.targets_doc()
+    _limit(doc, "gross_floor_area_m2")["max"] = 110.0
+    assert feasibility(T.targets(doc)).value("floor_area_slack_m2") == -6.7  # 110 - 116.7
+
+
+# ------------------------------------------------- studies on record (precedents)
+def test_a_study_on_record_that_meets_every_site_limit_proves_they_can_be_met_together():
+    sheet = feasibility(T.targets(), [T.export()])
+    assert sheet.unproven is None
+    (twin,) = sheet.precedents
+    assert twin.study_id == "twin"
+    assert twin.values == {
+        "gross_floor_area_m2": 140.0,
+        "lawn_m2": 96.0,
+        "built_and_paved_share": 0.214,
+        "circulation_share": 0.3571,
+        "cut_m3": 120.0,
+    }
+    assert (twin.misses, twin.not_reported, twin.meets_all) == ([], [], True)
+    assert "no study on record was given: the limits are untested" not in sheet.not_counted
+
+
+def test_limits_no_study_on_record_meets_together_are_unproven():
+    doc = T.targets_doc()
+    _limit(doc, "lawn_m2")["min"] = 100.0  # the twin has 96
+    small = T.export_doc()  # a second study: bigger lawn, but over the floor-area limit
+    small["study_id"] = "twin-b"
+    T.space(small, "balcony")["polygon"] = T.rect(12, 5, 14, 7)  # off the lawn: lawn 100
+    small["levels"][1]["spaces"].append(T.room("den", (12, 2, 15, 6), "bedroom"))  # 152 m²
+    sheet = feasibility(T.targets(doc), [T.export(), T.export(small)])
+    assert [(p.study_id, p.misses) for p in sheet.precedents] == [
+        ("twin", ["lawn_m2"]),
+        ("twin-b", ["gross_floor_area_m2"]),
+    ]
+    assert sheet.precedents[1].values["lawn_m2"] == 100.0
+    assert sheet.unproven == (
+        "None of the 2 studies on record meets all the site limits together. Treat the limits "
+        "as untested: do not promise them before a study meets them."
+    )
+    assert sheet.conflicts == []  # unproven is not a proven conflict
+
+
+def test_a_study_that_does_not_report_a_limited_number_proves_nothing_about_it():
+    doc = T.export_doc()
+    doc["reported"] = []
+    sheet = feasibility(T.targets(), [T.export(doc)])
+    (twin,) = sheet.precedents
+    assert (twin.misses, twin.not_reported, twin.meets_all) == ([], ["cut_m3"], False)
+    assert sheet.unproven is not None

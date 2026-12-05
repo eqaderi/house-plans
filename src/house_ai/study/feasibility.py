@@ -1,7 +1,11 @@
 """The feasibility sheet: add up the targets before anything is drawn.
 
-It gives lower bounds. A conflict here is proven by arithmetic: those targets cannot
-all hold. No conflict proves nothing about a layout; it only means the sums allow one.
+Two questions, answered separately:
+
+- Can the targets all hold? The sums give lower bounds. A conflict is proven by
+  arithmetic. No conflict proves nothing about a layout.
+- Has any study on record met the site limits together? If none has, the limits are
+  unproven: nobody should promise them to the owner before a study meets them.
 """
 
 from __future__ import annotations
@@ -18,8 +22,11 @@ from house_ai.domain.study import (
     DesignTargets,
     Quantity,
     SpaceTarget,
+    StudyExport,
     TargetPlace,
 )
+
+from . import measuring as M
 
 
 class SheetLine(StrictModel):
@@ -39,10 +46,28 @@ class Conflict(StrictModel):
     message: str
 
 
+class Precedent(StrictModel):
+    """One study on record, held against the site limits."""
+
+    study_id: Id
+    #: Each limited quantity as the judge measured it (or as the author reported it).
+    values: dict[str, float]
+    #: Limited quantities the study misses, and ones it does not report.
+    misses: list[str]
+    not_reported: list[str]
+
+    @property
+    def meets_all(self) -> bool:
+        return not self.misses and not self.not_reported
+
+
 class FeasibilitySheet(StrictModel):
     project_id: Id
     lines: list[SheetLine] = Field(default_factory=list)
     conflicts: list[Conflict] = Field(default_factory=list)
+    precedents: list[Precedent] = Field(default_factory=list)
+    #: Set when studies were compared and none meets every site limit at once.
+    unproven: str | None = None
     #: Each assumption and limit used, with its source and standing.
     based_on: list[str] = Field(default_factory=list)
     #: Targets left out of the sums, and parts that could not be computed, with the reason.
@@ -57,11 +82,16 @@ def _standing(basis: Basis) -> str:
     return f"{who}; source: {basis.source}"
 
 
+def _smallest(t: SpaceTarget) -> float:
+    """The owner's minimum, or the planning size where the owner gave none."""
+    return t.min_area_m2 if t.min_area_m2 is not None else t.planning_area_m2.value
+
+
 def _grid_area(t: SpaceTarget, wall_share: float) -> float:
-    """A room's smallest area to the grid lines: its minimum, with walls added to a clear size."""
+    """A room's smallest area to the grid lines: walls are added to a clear size."""
     if t.area_basis is AreaBasis.GRID:
-        return t.min_area_m2
-    return t.min_area_m2 / (1.0 - wall_share)
+        return _smallest(t)
+    return _smallest(t) / (1.0 - wall_share)
 
 
 class _Sheet:
@@ -92,12 +122,22 @@ class _Sheet:
         return value
 
 
-def feasibility(targets: DesignTargets) -> FeasibilitySheet:
-    """Lower bounds for floor area and land use from the targets, and the conflicts they show."""
+def feasibility(
+    targets: DesignTargets, precedents: tuple[StudyExport, ...] | list[StudyExport] = ()
+) -> FeasibilitySheet:
+    """Lower bounds for floor area and land use from the targets, the conflicts they show,
+    and whether any of ``precedents`` (studies on record) meets the site limits together."""
     s = _Sheet(targets)
+    _sums(s)
+    _precedents(s, list(precedents))
+    return s.sheet
+
+
+def _sums(s: _Sheet) -> None:
+    targets = s.targets
     if targets.assumptions is None:
         s.sheet.not_counted.append("no planning assumptions in the targets: nothing computed")
-        return s.sheet
+        return
     wall = s.assumed("wall_share", targets.assumptions.wall_share, "of a room's grid area")
     circ = s.assumed(
         "circulation_share_min",
@@ -109,27 +149,65 @@ def feasibility(targets: DesignTargets) -> FeasibilitySheet:
     cover = _cover(s, indoor, wall, circ)
     if cover is not None:
         _land(s, cover, outdoor)
-    return s.sheet
+
+
+def _precedents(s: _Sheet, exports: list[StudyExport]) -> None:
+    limits = s.targets.site_limits
+    if not exports:
+        s.sheet.not_counted.append("no study on record was given: the limits are untested")
+        return
+    for export in exports:
+        values = M.quantities(export)
+        s.sheet.precedents.append(
+            Precedent(
+                study_id=export.study_id,
+                values={
+                    lim.quantity.value: values[lim.quantity]
+                    for lim in limits
+                    if lim.quantity in values
+                },
+                misses=[
+                    lim.quantity.value
+                    for lim in limits
+                    if lim.quantity in values
+                    and not M.in_range(values[lim.quantity], lim.min, lim.max)
+                ],
+                not_reported=[lim.quantity.value for lim in limits if lim.quantity not in values],
+            )
+        )
+    if limits and not any(p.meets_all for p in s.sheet.precedents):
+        s.sheet.unproven = (
+            f"None of the {len(exports)} studies on record meets all the site limits together. "
+            "Treat the limits as untested: do not promise them before a study meets them."
+        )
 
 
 def _sized(s: _Sheet, place: TargetPlace) -> list[SpaceTarget]:
-    """Required targets with a minimum area; the others are named as left out."""
-    out = []
+    """Required targets with a minimum or a planning area; the others are named as left out."""
+    out, planned = [], []
     for t in s.targets.spaces:
         if t.place is not place:
             continue
         if not t.required:
             s.sheet.not_counted.append(f"{t.id}: not required")
-        elif t.min_area_m2 is None:
+        elif t.min_area_m2 is None and t.planning_area_m2 is None:
             s.sheet.not_counted.append(f"{t.id}: no minimum area given")
         else:
             out.append(t)
+            if t.min_area_m2 is None:
+                planned.append(t)
+    if planned:
+        s.sheet.based_on.append(
+            f"{place.value} sizes assumed where the owner gave none: "
+            + ", ".join(f"{t.id} {t.planning_area_m2.value:g} m²" for t in planned)
+            + " (each with its source in the targets file)"
+        )
     return out
 
 
 def _floor_area(s: _Sheet, indoor: list[SpaceTarget], wall: float, circ: float) -> None:
-    clear = sum(t.min_area_m2 for t in indoor if t.area_basis is AreaBasis.CLEAR)
-    grid_given = sum(t.min_area_m2 for t in indoor if t.area_basis is AreaBasis.GRID)
+    clear = sum(_smallest(t) for t in indoor if t.area_basis is AreaBasis.CLEAR)
+    grid_given = sum(_smallest(t) for t in indoor if t.area_basis is AreaBasis.GRID)
     rooms = s.line(
         "rooms_grid_min_m2",
         "Rooms at their smallest, walls included",
@@ -154,6 +232,13 @@ def _floor_area(s: _Sheet, indoor: list[SpaceTarget], wall: float, circ: float) 
         1.0 - rooms / limit,
         "share",
         f"1 - {rooms:g} / {limit:g}",
+    )
+    s.line(
+        "floor_area_slack_m2",
+        "Floor area left at the limit with every room at its smallest and the least circulation",
+        limit - gross,
+        "m²",
+        f"{limit:g} - {gross:g}",
     )
     if gross > limit:
         s.conflict(
@@ -217,7 +302,7 @@ def _land(s: _Sheet, cover: float, outdoor: list[SpaceTarget]) -> None:
     hard = s.line(
         "outdoor_hard_min_m2",
         "Terraces, courts and paths at their smallest",
-        sum(t.min_area_m2 for t in outdoor),
+        sum(_smallest(t) for t in outdoor),
         "m²",
         f"{len(outdoor)} outdoor targets",
     )

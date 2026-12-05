@@ -230,12 +230,6 @@
           "default": null,
           "title": "Clear Rectangle M"
         },
-        "count": {
-          "default": 1,
-          "minimum": 1,
-          "title": "Count",
-          "type": "integer"
-        },
         "id": {
           "maxLength": 64,
           "minLength": 1,
@@ -271,6 +265,12 @@
           "default": null,
           "title": "Max Area M2"
         },
+        "max_count": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Max Count",
+          "type": "integer"
+        },
         "min_area_m2": {
           "anyOf": [
             {
@@ -292,6 +292,17 @@
         "place": {
           "$ref": "#/$defs/TargetPlace",
           "default": "indoor"
+        },
+        "planning_area_m2": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Assumed"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "required": {
           "default": true,

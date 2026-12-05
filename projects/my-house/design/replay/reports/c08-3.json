@@ -1,0 +1,217 @@
+{
+ "schema_version": "0.1.0",
+ "study_id": "c08-3",
+ "project_id": "my-house",
+ "previous_study_id": null,
+ "measurements": [
+  {
+   "quantity": "gross_floor_area_m2",
+   "value": 553.43,
+   "unit": "m²",
+   "method": "measured"
+  },
+  {
+   "quantity": "building_cover_m2",
+   "value": 307.16,
+   "unit": "m²",
+   "method": "measured"
+  },
+  {
+   "quantity": "built_and_paved_m2",
+   "value": 437.27,
+   "unit": "m²",
+   "method": "measured"
+  },
+  {
+   "quantity": "built_and_paved_share",
+   "value": 0.7288,
+   "unit": "share",
+   "method": "measured"
+  },
+  {
+   "quantity": "lawn_m2",
+   "value": 35.46,
+   "unit": "m²",
+   "method": "measured"
+  },
+  {
+   "quantity": "planted_m2",
+   "value": 35.46,
+   "unit": "m²",
+   "method": "measured"
+  },
+  {
+   "quantity": "circulation_m2",
+   "value": 181.94,
+   "unit": "m²",
+   "method": "measured"
+  },
+  {
+   "quantity": "circulation_share",
+   "value": 0.3287,
+   "unit": "share",
+   "method": "measured"
+  },
+  {
+   "quantity": "room_count",
+   "value": 28.0,
+   "unit": "rooms",
+   "method": "measured"
+  },
+  {
+   "quantity": "cut_m3",
+   "value": 234.0,
+   "unit": "m³",
+   "method": "inferred"
+  },
+  {
+   "quantity": "fill_m3",
+   "value": 128.0,
+   "unit": "m³",
+   "method": "inferred"
+  }
+ ],
+ "checks": [
+  {
+   "id": "export.overlap.road",
+   "code": "spaces_overlap",
+   "status": "pass",
+   "method": "measured",
+   "measured": 0.0,
+   "unit": "m²",
+   "limit_min": null,
+   "limit_max": null,
+   "limit_source": null,
+   "limit_status": null,
+   "confirmed_by": null,
+   "message": "level road: no two spaces share floor"
+  },
+  {
+   "id": "export.overlap.main",
+   "code": "spaces_overlap",
+   "status": "pass",
+   "method": "measured",
+   "measured": 0.0,
+   "unit": "m²",
+   "limit_min": null,
+   "limit_max": null,
+   "limit_source": null,
+   "limit_status": null,
+   "confirmed_by": null,
+   "message": "level main: no two spaces share floor"
+  },
+  {
+   "id": "export.overlap.lower",
+   "code": "spaces_overlap",
+   "status": "pass",
+   "method": "measured",
+   "measured": 0.0,
+   "unit": "m²",
+   "limit_min": null,
+   "limit_max": null,
+   "limit_source": null,
+   "limit_status": null,
+   "confirmed_by": null,
+   "message": "level lower: no two spaces share floor"
+  },
+  {
+   "id": "export.inside_parcel",
+   "code": "outside_parcel",
+   "status": "fail",
+   "method": "measured",
+   "measured": 4.23,
+   "unit": "m²",
+   "limit_min": null,
+   "limit_max": null,
+   "limit_source": null,
+   "limit_status": null,
+   "confirmed_by": null,
+   "message": "reach past the parcel boundary: t-low (2.35 m²), walk-s (1.88 m²)"
+  },
+  {
+   "id": "export.clear_inside_grid",
+   "code": "clear_outside_grid",
+   "status": "not_checked",
+   "method": "not_checked",
+   "measured": null,
+   "unit": null,
+   "limit_min": null,
+   "limit_max": null,
+   "limit_source": null,
+   "limit_status": null,
+   "confirmed_by": null,
+   "message": "not checked: no space in the export gives a clear polygon"
+  },
+  {
+   "id": "export.targets_known",
+   "code": "unknown_target",
+   "status": "pass",
+   "method": "measured",
+   "measured": 0.0,
+   "unit": "targets",
+   "limit_min": null,
+   "limit_max": null,
+   "limit_source": null,
+   "limit_status": null,
+   "confirmed_by": null,
+   "message": "every target a space answers to is in the targets file"
+  },
+  {
+   "id": "targets.sources",
+   "code": "target_source",
+   "status": "pass",
+   "method": "measured",
+   "measured": 0.0,
+   "unit": "statements",
+   "limit_min": null,
+   "limit_max": null,
+   "limit_source": null,
+   "limit_status": null,
+   "confirmed_by": null,
+   "message": "no target claims the owner's confirmation; all are agent inferences"
+  },
+  {
+   "id": "site.gross_floor_area_m2",
+   "code": "site_limit",
+   "status": "fail",
+   "method": "measured",
+   "measured": 553.43,
+   "unit": "m²",
+   "limit_min": null,
+   "limit_max": 440.0,
+   "limit_source": "stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big'",
+   "limit_status": "inference",
+   "confirmed_by": null,
+   "message": "gross_floor_area_m2 is 553.43 m², outside the limit of at most 440 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big')"
+  },
+  {
+   "id": "site.lawn_m2",
+   "code": "site_limit",
+   "status": "fail",
+   "method": "measured",
+   "measured": 35.46,
+   "unit": "m²",
+   "limit_min": 110.0,
+   "limit_max": null,
+   "limit_source": "stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden",
+   "limit_status": "inference",
+   "confirmed_by": null,
+   "message": "lawn_m2 is 35.46 m², outside the limit of at least 110 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden)"
+  },
+  {
+   "id": "program.unlisted",
+   "code": "space_unlisted",
+   "status": "not_checked",
+   "method": "not_checked",
+   "measured": null,
+   "unit": null,
+   "limit_min": null,
+   "limit_max": null,
+   "limit_source": null,
+   "limit_status": null,
+   "confirmed_by": null,
+   "message": "not checked: the export maps no space to a target, so no room was compared with the targets"
+  }
+ ],
+ "result_line": "c08-3: 3 FAIL, 5 pass, 2 not checked. Limits: 0 confirmed by the owner, 24 agent inferences. Exploratory study: size, garden, rooms and growth only; no engineering check."
+}

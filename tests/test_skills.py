@@ -94,6 +94,7 @@ HUMAN_ONLY_NEVER = {
         "house-ai interview consent",
     ],
     "critique-plan": ["house-ai workflow approve <project> plan"],
+    "design-study": ["house-ai workflow approve <project> plan"],
     "generate-plan-options": ["house-ai workflow approve <project> plan"],
     "site-survey-review": [
         "house-ai site confirm",

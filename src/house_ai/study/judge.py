@@ -56,7 +56,7 @@ def judge(
     ``previous`` turns on the no-growth rule. ``statement_ids`` are the owner statements
     on record; with them, a target that claims the owner's confirmation must cite one.
     """
-    values = _values(export)
+    values = M.quantities(export)
     checks = [
         *_export_checks(export, targets),
         _target_sources(targets, statement_ids),
@@ -75,13 +75,6 @@ def judge(
         checks=checks,
         result_line=_result_line(export.study_id, checks, targets),
     )
-
-
-def _values(export: StudyExport) -> dict[Quantity, float]:
-    """Measured quantities and the author's reported ones, rounded as the report shows them."""
-    values = {q: M.rounded(q, v) for q, v in M.measure(export).items()}
-    values.update({r.quantity: M.rounded(r.quantity, r.value) for r in export.reported})
-    return values
 
 
 def _method(quantity: Quantity) -> ClaimStatus:
@@ -106,10 +99,6 @@ def _range_text(lo: float | None, hi: float | None, unit: str) -> str:
     if lo is not None and hi is not None:
         return f"{lo:g} to {hi:g} {unit}"
     return f"at least {lo:g} {unit}" if lo is not None else f"at most {hi:g} {unit}"
-
-
-def _in_range(value: float, lo: float | None, hi: float | None) -> bool:
-    return (lo is None or value >= lo) and (hi is None or value <= hi)
 
 
 def _row(id_: str, code: CheckCode, ok: bool, message: str, **fields) -> StudyCheck:
@@ -251,7 +240,7 @@ def _site_limit(
     if quantity not in values:
         return _skip(id_, CheckCode.SITE_LIMIT, f"the export reports no {quantity.value}", **fields)
     value = values[quantity]
-    ok = _in_range(value, lo, hi)
+    ok = M.in_range(value, lo, hi)
     by = " (the author's number, not re-measured)" if quantity in REPORTED_QUANTITIES else ""
     verdict = "within" if ok else "outside"
     return _row(
@@ -336,12 +325,11 @@ def _target_rows(t: SpaceTarget, found: list[tuple[str, Item]]) -> list[StudyChe
         _row(
             f"space.{t.id}.count",
             CheckCode.SPACE_COUNT,
-            len(found) == t.count,
-            f"{t.name}: {len(found)} space(s) answer to it ({ids}); the target is {t.count}",
+            len(found) <= t.max_count,
+            f"{t.name}: {len(found)} space(s) answer to it ({ids}); at most {t.max_count} may",
             measured=float(len(found)),
             unit="spaces",
-            limit_min=float(t.count),
-            limit_max=float(t.count),
+            limit_max=float(t.max_count),
             **fields,
         ),
     ]
@@ -386,7 +374,7 @@ def _area_row(t: SpaceTarget, found: list[tuple[str, Item]]) -> StudyCheck:
             **fields,
         )
     area = round(sum(f.area_m2 for _, f in floors), 2)
-    ok = _in_range(area, t.min_area_m2, t.max_area_m2)
+    ok = M.in_range(area, t.min_area_m2, t.max_area_m2)
     basis = "" if isinstance(found[0][1], StudyOutdoor) else f" {t.area_basis.value}"
     return _row(
         id_,
@@ -431,7 +419,7 @@ def _rectangle_row(t: SpaceTarget, found: list[tuple[str, Item]]) -> StudyCheck:
 
 # ------------------------------------------------------------------ no growth
 def _growth(export: StudyExport, previous: StudyExport, targets: DesignTargets) -> list[StudyCheck]:
-    now, before = _values(export), _values(previous)
+    now, before = M.quantities(export), M.quantities(previous)
     allowed = {g.quantity: g for g in targets.growth_allowances}
     rows = []
     for quantity, rising in [

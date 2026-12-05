@@ -42,6 +42,8 @@ export interface AmbiguousEntity {
   reason: string;
 }
 
+export type AreaBasis = "clear" | "grid";
+
 export interface AreaChange {
   after_m2: number | null;
   before_m2: number | null;
@@ -59,6 +61,12 @@ export interface ArtifactRef {
   version: number;
 }
 
+/** A planning figure used by the feasibility sheet, with its basis. */
+export interface Assumed {
+  basis: Basis;
+  value: number;
+}
+
 export interface Assumption {
   affects?: string[];
   basis?: string | null;
@@ -66,6 +74,18 @@ export interface Assumption {
   id: string;
   made_by?: Actor | null;
   statement: string;
+  status?: Epistemic;
+}
+
+/** Where a target comes from and who stands behind it.
+
+An agent writes ``inference`` (or ``assumption`` for a planning figure). The
+entry is the owner's (``preference``) only with the id of a recorded owner
+statement that confirms it. */
+export interface Basis {
+  confirmed_by?: string | null;
+  note?: string | null;
+  source: string;
   status?: Epistemic;
 }
 
@@ -154,6 +174,11 @@ export interface ChangeRequest {
 }
 
 export type ChangeRequestKind = "modify" | "alternatives" | "restart_from_program" | "combine" | "other";
+
+/** Every kind of check the judge makes. Each has a seeded twin in the tests. */
+export type CheckCode = "spaces_overlap" | "outside_parcel" | "clear_outside_grid" | "unknown_target" | "target_source" | "site_limit" | "space_area" | "space_clear_rectangle" | "space_count" | "space_missing" | "space_level" | "space_unlisted" | "growth";
+
+export type CheckStatus = "pass" | "fail" | "not_checked";
 
 /** How an evaluator produced a reported value. */
 export type ClaimStatus = "measured" | "inferred" | "simulated" | "ai_judgment" | "not_checked";
@@ -351,6 +376,14 @@ export interface GenerationRecord {
   solver_version: string;
 }
 
+/** The owner allows one quantity to pass the previous study's value, up to ``limit``
+(down to ``limit`` for a quantity that may not shrink). Only the owner can allow it. */
+export interface GrowthAllowance {
+  basis: Basis;
+  limit: number;
+  quantity: Quantity;
+}
+
 /** A height label drawn exactly at a surveyed point, compared with the point's z.
 
 The label never becomes an elevation; it only corroborates (or disputes) the
@@ -476,6 +509,13 @@ export interface MaterialRef {
   uri?: string | null;
 }
 
+export interface Measurement {
+  method: ClaimStatus;
+  quantity: Quantity;
+  unit: string;
+  value: number;
+}
+
 export type MemberRole = "adult" | "child" | "elder" | "long_term_guest" | "staff" | "expected_child";
 
 export interface MetricChange {
@@ -560,6 +600,8 @@ export interface OpeningsOnWallsRule {
 
 export type Operation = "none" | "swing_left" | "swing_right" | "double_swing" | "sliding" | "fixed" | "casement" | "tilt_turn";
 
+export type OutdoorKind = "terrace" | "paved" | "stair" | "lawn" | "planted" | "green_roof";
+
 /** Proposed connection between an interior space and an outdoor feature. */
 export interface OutdoorLinkProposal {
   id: string;
@@ -591,6 +633,13 @@ export interface PlanRelationship {
   id: string;
   kind: RelationshipKind;
   requirement_id?: string | null;
+}
+
+/** Figures the feasibility sheet needs and no target states. */
+export interface PlanningAssumptions {
+  circulation_share_min: Assumed;
+  unusable_land_m2: Assumed;
+  wall_share: Assumed;
 }
 
 export interface PointGeometry {
@@ -664,9 +713,20 @@ export interface Provenance {
   tool_version?: string | null;
 }
 
+/** A number about a whole study. The judge measures the first group from polygons;
+the second group can only be reported by the study's author. */
+export type Quantity = "gross_floor_area_m2" | "building_cover_m2" | "built_and_paved_m2" | "built_and_paved_share" | "lawn_m2" | "planted_m2" | "circulation_m2" | "circulation_share" | "room_count" | "cut_m3" | "fill_m3" | "retaining_wall_m";
+
 export type QuestionStatus = "open" | "answered" | "dropped";
 
 export type RelationshipKind = "connected" | "adjacent" | "visual" | "separated";
+
+/** A number the study's own code produced and the judge cannot re-measure. */
+export interface ReportedQuantity {
+  note?: string | null;
+  quantity: Quantity;
+  value: number;
+}
 
 /** A comment on a specific canonical model element or plan. */
 export interface RevisionComment {
@@ -791,6 +851,14 @@ export interface SiteFeature {
 
 export type SiteFeatureKind = "road" | "driveway" | "easement" | "existing_structure" | "utility" | "tree" | "water" | "access_point" | "frontage" | "other";
 
+/** A lower and/or upper limit on one quantity of the whole study. */
+export interface SiteLimit {
+  basis: Basis;
+  max?: number | null;
+  min?: number | null;
+  quantity: Quantity;
+}
+
 export interface Slab {
   boundary: Polygon2D;
   id: string;
@@ -817,6 +885,8 @@ export interface Space {
 }
 
 export type SpaceFunction = "entry" | "hall" | "corridor" | "living" | "family" | "reception" | "dining" | "kitchen" | "pantry" | "bedroom" | "bathroom" | "wc" | "ablution" | "prayer" | "study" | "gym" | "play" | "storage" | "laundry" | "mechanical" | "garage" | "stair" | "lift" | "guest_suite" | "terrace" | "balcony" | "other";
+
+export type SpaceKind = "room" | "circulation" | "shaft";
 
 /** The space requirements and relationships the program gate approves.
 
@@ -876,6 +946,25 @@ export interface SpaceRequirement {
   zone_id?: string | null;
 }
 
+/** One room or outdoor place the owner asked for.
+
+The area range is for all spaces mapped to the target together: their areas are
+added before the comparison, so splitting a room in two does not get around a maximum. */
+export interface SpaceTarget {
+  area_basis?: AreaBasis;
+  basis: Basis;
+  clear_rectangle_m?: any[] | null;
+  id: string;
+  level?: string | null;
+  max_area_m2?: number | null;
+  max_count?: number;
+  min_area_m2?: number | null;
+  name: string;
+  place?: TargetPlace;
+  planning_area_m2?: Assumed | null;
+  required?: boolean;
+}
+
 export interface SpotElevation {
   id: string;
   source_ref?: string | null;
@@ -911,6 +1000,50 @@ export interface StairCoreProposal {
 export type StairKind = "straight" | "l_shaped" | "u_shaped" | "spiral" | "other";
 
 export type Strength = "hard" | "soft";
+
+/** One row of the judge's report. Every field is computed by the judge. */
+export interface StudyCheck {
+  code: CheckCode;
+  confirmed_by?: string | null;
+  id: string;
+  limit_max?: number | null;
+  limit_min?: number | null;
+  limit_source?: string | null;
+  limit_status?: Epistemic | null;
+  measured?: number | null;
+  message: string;
+  method: ClaimStatus;
+  status: CheckStatus;
+  unit?: string | null;
+}
+
+export interface StudyLevel {
+  floor_level_m: number;
+  key: string;
+  name: string;
+  outdoor?: StudyOutdoor[];
+  spaces?: StudySpace[];
+}
+
+export interface StudyOutdoor {
+  id: string;
+  kind: OutdoorKind;
+  level_m?: number | null;
+  name: string;
+  polygon: Polygon2D;
+  target?: string | null;
+}
+
+export interface StudySpace {
+  clear_polygon?: Polygon2D | null;
+  id: string;
+  kind?: SpaceKind;
+  name: string;
+  polygon: Polygon2D;
+  target?: string | null;
+}
+
+export type TargetPlace = "indoor" | "outdoor";
 
 export interface Terrain {
   breaklines?: TerrainBreakline[];
@@ -1166,6 +1299,18 @@ export interface DesignBrief {
   target_gross_area_m2?: number | null;
 }
 
+/** The owner's limits for design studies of one project. */
+export interface DesignTargets {
+  assumptions?: PlanningAssumptions | null;
+  growth_allowances?: GrowthAllowance[];
+  notes?: string | null;
+  parcel_area_m2?: Assumed | null;
+  project_id: string;
+  schema_version?: string;
+  site_limits?: SiteLimit[];
+  spaces?: SpaceTarget[];
+}
+
 export interface EvaluationReport {
   compliance: ComplianceStatement;
   evaluators: EvaluatorRun[];
@@ -1316,6 +1461,29 @@ export interface SourceDocument {
   sha256: string;
   size_bytes: number;
   stored_path: string;
+}
+
+/** The data file one design study (or one option of it) hands to the judge. */
+export interface StudyExport {
+  frame: string;
+  levels: StudyLevel[];
+  parcel: Polygon2D;
+  reported?: ReportedQuantity[];
+  schema_version?: string;
+  source: string;
+  study_id: string;
+  title: string;
+}
+
+/** The judge's report on one study export. Exploratory: it passes no gate. */
+export interface StudyReport {
+  checks: StudyCheck[];
+  measurements: Measurement[];
+  previous_study_id?: string | null;
+  project_id: string;
+  result_line: string;
+  schema_version?: string;
+  study_id: string;
 }
 
 /** File recording visual review critiques by an agent against a plan version. */

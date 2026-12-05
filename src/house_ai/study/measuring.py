@@ -75,6 +75,17 @@ def measure(export: StudyExport) -> dict[Quantity, float]:
     }
 
 
+def quantities(export: StudyExport) -> dict[Quantity, float]:
+    """Measured quantities and the author's reported ones, rounded as the report shows them."""
+    values = {q: rounded(q, v) for q, v in measure(export).items()}
+    values.update({r.quantity: rounded(r.quantity, r.value) for r in export.reported})
+    return values
+
+
+def in_range(value: float, lo: float | None, hi: float | None) -> bool:
+    return (lo is None or value >= lo) and (hi is None or value <= hi)
+
+
 def _open_ground(outdoor, kinds, hard: BaseGeometry, parcel: BaseGeometry) -> float:
     ground = unary_union([o.polygon.to_shapely() for o in outdoor if o.kind in kinds])
     return ground.difference(hard).intersection(parcel).area

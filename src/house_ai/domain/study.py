@@ -118,6 +118,13 @@ class SiteLimit(StrictModel):
         return self
 
 
+class Assumed(StrictModel):
+    """A planning figure used by the feasibility sheet, with its basis."""
+
+    value: NonNegativeFloat
+    basis: Basis
+
+
 class TargetPlace(StrEnum):
     INDOOR = "indoor"
     OUTDOOR = "outdoor"
@@ -142,8 +149,8 @@ class SpaceTarget(StrictModel):
     place: TargetPlace = TargetPlace.INDOOR
     #: Key of the level the space must be on; ``None`` leaves it free.
     level: Id | None = None
-    #: How many spaces answer to this target; more or fewer fails.
-    count: int = Field(default=1, ge=1)
+    #: The most spaces that may answer to this target.
+    max_count: int = Field(default=1, ge=1)
     #: A required target with no space mapped to it fails.
     required: bool = True
     area_basis: AreaBasis = AreaBasis.CLEAR
@@ -151,6 +158,9 @@ class SpaceTarget(StrictModel):
     max_area_m2: PositiveFloat | None = None
     #: An axis-aligned rectangle (metres) that must fit inside one mapped space.
     clear_rectangle_m: tuple[PositiveFloat, PositiveFloat] | None = None
+    #: A size for the feasibility sheet's sums where the owner gave no minimum. Never a limit:
+    #: the judge does not read it.
+    planning_area_m2: Assumed | None = None
     basis: Basis
 
     @model_validator(mode="after")
@@ -163,14 +173,11 @@ class SpaceTarget(StrictModel):
             raise ValueError(
                 f"target {self.id}: min area {self.min_area_m2} is above max {self.max_area_m2}"
             )
+        if self.min_area_m2 is not None and self.planning_area_m2 is not None:
+            raise ValueError(
+                f"target {self.id}: has a minimum area, so it takes no planning area as well"
+            )
         return self
-
-
-class Assumed(StrictModel):
-    """A planning figure used by the feasibility sheet, with its basis."""
-
-    value: NonNegativeFloat
-    basis: Basis
 
 
 class PlanningAssumptions(StrictModel):

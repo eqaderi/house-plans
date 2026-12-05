@@ -61,6 +61,29 @@ def test_feasibility_exits_1_and_names_the_conflict(tmp_path, capsys):
     )
 
 
+def test_feasibility_compares_studies_on_record_and_says_unproven(tmp_path, files, capsys):
+    argv = ["study", "feasibility", files["targets"], "--precedent", files["export"]]
+    assert main(argv) == 0
+    out = capsys.readouterr().out
+    assert (
+        "  - twin: gross_floor_area_m2 140, lawn_m2 96, built_and_paved_share 0.214, "
+        "circulation_share 0.3571, cut_m3 120: meets all"
+    ) in out
+    assert "UNPROVEN" not in out
+
+    doc = T.targets_doc()
+    _limit(doc, "lawn_m2")["min"] = 100.0
+    tight = _write(tmp_path, "tight.json", doc)
+    assert main(["study", "feasibility", tight, "--precedent", files["export"]]) == 0
+    out = capsys.readouterr().out
+    assert "circulation_share 0.3571, cut_m3 120: misses lawn_m2" in out
+    assert out.rstrip().splitlines()[-1] == (
+        "UNPROVEN: None of the 1 studies on record meets all the site limits together. "
+        "Treat the limits as untested: do not promise them before a study meets them."
+    )
+    assert main(["study", "feasibility", tight, "--precedent", str(tmp_path / "none.json")]) == 2
+
+
 def test_feasibility_json(files, capsys):
     assert main(["study", "feasibility", files["targets"], "--json"]) == 0
     sheet = json.loads(capsys.readouterr().out)

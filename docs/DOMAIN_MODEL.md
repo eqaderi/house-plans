@@ -325,3 +325,40 @@ projections, earthwork integrations and engineering-risk registers are
 derived views retaining canonical IDs. They do not form a competing house
 model. Every numeric terrain relationship is inferred from survey TIN
 interpolation; missing support remains unknown.
+
+## Design studies (S13, ADR 0036)
+
+A design study is an exploratory, hand-made design. It is not a `HouseModel`, is
+not stored in `ProjectStore` and passes no gate. Three schemas in
+`house_ai.domain.study` make it checkable by code its author does not write.
+They are plain files, not artifact kinds.
+
+`DesignTargets` (`design_targets`): the owner's limits for one project.
+`site_limits` are a `min` and/or `max` on a `Quantity`. `spaces` are
+`SpaceTarget`s: level, `max_count`, an area range on clear floor or to the grid
+lines (for all spaces mapped to the target together), a `clear_rectangle_m`
+that must fit, and an optional `planning_area_m2` used only by the feasibility
+sheet. `assumptions` holds the planning figures of the sheet. Every entry has a
+`Basis`: `source`, and a status that is `inference` or `assumption` when an
+agent wrote it and `preference` only with `confirmed_by`, the id of a recorded
+owner statement. A `GrowthAllowance` must be the owner's.
+
+`StudyExport` (`study_export`): the parcel and, per level, `spaces` (kind
+`room`, `circulation` or `shaft`; polygon to the grid lines; optional clear
+polygon; the `target` it answers to) and `outdoor` surfaces (kind `terrace`,
+`paved`, `stair`, `lawn`, `planted` or `green_roof`). `reported` holds only the
+quantities the judge cannot measure from polygons (`cut_m3`, `fill_m3`,
+`retaining_wall_m`); a measured quantity there is refused.
+
+`StudyReport` (`study_report`): `measurements` and one `StudyCheck` per check.
+A check has a `CheckCode`, a status (`pass`, `fail`, `not_checked`), its method
+as a `ClaimStatus` (`measured` from polygons, `inferred` when it rests on the
+author's number, `not_checked` with the reason), the measured value, the limit,
+and the limit's source and standing. No field of an export or of the targets
+sets a check's status. `result_line` is the one line a study is shown with.
+
+Measured quantities: gross floor area (sum of the level plates), building
+cover (union of the plates), built-and-paved area and share (building plus
+every terrace, paving and stair at any level, inside the parcel), lawn and
+planted ground (only where nothing of that lies on or over them),
+circulation area and share, room count.

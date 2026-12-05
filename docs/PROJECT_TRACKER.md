@@ -1787,48 +1787,48 @@ claimed without a recorded professional verification.
 | Demonstration | The replay table (rejection, check, measured value, limit, result) for the stored `my-house` studies; the feasibility sheet for the `my-house` targets |
 | Artifacts | ADR 0036; `schemas/design_targets.schema.json`, `schemas/study_export.schema.json`, `schemas/study_report.schema.json`; `.agents/skills/design-study/SKILL.md`; contract §9b; `projects/my-house/design/targets.yaml`; `projects/my-house/design/replay/` |
 | Review requirements | The reviewer breaks each check's behaviour and sees its test fail; re-runs the replay from the stored study folders and compares it with the table; confirms that no report row can be set by the study's author; confirms that every `my-house` target is recorded as an inference with its source and that none is marked owner-confirmed without a recorded statement |
-| Evidence | pending |
+| Evidence | Branch `stage/S13-owner-rules-checker`; at handoff 1: `pytest -q` 1321 passed, 9 xfailed in 68.57 s on macOS arm64; 109 study tests in `tests/test_study_*.py`; `ruff check src tests examples tools` clean; `schemas check` 33 up to date; `leak_scan.py` clean; `check_tracker.py` exit 0; `project verify my-house` intact; replay results in `projects/my-house/design/replay/RESULTS.md`; §N S13 handoff 1 |
 
 #### Decision and inputs
 
 - [ ] **S13-01** Record the decision: studies are judged from a study export — `IN_PROGRESS` · P1 · deps: none
   - Accept: ADR 0036 says what a study export is (a derived view of an exploratory study, not design truth), why the judge reads a data file and not the study's code, how report rows state their method, and how this relates to the canonical `HouseModel`
   - Verify: reviewer reads ADR 0036 against contract §3 and §6
-  - Evidence: pending
-- [ ] **S13-02** Typed design targets, and the `my-house` targets as inferences — `NOT_STARTED` · P1 · deps: S13-01
+  - Evidence: `docs/adr/0036-design-studies-are-judged-from-a-study-export.md` (status proposed); `GLOSSARY.md` (Design study, Design targets, Study export, Judge); `docs/DOMAIN_MODEL.md` "Design studies"; `docs/ARCHITECTURE.md` row `house_ai.study`
+- [ ] **S13-02** Typed design targets, and the `my-house` targets as inferences — `IN_PROGRESS` · P1 · deps: S13-01
   - Accept: `DesignTargets` in `house_ai.domain` (site limits, space targets with area range, clear rectangle, level and count, planning assumptions, growth allowances); every entry carries its source and epistemic status; an entry marked as the owner's must cite a statement id; `projects/my-house/design/targets.yaml` validates, cites a rule or statement on every line and marks every line an inference
   - Verify: `tests/test_study_targets.py`; `house-ai validate design_targets projects/my-house/design/targets.yaml`
-  - Evidence: pending
-- [ ] **S13-03** Feasibility sheet before drawing — `NOT_STARTED` · P1 · deps: S13-02
+  - Evidence: `src/house_ai/domain/study.py` (`DesignTargets`, `SiteLimit`, `SpaceTarget`, `Basis`, `GrowthAllowance`); `schemas/design_targets.schema.json`; `tests/test_study_targets.py` (22 tests); `projects/my-house/design/targets.yaml`: 2 site limits, 22 space targets, every basis `inference` or `assumption`, none `preference`; `house-ai validate design_targets projects/my-house/design/targets.yaml` → valid. Changed against the first plan: `planning_area_m2` (a size for the sheet's sums where the owner gave none; the judge does not read it) and `max_count` (a maximum, not an exact count)
+- [ ] **S13-03** Feasibility sheet before drawing — `IN_PROGRESS` · P1 · deps: S13-02
   - Accept: `house-ai study feasibility <targets>` adds up the room minimums, walls and circulation per level, compares them with the floor-area limit, the land and the lawn target, and lists the targets that cannot all hold; exit 1 when a conflict is found; every assumption it uses is printed with its source
   - Verify: `tests/test_study_feasibility.py` (exact numbers on synthetic targets, one feasible and one in conflict)
-  - Evidence: pending
+  - Evidence: `src/house_ai/study/feasibility.py`; `house-ai study feasibility <targets> [--precedent <export>]...`; `tests/test_study_feasibility.py` (16 tests, exact sums; conflicts for floor area, building cover, lawn and paved share); `projects/my-house/design/replay/FEASIBILITY.txt`. Added against the first plan: studies on record are compared with the site limits, and when none meets them together the sheet says UNPROVEN (exit 0; a proven conflict exits 1). On `my-house`: rooms at their smallest need 415.6 of the 440 m² allowed; no conflict by sums; UNPROVEN, none of the 7 stored exports meets floor area and lawn together. Not achieved: the sheet does not show why C12 stopped at 468 m² (the south-front line-up, a layout argument the sums do not model); said so in `replay/README.md`
 
 #### The judge
 
-- [ ] **S13-04** Study export and measurements taken from it alone — `NOT_STARTED` · P1 · deps: S13-01
+- [ ] **S13-04** Study export and measurements taken from it alone — `IN_PROGRESS` · P1 · deps: S13-01
   - Accept: `StudyExport` in `house_ai.domain` (parcel, envelope, levels, spaces with grid and clear polygons, outdoor surfaces by kind, quantities reported by the author and labelled so); `house_ai.study` measures floor area per level and in total, building cover, built-and-paved area and share, lawn counted only where nothing hard lies on or over it, circulation area and share, and each space's area and clear rectangle; overlapping spaces and anything outside the parcel are found
   - Verify: `tests/test_study_measure.py` (exact areas on synthetic exports)
-  - Evidence: pending
-- [ ] **S13-05** `house-ai study check`: limits, rooms, unlisted rooms, no growth — `NOT_STARTED` · P1 · deps: S13-02, S13-04
+  - Evidence: `src/house_ai/domain/study.py` (`StudyExport`); `schemas/study_export.schema.json`; `src/house_ai/study/measuring.py`; `tests/test_study_measure.py` (15 tests: exact areas of the synthetic twin, a slab or a stair on the lawn, a lawn drawn over the house or past the boundary, overlaps, crossings, the rectangle fit in a rectangular room, an L-shaped room and around a column)
+- [ ] **S13-05** `house-ai study check`: limits, rooms, unlisted rooms, no growth — `IN_PROGRESS` · P1 · deps: S13-02, S13-04
   - Accept: one report row per site limit, space target and growth quantity, each pass, FAIL or not checked with its reason, its measured value, its limit, the limit's source and whether the owner confirmed it; a space mapped to no target and not circulation FAILs; with a previous export, floor area, built-and-paved area and the count of rooms may not rise and the lawn may not shrink without an allowance; exit 1 on any FAIL; `--json` and `--out` write the report; nothing is stored in the project
   - Verify: `tests/test_study_judge.py`; `tests/test_study_cli.py`
-  - Evidence: pending
-- [ ] **S13-06** A seeded bad twin and a clean twin for every check — `NOT_STARTED` · P1 · deps: S13-05
+  - Evidence: `src/house_ai/study/judge.py`; `src/house_ai/cli/study_cmds.py`; `schemas/study_report.schema.json`; `tests/test_study_judge.py`; `tests/test_study_cli.py` (11 tests: exit codes 0, 1 and 2, `--previous`, `--project` statement look-up on a synthetic project, `--out`, `--json`, nothing written beside `--out`)
+- [ ] **S13-06** A seeded bad twin and a clean twin for every check — `IN_PROGRESS` · P1 · deps: S13-05
   - Accept: every check id the judge can emit FAILs on a synthetic export seeded with exactly that defect, with the exact measured value in the row, and passes on the clean twin; a test lists the judge's check ids and fails when one has no twin
   - Verify: `tests/test_study_judge.py`; reviewer breaks each check and sees its test fail
-  - Evidence: pending
+  - Evidence: `tests/test_study_judge.py`: `SEEDS` holds one seeded study per `CheckCode` (13 codes), `test_every_check_the_judge_can_make_has_a_seeded_twin` fails when a code has none, each seed FAILs its row with the exact measured value and the same row passes on the clean twin (`tests/study_twins.py`). Mutation run by the implementer, 19 behaviours broken one at a time (lawn ignores slabs, lawn past the boundary, stairs not hard, any rectangle fits, overlaps never found, every limit met, growth always allowed, only the first mapped room measured, unknown statements accepted, unlisted rooms accepted, author may report lawn, preference without a statement, agent may allow growth, sheet adds no walls, sheet hides the floor or the lawn conflict, check exits 0 on a FAIL, wrong level accepted, count never compared): each made at least one study test fail
 
 #### Proof and procedure
 
-- [ ] **S13-07** Replay on the stored `my-house` studies — `NOT_STARTED` · P1 · deps: S13-05
+- [ ] **S13-07** Replay on the stored `my-house` studies — `IN_PROGRESS` · P1 · deps: S13-05
   - Accept: `projects/my-house/design/replay/` holds one export per stored study option (C08-1 to C08-3, C10, C11; C12 once it is on `main`), each written by a script that reads that study with its own code, and the judge's report for each; the replay table in the folder's README matches the reports; rejection reasons the judge cannot measure are listed with ISS-69
   - Verify: reviewer re-runs the export scripts and `house-ai study check` and compares the reports byte for byte
-  - Evidence: pending
-- [ ] **S13-08** `design-study` skill and contract §9b — `NOT_STARTED` · P2 · deps: S13-05
+  - Evidence: `projects/my-house/design/replay/` (`export_study.py`, `replay.py`, `mapping_c11.yaml`, `exports/`, `reports/`, generated `RESULTS.md` and `FEASIBILITY.txt`, `README.md` with the replay table); 7 exports: C08-1, C08-2, C08-3, C09-1, C09-2, C10, C11; a second run of `replay.py` changes no file (same digest over the folder). Measured: C08 floor 525.0 / 523.85 / 553.43 m², lawn 35.46 / 42.62 / 35.46 m², `t-low` and `walk-s` 4.23 / 2.20 / 4.23 m² outside the parcel (rule 4.7 recorded 525-555 m², 35-43 m², terrace and path over the boundary); C10 459.16 m², lawn 73.4 m²; C11 510.29 m², lawn 55.35 m², 5 growth FAILs against C10. Not done: C12 (its folder is not on this branch); rooms mapped for C11 only
+- [ ] **S13-08** `design-study` skill and contract §9b — `IN_PROGRESS` · P2 · deps: S13-05
   - Accept: the skill gives the order of work (targets, feasibility sheet, draw, export, judge, two independent reviewers of which one audits the checks, fix round under the no-growth rule) with exact commands; contract §9b says a study is shown to the owner only with the judge's result line and never with a FAIL hidden; `tests/test_skills.py` passes with the new skill
   - Verify: `tests/test_skills.py`; `tests/test_agent_instructions.py`
-  - Evidence: pending
+  - Evidence: `.agents/skills/design-study/SKILL.md`; `src/house_ai/constants/skills.py`; `tests/test_skills.py` (`HUMAN_ONLY_NEVER` entry; template, command and flag checks pass for the new skill); `docs/AGENT_CONTRACT.md` §9b (10,907 of 12,000 characters)
 
 ### Stage X1 — Optional tool research
 
@@ -2702,6 +2702,22 @@ Closure record template:
 - CI on main: <run id, result>
 - Closed by: <agent:tool> on the owner's "Close stage <ID>"
 ```
+
+### S13 records
+
+#### S13 handoff 1 — all eight tasks implemented, review not yet requested
+- Branch `stage/S13-owner-rules-checker`, opened from `main` at `689feb4` on 2026-12-05 by agent:claude-code (Claude Fable 5.2) on the owner's order (DEC-16). Worked in a git worktree, because another session was working on the house design in the main checkout at the same time; that work (study C12, statements stmt-030 onwards) is not on this branch.
+- What exists: ADR 0036; `house_ai.domain.study` (targets, study export, report; 3 schemas); `house_ai.study` (measurements, judge, feasibility sheet); `house-ai study feasibility` and `house-ai study check`; 109 tests on a synthetic twin; the `design-study` skill and contract §9b; `projects/my-house/design/targets.yaml`; the replay folder; `apps/reviewer/src/types/schemas.ts` regenerated by `tools/generate_reviewer_types.py` for the three new schemas (additions only).
+- Checks at this handoff: `pytest -q` 1321 passed, 9 xfailed in 68.57 s on macOS arm64; `ruff check src tests examples tools` clean; `house-ai schemas check`: 33 schemas up to date; `tools/leak_scan.py` clean; `tools/check_tracker.py` exit 0; `house-ai project verify my-house`: intact; `git diff main...HEAD --stat -- projects/` lists only new files under `projects/my-house/design/replay/` and `projects/my-house/design/targets.yaml`.
+- Changed against the stage as first written, for the reviewer to judge:
+  1. `SpaceTarget.max_count` is a maximum, not an exact count: the owner's rules do not fix how many compartments a bathroom has.
+  2. `SpaceTarget.planning_area_m2` and the comparison with studies on record (`--precedent`, UNPROVEN) were added to the feasibility sheet. Reason: with the owner's own minimums alone the sheet gave 248 m² against a 440 m² limit on `my-house`, which says nothing. With planning sizes it gives 415.6 m², and it reports that no stored study meets the floor and lawn limits together.
+  3. C09-1 and C09-2 are replayed as well.
+- Acceptance, where it stands: every criterion of the stage row is met on this branch except the two that name C12, which cannot be replayed until its folder is on `main`. The acceptance sentence "C08-1 to C08-3, C10 and C11 FAIL floor area and lawn and C11 FAILs growth against C10" holds as measured (`replay/RESULTS.md`).
+- Not achieved, and said so in `replay/README.md`: the feasibility sheet does not reproduce why C12 stopped at 468 m² (a layout argument about the south front); it reports the 440 m² and 110 m² limits as unproven instead of proving them impossible.
+- Open for the owner: every line of `targets.yaml` is an agent inference. The owner has confirmed none in the form written there. Nothing in this stage asks the owner to approve a gate.
+- Known limits: the judge covers size, garden, rooms and growth only (ISS-69 holds the rest); digging and wall length are the author's numbers; the rectangle fit is exact only for rooms whose sides run along the frame's axes; the author still writes the room mapping.
+- To continue: `git switch stage/S13-owner-rules-checker` (or the worktree `.claude/worktrees/stage-S13`), then the required checks. Remaining before review: push, start CI on the branch, set Review to PENDING. After `main` holds C12: add `mapping_c12.yaml`, re-run `replay.py`, update the replay table.
 
 ### S12 records
 

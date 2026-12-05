@@ -57,6 +57,14 @@ def render_sheet(sheet: FeasibilitySheet) -> str:
         value = f"{ln.value:.1%}" if ln.unit == "share" else f"{ln.value:g} {ln.unit}"
         out.append(f"  {ln.label}: {value}   [{ln.how}]")
     out += ["", "Based on:"] + [f"  - {b}" for b in sheet.based_on]
+    if sheet.precedents:
+        out += ["", "Studies on record against the site limits:"]
+        for p in sheet.precedents:
+            values = ", ".join(f"{k} {v:g}" for k, v in p.values.items())
+            verdict = "meets all" if p.meets_all else "misses " + ", ".join(p.misses or ["nothing"])
+            if p.not_reported:
+                verdict += "; does not report " + ", ".join(p.not_reported)
+            out.append(f"  - {p.study_id}: {values}: {verdict}")
     if sheet.not_counted:
         out += ["", "Not counted:"] + [f"  - {n}" for n in sheet.not_counted]
     out.append("")
@@ -65,6 +73,8 @@ def render_sheet(sheet: FeasibilitySheet) -> str:
         out += [f"  - {c.key}: {c.message}" for c in sheet.conflicts]
     else:
         out.append("No conflict found by arithmetic. This does not prove a layout exists.")
+    if sheet.unproven:
+        out.append(f"UNPROVEN: {sheet.unproven}")
     return "\n".join(out)
 
 
@@ -86,7 +96,12 @@ def cmd_study_feasibility(args: argparse.Namespace) -> int:
     except _BadFile as exc:
         print(exc)
         return EXIT_USAGE
-    sheet = feasibility(targets)
+    try:
+        precedents = [_load(path, StudyExport) for path in args.precedent or []]
+    except _BadFile as exc:
+        print(exc)
+        return EXIT_USAGE
+    sheet = feasibility(targets, precedents)
     _out(sheet.model_dump_json(indent=2) if args.json else render_sheet(sheet))
     return EXIT_FAIL if sheet.conflicts else EXIT_OK
 
@@ -117,6 +132,11 @@ def register(sub, actor_arg=None) -> None:
         "feasibility", help="add up the targets before drawing; exit 1 when they cannot all hold"
     )
     s.add_argument("targets", help="design targets file (YAML or JSON)")
+    s.add_argument(
+        "--precedent",
+        action="append",
+        help="export of a study on record; repeat it. Shows whether any study meets the limits",
+    )
     s.add_argument("--json", action="store_true", help="print the sheet as JSON")
     s.set_defaults(func=cmd_study_feasibility)
 

@@ -269,7 +269,7 @@ def test_the_seeded_rows_say_what_is_wrong_in_words():
         "(agent inference, not confirmed by the owner; source: rule f)"
     )
     assert message(_extra_kitchen) == (
-        "Kitchen: 2 space(s) answer to it (kitchen, bed-2); the target is 1"
+        "Kitchen: 2 space(s) answer to it (kitchen, bed-2); at most 1 may"
     )
     assert message(_no_kitchen) == ("Kitchen: required, and no space in the export answers to it")
     assert message(_bedrooms_downstairs) == (

@@ -111,7 +111,7 @@ def targets_doc() -> dict:
              "max_area_m2": 28.0, "clear_rectangle_m": (4.5, 5.5), "basis": inferred("rule f")},
             {"id": "kitchen", "name": "Kitchen", "level": "ground", "min_area_m2": 16.0,
              "max_area_m2": 17.0, "basis": inferred("rule g")},
-            {"id": "bedroom", "name": "Bedrooms", "level": "upper", "count": 2,
+            {"id": "bedroom", "name": "Bedrooms", "level": "upper", "max_count": 2,
              "min_area_m2": 30.0, "max_area_m2": 34.0, "basis": inferred("rule h")},
             {"id": "terrace", "name": "Terrace", "place": "outdoor", "min_area_m2": 12.0,
              "clear_rectangle_m": (2.0, 2.0), "basis": inferred("rule i")},
