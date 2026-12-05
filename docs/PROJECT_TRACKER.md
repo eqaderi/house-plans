@@ -1828,7 +1828,7 @@ claimed without a recorded professional verification.
 - [ ] **S13-08** `design-study` skill and contract §9b — `IN_PROGRESS` · P2 · deps: S13-05
   - Accept: the skill gives the order of work (targets, feasibility sheet, draw, export, judge, two independent reviewers of which one audits the checks, fix round under the no-growth rule) with exact commands; contract §9b says a study is shown to the owner only with the judge's result line and never with a FAIL hidden; `tests/test_skills.py` passes with the new skill
   - Verify: `tests/test_skills.py`; `tests/test_agent_instructions.py`
-  - Evidence: `.agents/skills/design-study/SKILL.md`; `src/house_ai/constants/skills.py`; `tests/test_skills.py` (`HUMAN_ONLY_NEVER` entry; template, command and flag checks pass for the new skill); `docs/AGENT_CONTRACT.md` §9b (10,907 of 12,000 characters)
+  - Evidence: `.agents/skills/design-study/SKILL.md`; `src/house_ai/constants/skills.py`; `tests/test_skills.py` (`HUMAN_ONLY_NEVER` entry; template, command and flag checks pass for the new skill); `docs/AGENT_CONTRACT.md` §9b (10,731 of 12,000 characters); skill and contract paragraph rewritten on the owner's order with the `writing-for-agents` guidance (a completion criterion on every step, each rule stated once, the contract paragraph reduced to a pointer plus one guardrail)
 
 ### Stage X1 — Optional tool research
 
