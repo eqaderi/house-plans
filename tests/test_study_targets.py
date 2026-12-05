@@ -166,6 +166,7 @@ def test_every_basis_in_the_targets_file_is_listed():
         (lambda d: d["spaces"][0].update(clear_rectangle_m=(4.5, 5.5)),
          "Extra inputs are not permitted"),
         (lambda d: d["spaces"][0].update(colour="red"), "Extra inputs are not permitted"),
+        (lambda d: d["spaces"][2].update(max_count=0), "greater than or equal to 1"),
     ],
 )  # fmt: skip
 def test_targets_the_schema_refuses(change, message):
@@ -189,6 +190,7 @@ def test_targets_the_schema_refuses(change, message):
         (lambda d: d.update(levels=[]), "at least 1 item"),
         (lambda d: T.space(d, "living").update(status="pass"), "Extra inputs are not permitted"),
         (lambda d: d.update(revises="twin"), "study twin cannot revise itself"),
+        (lambda d: T.space(d, "bed").update(id="path"), "duplicate space or outdoor path"),
     ],
 )  # fmt: skip
 def test_exports_the_schema_refuses(change, message):
@@ -204,3 +206,14 @@ def test_a_parcel_area_within_half_a_percent_of_the_polygon_is_accepted():
     assert DesignTargets.model_validate(doc).parcel.polygon.area_m2 == 500.0
     doc["spaces"][3]["surface"] = "terrace"
     assert DesignTargets.model_validate(doc).spaces[3].surface == "terrace"
+
+
+def test_a_minimum_equal_to_its_maximum_is_accepted():
+    doc = T.targets_doc()
+    doc["site_limits"][0].update(min=150.0)
+    doc["spaces"][1].update(min_area_m2=17.0)
+    doc["wall_take"].update(min_m=0.25)
+    targets = DesignTargets.model_validate(doc)
+    assert (targets.site_limits[0].min, targets.spaces[1].min_area_m2, targets.wall_take.min_m) == (
+        150.0, 17.0, 0.25,
+    )  # fmt: skip

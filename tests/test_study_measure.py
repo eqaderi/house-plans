@@ -131,25 +131,81 @@ def test_a_shaft_above_one_square_metre_counts_as_a_room():
     assert M.measure(export)[Quantity.CIRCULATION_M2] == 51.0  # the riser is no room
 
 
-def test_the_floor_walls_take_per_metre_of_outline():
+def test_the_clear_floor_a_room_has_at_least_and_at_most():
+    """The twin's clear polygons lie 0.2 m inside the grid outline."""
     export = T.export()
-    takes = {s.id: M.wall_take(s) for lv in export.levels for s in lv.spaces}
-    assert takes["living"] == pytest.approx(4.24 / 22, abs=1e-9)
-    assert takes["kitchen"] == pytest.approx(3.44 / 18, abs=1e-9)
-    assert (takes["hall"], takes["landing"]) == (None, None)  # no clear polygon
-    assert M.unbelieved_clear(export, 0.15, 0.25) == []
-    assert M.unbelieved_clear(export, 0.192, 0.25) == [
-        ("kitchen", 0.191), ("bed-1", 0.191), ("bed-2", 0.191),
+    kitchen = export.levels[0].spaces[1]  # 4 x 5 m, clear 3.6 x 4.6 = 16.56 m²
+    assert round(M.floor_at_least(kitchen, 0.25).area, 4) == 16.56  # the drawn polygon holds it
+    assert round(M.floor_at_least(kitchen, 0.1).area, 4) == 18.24  # 3.8 x 4.8: walls of 0.1 m
+    assert round(M.floor_at_most(kitchen, 0.15).area, 4) == 16.56
+    assert round(M.floor_at_most(kitchen, 0.3).area, 4) == 14.96  # 3.4 x 4.4
+    assert M.clear_off_bounds(export, 0.15, 0.25) == []
+    assert M.clear_off_bounds(export, 0.2, 0.2) == []  # inclusive
+    off = [(i, round(a, 4), round(b, 4)) for i, a, b in M.clear_off_bounds(export, 0.15, 0.19)]
+    assert off == [  # 5.62 x 4.62 - 25.76; 3.62 x 4.62 - 16.56
+        ("living", 0.2044, 0.0), ("kitchen", 0.1644, 0.0),
+        ("bed-1", 0.1644, 0.0), ("bed-2", 0.1644, 0.0),
     ]  # fmt: skip
-    assert M.unbelieved_clear(export, 0.15, 0.192) == [("living", 0.193)]
-    # A room with a column: the hole's outline counts as outline.
+    off = [(i, round(a, 4), round(b, 4)) for i, a, b in M.clear_off_bounds(export, 0.21, 0.25)]
+    assert off == [  # 25.76 - 5.58 x 4.58; 16.56 - 3.58 x 4.58
+        ("living", 0.0, 0.2036), ("kitchen", 0.0, 0.1636),
+        ("bed-1", 0.0, 0.1636), ("bed-2", 0.0, 0.1636),
+    ]  # fmt: skip
+
+
+def test_halls_and_risers_are_not_held_to_the_wall_faces_of_rooms():
     doc = T.export_doc()
-    T.space(doc, "living")["polygon"] = {
-        "outer": [(2, 2), (8, 2), (8, 7), (2, 7)],
-        "holes": [[(4, 4), (5, 4), (5, 5), (4, 5)]],
+    T.space(doc, "hall")["clear_polygon"] = T.rect(2, 7, 12, 10)  # no walls drawn
+    assert M.clear_off_bounds(T.export(doc), 0.15, 0.25) == []
+
+
+def test_without_a_clear_polygon_the_bounds_are_the_shrunk_grid_polygon():
+    doc = T.export_doc()
+    T.space(doc, "kitchen").pop("clear_polygon")
+    kitchen = T.export(doc).levels[0].spaces[1]
+    assert round(M.floor_at_least(kitchen, 0.25).area, 4) == 15.75  # 3.5 x 4.5
+    assert round(M.floor_at_most(kitchen, 0.15).area, 4) == 17.39  # 3.7 x 4.7
+    assert M.clear_off_bounds(T.export(doc), 0.15, 0.25) == []
+
+
+SLIT = 0.0001
+
+
+@pytest.mark.parametrize(
+    "outline",
+    [
+        box(8, 2, 12, 7).difference(box(8.3, 3, 11.7, 3 + SLIT)),  # a slit as a hole
+        box(8, 2, 12, 7).difference(box(8, 3, 11.7, 3 + SLIT)),  # a notch cut from the side
+        box(8, 2, 12, 7).difference(box(10, 3, 10.45, 6)),  # a 0.45 m notch-hole
+        box(8, 2, 12, 7).union(box(9, 7, 9 + SLIT, 9.9)).union(box(11, 7, 11 + SLIT, 9.9)),
+        box(8, 2, 12, 7).union(box(12, 3, 14.9, 3 + SLIT)),  # a fin pointing out
+    ],
+    ids=["slit", "notch", "narrow gap", "fins in", "fin out"],
+)
+def test_slits_notches_and_fins_take_no_floor_from_the_least_a_room_has(outline):
+    """Each outline is the twin's 4 x 5 m kitchen with a detail no wall explains; the
+    floor deeper than 0.25 m inside stays 3.5 x 4.5 m, less what the detail itself covers."""
+    doc = T.export_doc()
+    holes = [list(r.coords)[:-1] for r in outline.interiors]
+    T.space(doc, "kitchen")["polygon"] = {
+        "outer": list(outline.exterior.coords)[:-1],
+        "holes": holes,
     }
-    living = T.export(doc).levels[0].spaces[0]
-    assert M.wall_take(living) == pytest.approx((29.0 - 25.76) / 26, abs=1e-9)
+    T.space(doc, "kitchen").pop("clear_polygon")
+    kitchen = T.export(doc).levels[0].spaces[1]
+    lost = box(8, 2, 12, 7).difference(outline).area
+    assert round(M.floor_at_least(kitchen, 0.25).area + lost, 3) == 15.75
+
+
+def test_a_notch_wider_than_a_wall_is_part_of_the_room_shape():
+    """A 1 m notch is a real corner of the room: the floor around it is shrunk too."""
+    doc = T.export_doc()
+    notched = box(8, 2, 12, 7).difference(box(10, 2, 11, 4))
+    T.space(doc, "kitchen")["polygon"] = {"outer": list(notched.exterior.coords)[:-1]}
+    T.space(doc, "kitchen").pop("clear_polygon")
+    kitchen = T.export(doc).levels[0].spaces[1]
+    # 3.5 x 4.5 less the notch grown by 0.25 m on its three inner sides: 1.5 x 2
+    assert round(M.floor_at_least(kitchen, 0.25).area, 4) == 12.75
 
 
 def test_measurements_list_the_authors_numbers_as_inferred():
@@ -166,6 +222,8 @@ def test_wall_share_of_the_twin():
     # clear 25.76 + 16.56 x 3 = 75.44 of 90 m² to the grid lines
     assert M.wall_share(T.export()) == pytest.approx(1 - 75.44 / 90, abs=1e-9)
     doc = T.export_doc()
+    T.space(doc, "hall")["clear_polygon"] = T.rect(2.2, 7.2, 11.8, 9.8)  # halls are not rooms
+    assert M.wall_share(T.export(doc)) == pytest.approx(1 - 75.44 / 90, abs=1e-9)
     for lv in doc["levels"]:
         for s in lv["spaces"]:
             s.pop("clear_polygon", None)
@@ -253,6 +311,31 @@ def test_the_rectangle_search_tries_every_corner_not_only_the_lowest_left():
     assert M.fits_rectangle(notched, 4.0, 3.01) is False
 
 
+def test_the_rectangle_search_starts_at_the_corners_of_a_column_too():
+    # A 10 x 4 room with a column at x 3 to 4: a 5.5 x 4 table fits only from x = 4.
+    room = box(0, 0, 10, 4).difference(box(3, 0.5, 4, 3.5))
+    assert M.fits_rectangle(room, 5.5, 4.0) is True
+    assert M.fits_rectangle(room, 6.01, 4.0) is False
+
+
+def test_shafts_that_touch_only_at_a_corner_are_one_piece():
+    doc = T.export_doc()
+    doc["levels"][1]["spaces"] += [
+        T.room("riser-a", (2, 8, 2.8, 8.8), None, kind="shaft"),  # 0.64 m²
+        T.room("riser-b", (2.8, 8.8, 3.6, 9.6), None, kind="shaft"),  # 0.64 m², corner to corner
+    ]
+    assert M.room_ids(T.export(doc)) == {
+        "living",
+        "kitchen",
+        "bed-1",
+        "bed-2",
+        "riser-a",
+        "riser-b",
+    }
+    T.space(doc, "riser-b")["polygon"] = T.rect(2.9, 8.8, 3.7, 9.6)  # 0.1 m apart
+    assert M.room_ids(T.export(doc)) == {"living", "kitchen", "bed-1", "bed-2"}
+
+
 def test_a_polygon_along_the_axes_is_told_from_a_slanted_one():
     assert M.along_the_axes(box(0, 0, 4, 3)) is True
     assert M.along_the_axes(Polygon([(0, 0), (6, 0), (6, 2), (2, 2), (2, 6), (0, 6)])) is True
@@ -260,32 +343,49 @@ def test_a_polygon_along_the_axes_is_told_from_a_slanted_one():
     assert M.along_the_axes(box(0, 0, 4, 4).difference(Polygon([(1, 1), (2, 1), (1, 2)]))) is False
 
 
-def test_slits_notches_and_thin_columns_add_no_outline():
-    room = box(2, 2, 8, 7)
-    assert M.outline_length(room) == pytest.approx(22.0, abs=1e-6)
-    slit = box(2.3, 2.2, 7.7, 2.2001)
-    assert room.difference(slit).length == pytest.approx(32.8, abs=1e-3)  # as drawn
-    assert M.outline_length(room.difference(slit)) == pytest.approx(22.0, abs=1e-3)
-    notch = box(2, 2.2, 7.7, 2.2001)  # cut in from the side
-    assert M.outline_length(room.difference(notch)) == pytest.approx(22.0, abs=1e-3)
-    thin_column = box(4, 4, 4.4, 4.4)  # 0.4 m: under half a metre
-    assert M.outline_length(room.difference(thin_column)) == pytest.approx(22.0, abs=1e-3)
-    column = box(4, 4, 5, 5)  # 1 m: its sides are outline
-    assert M.outline_length(room.difference(column)) == pytest.approx(26.0, abs=1e-3)
-    ell = Polygon([(0, 0), (6, 0), (6, 2), (2, 2), (2, 6), (0, 6)])  # a real L keeps its outline
-    assert M.outline_length(ell) == pytest.approx(24.0, abs=1e-6)
-
-
 def test_outdoor_surfaces_drawn_where_they_cannot_be():
     assert M.misplaced_outdoor(T.export()) == []
     doc = T.export_doc()
     T.space(doc, "terrace")["polygon"] = T.rect(10, 2, 15, 7)  # 2 m into the kitchen
-    doc["levels"][1]["outdoor"].append(T.outdoor("roof", "green_roof", (10, 8, 14, 10)))
+    doc["levels"][1]["outdoor"].append(
+        T.outdoor("roof", "green_roof", (10, 8, 14, 10), level_m=3.0)
+    )
     found = [(i, why, round(a, 2)) for i, why, a in M.misplaced_outdoor(T.export(doc))]
     assert found == [
         ("terrace", "on indoor floor of level ground", 10.0),
         ("roof", "a green roof with no building under it", 4.0),
     ]
+
+
+def test_an_outdoor_surface_is_tested_against_every_floor_at_its_height():
+    """The terrace drawn on the living room's floor, listed under another level."""
+    doc = T.export_doc()
+    terrace = T.space(doc, "terrace")
+    doc["levels"][0]["outdoor"].remove(terrace)
+    terrace["polygon"] = T.rect(2, 2, 5, 7)
+    doc["levels"].append({"key": "deck", "name": "Deck", "floor_level_m": 0.0,
+                          "outdoor": [terrace]})  # fmt: skip
+    found = [(i, why, round(a, 2)) for i, why, a in M.misplaced_outdoor(T.export(doc))]
+    assert found == [("terrace", "on indoor floor of level ground", 15.0)]
+    doc["levels"][2]["floor_level_m"] = 6.0  # listed at 6 m, its own height still 0 m
+    found = [(i, why, round(a, 2)) for i, why, a in M.misplaced_outdoor(T.export(doc))]
+    assert found == [("terrace", "on indoor floor of level ground", 15.0)]
+    terrace["level_m"] = 6.0  # a roof terrace above the upper floor: polygons cannot tell
+    assert M.misplaced_outdoor(T.export(doc)) == []
+    terrace["level_m"] = 3.0  # on the upper floor
+    found = [(i, why, round(a, 2)) for i, why, a in M.misplaced_outdoor(T.export(doc))]
+    assert found == [("terrace", "on indoor floor of level upper", 15.0)]
+    terrace["level_m"] = None  # no height of its own: its level's height only
+    assert M.misplaced_outdoor(T.export(doc)) == []
+
+
+def test_an_outdoor_surface_is_tested_at_its_listed_level_whatever_height_it_gives():
+    """A paved strip on the hall floor of the ground level, claiming a height of 3 m: the
+    upper floor does not reach over it, the ground floor is under it."""
+    doc = T.export_doc()
+    doc["levels"][0]["outdoor"].append(T.outdoor("strip", "paved", (2, 8, 5, 10), level_m=3.0))
+    found = [(i, why, round(a, 2)) for i, why, a in M.misplaced_outdoor(T.export(doc))]
+    assert found == [("strip", "on indoor floor of level ground", 6.0)]
 
 
 def test_overlaps_between_levels_at_one_height():

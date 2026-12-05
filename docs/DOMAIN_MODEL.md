@@ -333,42 +333,57 @@ not stored in `ProjectStore` and passes no gate. Three schemas in
 `house_ai.domain.study` make it checkable by code its author does not write.
 They are plain files, not artifact kinds.
 
-`DesignTargets` (`design_targets`): the owner's limits for one project.
-`parcel` is the parcel polygon every study is measured on, in the studies' plan
-frame; `parcel_area_m2` its area. `site_limits` are a `min` and/or `max` on a
-`Quantity`. `spaces` are `SpaceTarget`s: `place` (indoor or outdoor), for an
-outdoor target the `surface` that may answer it, level, `max_count`, an area
+`DesignTargets` (`design_targets`): the owner's limits for one project, with
+`project_id` and free `notes`. `parcel` is the parcel polygon every study is
+measured on, with the plan `frame` it is drawn in; `parcel_area_m2` its area.
+`site_limits` are a `min` and/or `max` on a `Quantity` (equal is allowed).
+`spaces` are `SpaceTarget`s: `place` (indoor or outdoor), for an outdoor target
+the `surface` that may answer it, `level`, `max_count` (at least 1), `required`
+(a required target nobody answers FAILs; an optional one makes no row), an area
 range and a `min_rectangle_m`, both measured on the floor `area_basis` names
 (clear floor, or to the grid lines) for all spaces mapped to the target, and an
 optional `planning_area_m2` used only by the feasibility sheet. `wall_take`
-bounds the floor a room's walls take per metre of its outline. `assumptions`
-holds the planning figures of the sheet. Every entry has a `Basis`: `source`,
-and a status that is `inference` or `assumption` when an agent wrote it and
-`preference` only with `confirmed_by`, the id of a recorded owner statement. A
-`GrowthAllowance` names one study and one quantity the no-growth rule covers,
-and must be the owner's.
+says where a room's inner wall faces lie, `min_m` to `max_m` inside its grid
+outline; against a maximum a room's clear floor counts at least its grid
+polygon shrunk by `max_m`, against a minimum only the clear floor at least
+`min_m` inside. `assumptions` holds the planning figures of the sheet
+(`wall_share`, `circulation_share_min`, `unusable_land_m2`). Every entry has a
+`Basis`: `source`, an optional `note`, and a status that is `inference` or
+`assumption` when an agent wrote it and `preference` only with `confirmed_by`,
+the id of a recorded owner statement. A `GrowthAllowance` names one study, one
+quantity the no-growth rule covers and the `limit` it may reach, and must be
+the owner's.
 
-`StudyExport` (`study_export`): the parcel as the study draws it, optionally
-the id of the study it `revises`, and, per level, `spaces` (kind `room`,
-`circulation` or `shaft`; polygon to the grid lines; optional clear polygon;
-the `target` it answers to) and `outdoor` surfaces (kind `terrace`, `paved`,
-`stair`, `lawn`, `planted` or `green_roof`). Shafts that touch are one piece; a
-piece above 1 m² is judged as a room, smaller shafts count as circulation.
-`reported` holds only the quantities the judge cannot measure from
-polygons (`cut_m3`, `fill_m3`, `retaining_wall_m`); a measured quantity there
-is refused.
+`StudyExport` (`study_export`): `study_id`, `title`, `source` (what wrote the
+file) and `frame` (the plan frame in words); the parcel as the study draws it;
+optionally the id of the study it `revises`; and `levels`, each with a `key`,
+a `name`, its `floor_level_m`, `spaces` (kind `room`, `circulation` or
+`shaft`; polygon to the grid lines; optional clear polygon; the `target` it
+answers to) and `outdoor` surfaces (kind `terrace`, `paved`, `stair`, `lawn`,
+`planted` or `green_roof`; polygon; `level_m`, its own height; the `target` it
+answers to). Ids are unique across spaces and outdoor surfaces. Shafts that
+touch are one piece; a piece above 1 m² is judged as a room, smaller shafts
+count as circulation. `reported` holds only the quantities the judge cannot
+measure from polygons (`cut_m3`, `fill_m3`, `retaining_wall_m`); a measured
+quantity there is refused. `digest()` is the SHA-256 of the export's content as
+the judge reads it, not of the file's bytes.
 
-`StudyReport` (`study_report`): the SHA-256 of the export judged and of the
-previous export, `measurements`, `floor_area_by_level_m2` and one `StudyCheck`
-per check. A check has a `CheckCode`, a status (`pass`, `fail`,
-`not_checked`), its method as a `ClaimStatus` (`measured` from the polygons as
-the export labels them or looked up in the record, `inferred` when it rests on
-the author's number or on the room mapping alone, `not_checked` with the reason), the measured value, the limit,
-and the limit's source and standing. No field of an export or of the targets
+`StudyReport` (`study_report`): `study_id`, `project_id`, the
+`previous_study_id` when a previous export was given, the SHA-256 of the export
+judged and of the previous export, `measurements` (each a `Measurement`:
+quantity, value, unit and method), `floor_area_by_level_m2` and one
+`StudyCheck` per check. A check has an `id`, a `CheckCode`, a status (`pass`,
+`fail`, `not_checked`), its method as a `ClaimStatus` (`measured` from the
+polygons as the export labels them or looked up in the record, `inferred` when
+it rests on the author's number or on the room mapping alone, `not_checked`
+with the reason), the measured value and `unit`, `limit_min` and `limit_max`,
+the limit's `limit_source`, `limit_status` and `confirmed_by` (a cited
+statement that is not on record is shown as an inference, with the citation in
+the source), and a `message` in words. No field of an export or of the targets
 states a check's status; ADR 0036 decision 3 lists how the judge bounds what an
 export can claim. `result_line` is the one line a study is shown with: the
-counts, how many limits are the owner's, whether growth was checked, and
-whether any room was compared.
+counts, how many of the entries the study is compared with are the owner's,
+whether growth was checked, and whether any room was compared.
 
 Measured quantities: gross floor area (sum of the level plates), building
 cover (union of the plates), built-and-paved area and share (building plus

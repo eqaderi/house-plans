@@ -1186,8 +1186,12 @@ export interface Wall {
 
 export type WallKind = "exterior" | "interior" | "retaining" | "parapet";
 
-/** How much floor a room's walls take: (grid area - clear area) / the grid outline's
-length, in metres. A clear polygon outside this range is not believed. */
+/** Where a room's inner wall faces lie, in metres inside its grid outline: no nearer
+than ``min_m`` and no farther than ``max_m``. An open side has no wall and lies at 0.
+
+The judge uses a clear polygon only where it cannot help the study: against a maximum,
+the clear floor counts at least the grid polygon shrunk by ``max_m``; against a
+minimum and for a rectangle, only the clear floor at least ``min_m`` inside the outline. */
 export interface WallTake {
   basis: Basis;
   max_m: number;

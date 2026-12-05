@@ -30,7 +30,7 @@ from house_ai.domain.study import (
 AREA_NOISE_M2 = 0.01
 #: Slack when testing whether a rectangle lies inside a room (m).
 FIT_SLACK_M = 1e-6
-#: A slit, notch or column narrower than twice this is not counted as a room's outline (m).
+#: A slit or notch narrower than twice this is closed before a grid polygon is shrunk (m).
 OUTLINE_DETAIL_M = 0.25
 #: Levels whose floor levels differ by less than this share one floor (m).
 SAME_FLOOR_M = 0.01
@@ -171,12 +171,13 @@ def measurements(export: StudyExport, parcel: Polygon2D | None = None) -> list[M
 
 
 def wall_share(export: StudyExport) -> float | None:
-    """Share of the rooms' grid area taken by walls, over the spaces that give a clear polygon."""
+    """Share of the rooms' grid area taken by walls, over the rooms that give a clear polygon."""
+    rooms = room_ids(export)
     pairs = [
         (s.polygon.area_m2, s.clear_polygon.area_m2)
         for lv in export.levels
         for s in lv.spaces
-        if s.clear_polygon is not None
+        if s.clear_polygon is not None and s.id in rooms
     ]
     grid = sum(g for g, _ in pairs)
     return 1.0 - sum(c for _, c in pairs) / grid if grid else None
@@ -199,17 +200,21 @@ def overlaps(level: StudyLevel, export: StudyExport | None = None) -> list[tuple
 
 
 def misplaced_outdoor(export: StudyExport) -> list[tuple[str, str, float]]:
-    """Outdoor surfaces drawn where they cannot be, with the reason and the area:
-    on the floor of an indoor space of their own level, or, for a green roof, off the building."""
+    """Outdoor surfaces drawn where they cannot be, with the reason and the area: on the
+    indoor floor of a level at the height of the level they are listed under, or at their
+    own ``level_m``; or, for a green roof, off the building."""
     cover = unary_union([plate(lv) for lv in export.levels])
     out = []
     for lv in export.levels:
-        floor = plate(lv)
         for o in lv.outdoor:
             shape = o.polygon.to_shapely()
-            indoors = shape.intersection(floor).area
-            if indoors > AREA_NOISE_M2:
-                out.append((o.id, f"on indoor floor of level {lv.key}", indoors))
+            heights = {lv.floor_level_m, *(() if o.level_m is None else (o.level_m,))}
+            for other in export.levels:
+                if not any(abs(other.floor_level_m - h) < SAME_FLOOR_M for h in heights):
+                    continue
+                indoors = shape.intersection(plate(other)).area
+                if indoors > AREA_NOISE_M2:
+                    out.append((o.id, f"on indoor floor of level {other.key}", indoors))
             off = shape.difference(cover).area if o.kind is OutdoorKind.GREEN_ROOF else 0.0
             if off > AREA_NOISE_M2:
                 out.append((o.id, "a green roof with no building under it", off))
@@ -241,29 +246,52 @@ def clear_outside_grid(export: StudyExport) -> list[tuple[str, float]]:
     return out
 
 
-def outline_length(polygon: ShapelyPolygon) -> float:
-    """Length of a room's outline with slits, notches and columns narrower than
-    ``2 x OUTLINE_DETAIL_M`` closed: they add length and no wall."""
-    d = OUTLINE_DETAIL_M
-    return polygon.buffer(d, join_style=2).buffer(-d, join_style=2).length
+def _shrunk(grid: BaseGeometry, take: float) -> BaseGeometry:
+    """The grid polygon shrunk by ``take`` on every side, mitred corners kept square."""
+    return grid.buffer(-take, join_style=2) if take > 0 else grid
 
 
-def wall_take(space: StudySpace) -> float | None:
-    """Floor the walls take per metre of the room's outline: (grid - clear) / outline, m."""
-    if space.clear_polygon is None:
-        return None
+def floor_at_least(space: StudySpace, take_max: float) -> BaseGeometry:
+    """The clear floor a room has at the least: its clear polygon, plus all of the grid
+    polygon that lies deeper than ``take_max`` inside the outline. Slits and notches
+    narrower than ``2 x OUTLINE_DETAIL_M`` are closed first and fins vanish when the
+    polygon shrinks, so neither can take floor away. Without a clear polygon: that core."""
     grid = space.polygon.to_shapely()
-    return (grid.area - space.clear_polygon.area_m2) / outline_length(grid)
+    d = OUTLINE_DETAIL_M
+    closed = grid.buffer(d, join_style=2).buffer(-d, join_style=2)
+    core = _shrunk(closed, take_max).intersection(grid)
+    if space.clear_polygon is None:
+        return core
+    return unary_union([space.clear_polygon.to_shapely(), core])
 
 
-def unbelieved_clear(export: StudyExport, lo: float, hi: float) -> list[tuple[str, float]]:
-    """Rooms whose clear polygon the walls do not explain: wall take outside ``lo``..``hi``."""
+def floor_at_most(space: StudySpace, take_min: float) -> BaseGeometry:
+    """The clear floor a room has at the most: the part of its clear polygon that lies at
+    least ``take_min`` inside the grid outline. Without a clear polygon: that strip's inside."""
+    inside = _shrunk(space.polygon.to_shapely(), take_min)
+    if space.clear_polygon is None:
+        return inside
+    return space.clear_polygon.to_shapely().intersection(inside)
+
+
+def clear_off_bounds(
+    export: StudyExport, take_min: float, take_max: float
+) -> list[tuple[str, float, float]]:
+    """Rooms whose clear polygon is not taken as drawn, with the floor it leaves out that
+    no wall within ``take_max`` explains and the floor it claims nearer than ``take_min``
+    to the outline, m² (each counted only above ``AREA_NOISE_M2``)."""
     out, rooms = [], room_ids(export)
     for lv in export.levels:
         for s in lv.spaces:
-            take = wall_take(s) if s.id in rooms else None
-            if take is not None and not in_range(round(take, 3), lo, hi):
-                out.append((s.id, round(take, 3)))
+            if s.id not in rooms or s.clear_polygon is None:
+                continue
+            clear = s.clear_polygon.to_shapely()
+            left_out = floor_at_least(s, take_max).area - clear.area
+            too_near = clear.area - floor_at_most(s, take_min).area
+            left_out = left_out if left_out > AREA_NOISE_M2 else 0.0
+            too_near = too_near if too_near > AREA_NOISE_M2 else 0.0
+            if left_out or too_near:
+                out.append((s.id, left_out, too_near))
     return out
 
 

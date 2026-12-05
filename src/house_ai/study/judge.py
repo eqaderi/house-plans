@@ -9,10 +9,13 @@ judge does about that (ADR 0036):
   1 m² are judged as a room, floor that is no room is held to a limit or shown as not
   checked, and a space answers a target only when it is the kind of place the target
   asks for;
-- an outdoor surface cannot lie on indoor floor of its level, nor a green roof off the
-  building;
-- a clear polygon is believed only when walls can explain it;
-- a target counts as the owner's only when the statement it cites is on record;
+- an outdoor surface cannot lie on the indoor floor of a level at its height, nor a green
+  roof off the building;
+- a clear polygon counts only where it cannot help the study: against a maximum the
+  clear floor is at least the grid polygon shrunk by the deepest wall face, against a
+  minimum at most the clear floor beyond the nearest one;
+- a target counts as the owner's only when the statement it cites is on record, in the
+  message, the fields and the result line;
 - an export judged against itself has not been compared.
 
 ADR 0036 decision 3 also lists what the judge cannot find from polygons.
@@ -22,7 +25,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from house_ai.domain.epistemics import ClaimStatus
+from house_ai.domain.epistemics import ClaimStatus, Epistemic
 from house_ai.domain.geometry import Polygon2D
 from house_ai.domain.study import (
     MAY_NOT_RISE,
@@ -71,18 +74,17 @@ def judge(
     parcel = M.site_parcel(export, targets)
     values = M.quantities(export, parcel)
     rooms = M.room_ids(export)
-    unbelieved = _unbelieved_clear(export, targets)
     wrong = _wrong_kind(export, targets, rooms)
     checks = [
-        *_parcel(export, targets, previous),
-        *_export_checks(export, targets, parcel, unbelieved, wrong),
+        *_parcel(export, targets, previous, statement_ids),
+        *_export_checks(export, targets, parcel, wrong, statement_ids),
         _target_sources(targets, statement_ids),
         *(
             _site_limit(lim.quantity, values, lim.min, lim.max, lim.basis, statement_ids)
             for lim in targets.site_limits
         ),
         *_unlimited_labels(targets, values),
-        *_program(export, targets, statement_ids, rooms, set(unbelieved or ()), set(wrong)),
+        *_program(export, targets, statement_ids, rooms, set(wrong)),
         *_previous_study(export, previous),
         *(_growth(export, previous, targets, statement_ids) if previous is not None else []),
     ]
@@ -111,7 +113,7 @@ def _unverified(basis: Basis, statements: Statements) -> str | None:
         return None
     if statements is None:
         return f"{basis.confirmed_by} not looked up: no project was given"
-    return f"{basis.confirmed_by} is not on record"
+    return f"{basis.confirmed_by} is not an owner statement on record"
 
 
 def _standing(basis: Basis, statements: Statements) -> str:
@@ -127,7 +129,16 @@ def _method(quantity: Quantity) -> ClaimStatus:
     return ClaimStatus.INFERRED if quantity in REPORTED_QUANTITIES else ClaimStatus.MEASURED
 
 
-def _basis_fields(basis: Basis) -> dict:
+def _basis_fields(basis: Basis, statements: Statements) -> dict:
+    """A row's limit fields. A cited statement that is not verified makes the limit an
+    agent's inference here too, and the source says what was cited."""
+    doubt = _unverified(basis, statements)
+    if doubt is not None:
+        return {
+            "limit_source": f"{basis.source} (cited as the owner's: {doubt})",
+            "limit_status": Epistemic.INFERENCE,
+            "confirmed_by": None,
+        }
     return {
         "limit_source": basis.source,
         "limit_status": basis.status,
@@ -169,7 +180,10 @@ def _items(export: StudyExport) -> list[Item]:
 
 # ------------------------------------------------------------------ the parcel
 def _parcel(
-    export: StudyExport, targets: DesignTargets, previous: StudyExport | None
+    export: StudyExport,
+    targets: DesignTargets,
+    previous: StudyExport | None,
+    statements: Statements,
 ) -> list[StudyCheck]:
     id_, code, drawn = "export.parcel", CheckCode.PARCEL, export.parcel.area_m2
     if targets.parcel is not None:
@@ -189,7 +203,7 @@ def _parcel(
                 measured=off,
                 unit="m²",
                 limit_max=M.AREA_NOISE_M2,
-                **_basis_fields(site.basis),
+                **_basis_fields(site.basis, statements),
             )
         ]
     rows = []
@@ -208,7 +222,7 @@ def _parcel(
                 unit="m²",
                 limit_min=round(area * (1 - PARCEL_AREA_TOLERANCE), 2),
                 limit_max=round(area * (1 + PARCEL_AREA_TOLERANCE), 2),
-                **_basis_fields(targets.parcel_area_m2.basis),
+                **_basis_fields(targets.parcel_area_m2.basis, statements),
             )
         )
     else:
@@ -239,8 +253,8 @@ def _export_checks(
     export: StudyExport,
     targets: DesignTargets,
     parcel: Polygon2D,
-    unbelieved: dict[str, float] | None,
     wrong: dict[str, str],
+    statements: Statements,
 ) -> list[StudyCheck]:
     rows = []
     for lv in export.levels:
@@ -281,14 +295,14 @@ def _export_checks(
             "outdoor surfaces drawn where they cannot be: "
             + ", ".join(f"{i} ({why}, {a:.2f} m²)" for i, why, a in misplaced)
             if misplaced
-            else "no outdoor surface lies on indoor floor of its level, and every green roof "
-            "lies on the building",
+            else "no outdoor surface lies on the indoor floor of a level at its height, and "
+            "every green roof lies on the building",
             measured=round(sum(a for _, _, a in misplaced), 2),
             unit="m²",
         )
     )
     rows.append(_clear_inside_grid(export))
-    rows.append(_clear_floor(export, targets, unbelieved))
+    rows.append(_clear_floor(export, targets, statements))
     known = {t.id for t in targets.spaces}
     unknown = sorted({x.target for x in _items(export) if x.target and x.target not in known})
     rows.append(
@@ -336,42 +350,55 @@ def _clear_inside_grid(export: StudyExport) -> StudyCheck:
     )
 
 
-def _unbelieved_clear(export: StudyExport, targets: DesignTargets) -> dict[str, float] | None:
-    """Rooms whose clear polygon walls do not explain; None when the targets give no bounds."""
-    if targets.wall_take is None:
-        return None
-    return dict(M.unbelieved_clear(export, targets.wall_take.min_m, targets.wall_take.max_m))
-
-
-def _clear_floor(
-    export: StudyExport, targets: DesignTargets, unbelieved: dict[str, float] | None
-) -> StudyCheck:
+def _clear_floor(export: StudyExport, targets: DesignTargets, statements: Statements) -> StudyCheck:
     id_, code = "export.clear_floor", CheckCode.WALL_TAKE
     if not any(s.clear_polygon is not None for lv in export.levels for s in lv.spaces):
         return _skip(id_, code, "no space in the export gives a clear polygon")
-    if unbelieved is None:
+    take = targets.wall_take
+    if take is None:
         return _skip(
             id_,
             code,
-            "the targets give no bounds on the floor that walls take, so every clear polygon "
-            "is as the author drew it",
+            "the targets do not say where wall faces lie, so every clear polygon is as the "
+            "author drew it",
         )
-    take = targets.wall_take
-    bounds = f"{take.min_m:g} to {take.max_m:g} m per metre of outline"
-    return _row(
+    fields = {
+        "unit": "spaces",
+        "limit_min": take.min_m,
+        "limit_max": take.max_m,
+        **_basis_fields(take.basis, statements),
+    }
+    bounds = f"{take.min_m:g} to {take.max_m:g} m inside the grid outline"
+    off = M.clear_off_bounds(export, take.min_m, take.max_m)
+    if not off:
+        return _row(
+            id_,
+            code,
+            True,
+            f"in every room the clear polygon lies {bounds}",
+            measured=0.0,
+            **fields,
+        )
+    listed = "; ".join(
+        _off_bounds_words(i, out, near, take.max_m, take.min_m) for i, out, near in off
+    )
+    return _skip(
         id_,
         code,
-        not unbelieved,
-        f"clear floor that walls do not explain (walls take {bounds}): "
-        + ", ".join(f"{i} ({v:g} m)" for i, v in unbelieved.items())
-        if unbelieved
-        else f"in every room the walls take {bounds}",
-        measured=float(len(unbelieved)),
-        unit="spaces",
-        limit_min=take.min_m,
-        limit_max=take.max_m,
-        **_basis_fields(take.basis),
+        f"these rooms' clear polygons are not taken as drawn, because wall faces lie {bounds}: "
+        f"{listed}. Their sizes are judged on the bounds instead (space rows)",
+        measured=float(len(off)),
+        **fields,
     )
+
+
+def _off_bounds_words(id_: str, left_out: float, too_near: float, hi: float, lo: float) -> str:
+    parts = []
+    if left_out:
+        parts.append(f"leaves out {left_out:.2f} m² that lies deeper than {hi:g} m inside")
+    if too_near:
+        parts.append(f"claims {too_near:.2f} m² nearer than {lo:g} m to the outline")
+    return f"{id_} ({' and '.join(parts)})"
 
 
 def _wrong_kind(
@@ -422,7 +449,7 @@ def _target_sources(targets: DesignTargets, statements: Statements) -> StudyChec
         id_,
         code,
         not missing,
-        "targets cite owner statements that are not on record: " + ", ".join(missing)
+        "targets cite statements that are not owner statements on record: " + ", ".join(missing)
         if missing
         else f"every cited owner statement is on record: {', '.join(cited)}",
         measured=float(len(missing)),
@@ -439,7 +466,7 @@ def _site_limit(
     statements: Statements,
 ) -> StudyCheck:
     id_, unit = f"site.{quantity.value}", QUANTITY_UNITS[quantity]
-    fields = {"unit": unit, "limit_min": lo, "limit_max": hi, **_basis_fields(basis)}
+    fields = {"unit": unit, "limit_min": lo, "limit_max": hi, **_basis_fields(basis, statements)}
     if quantity not in values:
         return _skip(id_, CheckCode.SITE_LIMIT, f"the export reports no {quantity.value}", **fields)
     value = values[quantity]
@@ -483,7 +510,6 @@ def _program(
     targets: DesignTargets,
     statements: Statements,
     rooms: frozenset[str],
-    unbelieved: set[str],
     wrong: set[str],
 ) -> list[StudyCheck]:
     mapped: dict[str, list[tuple[str, Item]]] = defaultdict(list)
@@ -499,7 +525,7 @@ def _program(
                     f"space.{t.id}.present",
                     CheckCode.SPACE_MISSING,
                     f"{t.name}: {reason}",
-                    **_basis_fields(t.basis),
+                    **_basis_fields(t.basis, statements),
                 )
                 for t in targets.spaces
                 if t.required
@@ -512,7 +538,7 @@ def _program(
         ]
     rows = []
     for t in targets.spaces:
-        rows += _target_rows(t, mapped.get(t.id, []), statements, unbelieved)
+        rows += _target_rows(t, mapped.get(t.id, []), statements, targets)
     unlisted = sorted(
         (s.id, s) for lv in export.levels for s in lv.spaces if s.id in rooms and s.target is None
     )
@@ -542,9 +568,9 @@ def _unlisted_name(s: StudySpace) -> str:
 
 
 def _target_rows(
-    t: SpaceTarget, found: list[tuple[str, Item]], statements: Statements, unbelieved: set[str]
+    t: SpaceTarget, found: list[tuple[str, Item]], statements: Statements, targets: DesignTargets
 ) -> list[StudyCheck]:
-    fields = _basis_fields(t.basis)
+    fields = _basis_fields(t.basis, statements)
     if not found:
         if not t.required:
             return []
@@ -596,17 +622,28 @@ def _target_rows(
             )
         )
     if t.min_area_m2 is not None or t.max_area_m2 is not None:
-        rows.append(_area_row(t, found, statements, unbelieved))
+        rows.append(_area_row(t, found, statements, targets))
     if t.min_rectangle_m is not None:
-        rows.append(_rectangle_row(t, found, statements, unbelieved))
+        rows.append(_rectangle_row(t, found, statements, targets))
     return rows
 
 
-def _floor(t: SpaceTarget, x: Item):
-    """The polygon a target's sizes are measured on, or None when the export lacks it."""
-    if isinstance(x, StudyOutdoor) or t.area_basis is AreaBasis.GRID:
-        return x.polygon
-    return x.clear_polygon
+def _on_clear(t: SpaceTarget, x: Item) -> bool:
+    return isinstance(x, StudySpace) and t.area_basis is AreaBasis.CLEAR
+
+
+def _floors(t: SpaceTarget, x: Item, targets: DesignTargets):
+    """The floor a target's sizes are measured on, as (at most, at least): the most floor
+    the judge allows the space against a minimum or a rectangle, and the least it counts
+    against a maximum. Equal unless the floor is clear and the targets bound the walls."""
+    if not _on_clear(t, x):
+        shape = x.polygon.to_shapely()
+        return shape, shape
+    take = targets.wall_take
+    if take is None:
+        shape = x.clear_polygon.to_shapely()
+        return shape, shape
+    return M.floor_at_most(x, take.min_m), M.floor_at_least(x, take.max_m)
 
 
 def _floor_words(t: SpaceTarget, found: list[tuple[str, Item]]) -> str:
@@ -614,54 +651,66 @@ def _floor_words(t: SpaceTarget, found: list[tuple[str, Item]]) -> str:
     return "outline" if isinstance(found[0][1], StudyOutdoor) else FLOOR_WORDS[t.area_basis]
 
 
-def _unmeasurable(t: SpaceTarget, found: list[tuple[str, Item]], unbelieved: set[str]):
+def _unmeasurable(t: SpaceTarget, found: list[tuple[str, Item]]) -> str | None:
     """Why a target's sizes cannot be measured on the spaces found, or None."""
-    lacking = [x.id for _, x in found if _floor(t, x) is None]
+    lacking = [x.id for _, x in found if _on_clear(t, x) and x.clear_polygon is None]
     if lacking:
         return f"{t.name} is sized on clear floor and {', '.join(lacking)} gives no clear polygon"
-    if t.area_basis is AreaBasis.CLEAR:
-        doubted = [x.id for _, x in found if x.id in unbelieved]
-        if doubted:
-            return (
-                f"{t.name} is sized on clear floor and the clear polygon of "
-                f"{', '.join(doubted)} is not believed (export.clear_floor)"
-            )
     return None
 
 
 def _area_row(
-    t: SpaceTarget, found: list[tuple[str, Item]], statements: Statements, unbelieved: set[str]
+    t: SpaceTarget, found: list[tuple[str, Item]], statements: Statements, targets: DesignTargets
 ) -> StudyCheck:
-    id_, fields = f"space.{t.id}.area", _basis_fields(t.basis)
+    id_, fields = f"space.{t.id}.area", _basis_fields(t.basis, statements)
     fields.update(unit="m²", limit_min=t.min_area_m2, limit_max=t.max_area_m2)
-    why_not = _unmeasurable(t, found, unbelieved)
+    why_not = _unmeasurable(t, found)
     if why_not is not None:
         return _skip(id_, CheckCode.SPACE_AREA, why_not, **fields)
-    area = round(sum(_floor(t, x).area_m2 for _, x in found), 2)
-    ok = M.in_range(area, t.min_area_m2, t.max_area_m2)
+    drawn = round(sum(_drawn(t, x).area for _, x in found), 2)
+    floors = [_floors(t, x, targets) for _, x in found]
+    most = round(sum(f.area for f, _ in floors), 2)
+    least = round(sum(f.area for _, f in floors), 2)
+    low_ok = t.min_area_m2 is None or most >= t.min_area_m2
+    high_ok = t.max_area_m2 is None or least <= t.max_area_m2
+    ok = low_ok and high_ok
+    shown = drawn if ok else (least if not high_ok else most)
+    counted = []
+    if t.min_area_m2 is not None and most != drawn:
+        counted.append(f"at most {most:g} m² against the minimum")
+    if t.max_area_m2 is not None and least != drawn:
+        counted.append(f"at least {least:g} m² against the maximum")
+    bounded = (
+        f"; within the wall faces' bounds it counts as {' and '.join(counted)}" if counted else ""
+    )
     return _row(
         id_,
         CheckCode.SPACE_AREA,
         ok,
-        f"{t.name}: {area:g} m² ({_floor_words(t, found)}), {'within' if ok else 'outside'} "
+        f"{t.name}: {drawn:g} m² ({_floor_words(t, found)}{' as drawn' if counted else ''})"
+        f"{bounded}, {'within' if ok else 'outside'} "
         f"{_range_text(t.min_area_m2, t.max_area_m2, 'm²')} ({_standing(t.basis, statements)})",
-        measured=area,
+        measured=shown,
         **fields,
     )
 
 
+def _drawn(t: SpaceTarget, x: Item):
+    return x.clear_polygon.to_shapely() if _on_clear(t, x) else x.polygon.to_shapely()
+
+
 def _rectangle_row(
-    t: SpaceTarget, found: list[tuple[str, Item]], statements: Statements, unbelieved: set[str]
+    t: SpaceTarget, found: list[tuple[str, Item]], statements: Statements, targets: DesignTargets
 ) -> StudyCheck:
     id_, code, fields = f"space.{t.id}.rectangle", CheckCode.SPACE_CLEAR_RECTANGLE, {}
-    fields.update(_basis_fields(t.basis))
+    fields.update(_basis_fields(t.basis, statements))
     a, b = t.min_rectangle_m
-    why_not = _unmeasurable(t, found, unbelieved)
+    why_not = _unmeasurable(t, found)
     if why_not is not None:
         return _skip(id_, code, why_not, **fields)
-    floors = [(x.id, _floor(t, x).to_shapely()) for _, x in found]
-    fitting = [i for i, f in floors if M.fits_rectangle(f, a, b)]
-    slanted = [i for i, f in floors if not M.along_the_axes(f)]
+    floors = [(x.id, _floors(t, x, targets)[0]) for _, x in found]
+    fitting = [i for i, f in floors if _fits(f, a, b)]
+    slanted = [i for i, f in floors if not all(M.along_the_axes(p) for p in _parts(f))]
     if not fitting and slanted:
         return _skip(
             id_,
@@ -686,6 +735,15 @@ def _rectangle_row(
         unit="spaces",
         **fields,
     )
+
+
+def _parts(shape) -> list:
+    """The polygons of a shape, so a floor cut in two by the bounds is tested piece by piece."""
+    return [g for g in getattr(shape, "geoms", [shape]) if g.geom_type == "Polygon" and g.area > 0]
+
+
+def _fits(shape, a: float, b: float) -> bool:
+    return any(M.fits_rectangle(p, a, b) for p in _parts(shape))
 
 
 # ------------------------------------------------------------------ no growth
@@ -739,7 +797,7 @@ def _growth(
         if allowance is not None:
             doubt = _unverified(allowance.basis, statements)
             if doubt is None:
-                bound, fields = allowance.limit, _basis_fields(allowance.basis)
+                bound, fields = allowance.limit, _basis_fields(allowance.basis, statements)
                 extra = f"; the owner allows {bound:g} ({allowance.basis.confirmed_by})"
             else:
                 extra = f"; an allowance of {allowance.limit:g} was not applied: {doubt}"
@@ -772,13 +830,16 @@ def _result_line(
     statements: Statements,
 ) -> str:
     n = {s: sum(1 for c in checks if c.status is s) for s in CheckStatus}
-    bases = [*(lim.basis for lim in targets.site_limits), *(t.basis for t in targets.spaces)]
+    bases = _judged_bases(targets, export.study_id)
     owner = sum(1 for b in bases if _verified(b, statements))
     doubted = sum(1 for b in bases if _unverified(b, statements) is not None)
+    assumed = sum(1 for b in bases if b.status is Epistemic.ASSUMPTION)
     limits = f"{owner} confirmed by the owner, "
     if doubted:
         limits += f"{doubted} citing an owner statement that is not verified, "
-    limits += f"{len(bases) - owner - doubted} agent inferences"
+    limits += _count(len(bases) - owner - doubted - assumed, "agent inference")
+    if assumed:
+        limits += ", " + _count(assumed, "agent assumption")
     growth = (
         f"checked against {previous.study_id}"
         if previous is not None
@@ -794,3 +855,22 @@ def _result_line(
         f"{n[CheckStatus.NOT_CHECKED]} not checked. Limits: {limits}. Growth: {growth}."
         f"{rooms} {SCOPE}"
     )
+
+
+def _count(n: int, noun: str) -> str:
+    return f"{n} {noun}{'' if n == 1 else 's'}"
+
+
+def _judged_bases(targets: DesignTargets, study_id: str) -> list[Basis]:
+    """The basis of every entry the judge compares this study with: the parcel, the wall
+    faces, the site limits, the space targets and the study's growth allowances. Planning
+    figures are the feasibility sheet's and are left out."""
+    out = [targets.parcel.basis] if targets.parcel is not None else []
+    if targets.parcel is None and targets.parcel_area_m2 is not None:
+        out.append(targets.parcel_area_m2.basis)
+    if targets.wall_take is not None:
+        out.append(targets.wall_take.basis)
+    out += [lim.basis for lim in targets.site_limits]
+    out += [t.basis for t in targets.spaces]
+    out += [g.basis for g in targets.growth_allowances if g.study_id == study_id]
+    return out

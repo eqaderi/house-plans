@@ -86,7 +86,7 @@ def test_the_clean_twin_passes_every_row():
     assert report.failed is False
     assert report.result_line == (
         "twin: 0 FAIL, 33 pass, 0 not checked. Limits: 0 confirmed by the owner, "
-        "9 agent inferences. Growth: not checked (no previous study given). "
+        "11 agent inferences. Growth: not checked (no previous study given). "
         "Exploratory study: size, garden, rooms and growth only; no engineering check."
     )
     assert report.floor_area_by_level_m2 == {"ground": 80.0, "upper": 60.0}
@@ -141,7 +141,7 @@ def test_an_owner_confirmed_limit_is_shown_as_the_owners_and_counted():
     lawn = _row(report, "site.lawn_m2")
     assert (lawn.limit_status, lawn.confirmed_by) == (Epistemic.PREFERENCE, "stmt-002")
     assert lawn.message.endswith("(owner's limit, stmt-002; source: rule b)")
-    assert "Limits: 1 confirmed by the owner, 8 agent inferences." in report.result_line
+    assert "Limits: 1 confirmed by the owner, 10 agent inferences." in report.result_line
     assert _row(report, "targets.sources").message == (
         "every cited owner statement is on record: stmt-002"
     )
@@ -162,7 +162,8 @@ def _terrace_in_the_living_room(c: Case):
 
 
 def _thin_clear(c: Case):
-    """A 5 x 5 m kitchen drawn with a 16.1 m² clear polygon to pass 'at most 17 m² clear'."""
+    """A 5 x 5 m kitchen drawn with a 16.1 m² clear polygon to pass 'at most 17 m² clear'.
+    Its clear floor is at least 4.5 x 4.5 = 20.25 m²: walls take at most 0.25 m."""
     T.space(c.export, "living").update(T.room("living", (2, 2, 7, 7), "living"))
     T.space(c.export, "kitchen").update(T.room("kitchen", (7, 2, 12, 7), "kitchen"))
     T.space(c.export, "kitchen")["clear_polygon"] = T.rect(7.5, 2.5, 11.5, 6.525)
@@ -279,6 +280,9 @@ SEEDS: dict[CheckCode, Callable[[Case], tuple[str, float | None]]] = {
 
 #: Codes whose rows exist only when a previous export is given.
 WITH_PREVIOUS = {CheckCode.GROWTH, CheckCode.PREVIOUS_STUDY}
+#: Codes whose seeded row is not a FAIL itself: it says the drawing was not taken as drawn,
+#: and the study FAILs on the rows measured without it.
+NOT_A_FAIL = {CheckCode.WALL_TAKE: CheckStatus.NOT_CHECKED}
 
 
 def test_every_check_the_judge_can_make_has_a_seeded_twin():
@@ -291,7 +295,8 @@ def test_each_check_fails_on_its_seeded_twin_with_the_measured_value(code):
     row_id, measured = SEEDS[code](case)
     report = case.report()
     row = _row(report, row_id)
-    assert (row.code, row.status, row.measured) == (code, CheckStatus.FAIL, measured)
+    expected = NOT_A_FAIL.get(code, CheckStatus.FAIL)
+    assert (row.code, row.status, row.measured) == (code, expected, measured)
     assert report.failed is True
     assert report.result_line.startswith(f"twin: {report.count(CheckStatus.FAIL)} FAIL, ")
 
@@ -320,8 +325,9 @@ def test_the_seeded_rows_say_what_is_wrong_in_words():
         "15.00 m²)"
     )
     assert message(_thin_clear) == (
-        "clear floor that walls do not explain (walls take 0.15 to 0.25 m per metre of outline): "
-        "kitchen (0.445 m)"
+        "not checked: these rooms' clear polygons are not taken as drawn, because wall faces "
+        "lie 0.15 to 0.25 m inside the grid outline: kitchen (leaves out 4.15 m² that lies "
+        "deeper than 0.25 m inside). Their sizes are judged on the bounds instead (space rows)"
     )
     assert message(_terrace_as_kitchen) == (
         "spaces answer to a target they cannot be: fake-kitchen is an outdoor surface (terrace); "
@@ -339,7 +345,7 @@ def test_the_seeded_rows_say_what_is_wrong_in_words():
         "spaces answer to targets that are not in the targets file: salon"
     )
     assert message(_false_confirmation) == (
-        "targets cite owner statements that are not on record: stmt-099"
+        "targets cite statements that are not owner statements on record: stmt-099"
     )
     assert message(_too_big) == (
         "gross_floor_area_m2 is 152 m², outside the limit of at most 150 m² "
@@ -445,7 +451,7 @@ def test_an_export_that_maps_no_room_leaves_the_room_checks_not_checked_in_view(
     )
     assert report.result_line == (
         "twin: 0 FAIL, 15 pass, 5 not checked. Limits: 0 confirmed by the owner, "
-        "9 agent inferences. Growth: not checked (no previous study given). "
+        "11 agent inferences. Growth: not checked (no previous study given). "
         "Rooms: not compared with the targets (the export maps none). "
         "Exploratory study: size, garden, rooms and growth only; no engineering check."
     )
@@ -486,8 +492,23 @@ def test_with_no_clear_polygon_anywhere_the_clear_check_is_not_checked():
     for lv in case.export["levels"]:
         for s in lv["spaces"]:
             s.pop("clear_polygon", None)
-    row = _row(case.report(), "export.clear_inside_grid")
-    assert row.message == "not checked: no space in the export gives a clear polygon"
+    report = case.report()
+    for id_ in ("export.clear_inside_grid", "export.clear_floor"):
+        row = _row(report, id_)
+        assert (row.status, row.message) == (
+            CheckStatus.NOT_CHECKED,
+            "not checked: no space in the export gives a clear polygon",
+        )
+
+
+def test_every_space_of_a_target_must_give_a_clear_polygon_not_only_the_first():
+    case = Case()
+    T.space(case.export, "bed-2").pop("clear_polygon")
+    row = _row(case.report(), "space.bedroom.area")
+    assert (row.status, row.message) == (
+        CheckStatus.NOT_CHECKED,
+        "not checked: Bedrooms is sized on clear floor and bed-2 gives no clear polygon",
+    )
 
 
 def test_a_cited_owner_statement_cannot_be_looked_up_without_a_project():
@@ -532,7 +553,7 @@ def test_an_unchanged_study_passes_the_no_growth_rule():
         ("growth.lawn_m2", "pass", 96.0),
     ]
     assert report.previous_study_id == "twin-before"
-    assert "9 agent inferences. Growth: checked against twin-before. Expl" in report.result_line
+    assert "11 agent inferences. Growth: checked against twin-before. Expl" in report.result_line
     row = _row(report, "growth.lawn_m2")
     assert (row.limit_min, row.limit_max, row.limit_source) == (
         96.0,
@@ -606,6 +627,31 @@ def test_only_an_owner_allowance_lets_a_quantity_grow_and_only_up_to_it():
     report = case.report()
     assert _row(report, "targets.sources").status is CheckStatus.FAIL
     assert _row(report, "growth.gross_floor_area_m2").status is CheckStatus.FAIL
+
+
+def test_rows_on_the_authors_numbers_are_inferred_wherever_they_appear():
+    case = Case()
+    _before(case)
+    case.export["reported"].append({"quantity": "fill_m3", "value": 40.0})
+    case.targets["site_limits"].append(
+        {"quantity": "fill_m3", "max": 50.0, "basis": T.inferred("rule m")}
+    )
+    report = case.report()
+    for id_ in ("site.cut_m3", "site.fill_m3", "growth.cut_m3", "growth.retaining_wall_m"):
+        assert _row(report, id_).method is ClaimStatus.INFERRED, id_
+    for id_ in ("growth.gross_floor_area_m2", "growth.lawn_m2"):
+        assert _row(report, id_).method is ClaimStatus.MEASURED, id_
+
+
+def test_the_previous_study_is_measured_on_the_targets_parcel_too():
+    """A previous export that drew a larger parcel and put its lawn on it had no lawn on the
+    real land, so the lawn of this study is held to 0 m², not to the 100 m² it drew."""
+    case = Case()
+    _before(case)
+    case.previous["parcel"] = T.rect(0, 0, 50, 40)
+    T.space(case.previous, "lawn")["polygon"] = T.rect(30, 20, 40, 30)
+    row = _row(case.report(), "growth.lawn_m2")
+    assert (row.status, row.limit_min, row.measured) == (CheckStatus.PASS, 0.0, 96.0)
 
 
 def test_growth_of_a_number_one_study_does_not_report_is_not_checked():
@@ -830,15 +876,16 @@ def test_an_outdoor_target_can_name_the_surface_that_answers_it():
     assert _row(case.report(), "export.answers").status is CheckStatus.PASS
 
 
-def test_a_room_sized_on_a_clear_polygon_that_is_not_believed_is_not_passed():
+def test_a_clear_polygon_drawn_too_small_does_not_get_a_room_under_its_maximum():
     case = Case()
     _thin_clear(case)
     report = case.report()
     area = _row(report, "space.kitchen.area")
-    assert (area.status, area.measured) == (CheckStatus.NOT_CHECKED, None)
+    assert (area.status, area.measured) == (CheckStatus.FAIL, 20.25)
     assert area.message == (
-        "not checked: Kitchen is sized on clear floor and the clear polygon of kitchen is not "
-        "believed (export.clear_floor)"
+        "Kitchen: 16.1 m² (clear floor as drawn); within the wall faces' bounds it counts as "
+        "at least 20.25 m² against the maximum, outside 16 to 17 m² "
+        "(agent inference, not confirmed by the owner; source: rule g)"
     )
     row = _row(report, "export.clear_floor")
     assert (row.limit_min, row.limit_max, row.limit_source) == (0.15, 0.25, "twin walls")
@@ -849,42 +896,148 @@ def test_a_room_sized_on_a_clear_polygon_that_is_not_believed_is_not_passed():
     assert area.message.startswith("Kitchen: 25 m² (to the grid lines), within 24 to 26 m²")
 
 
-def test_a_clear_polygon_with_no_walls_around_it_is_not_believed_either():
+def test_a_clear_polygon_drawn_too_large_does_not_get_a_room_over_its_minimum():
     case = Case()
     T.space(case.export, "kitchen")["clear_polygon"] = T.rect(8, 2, 12, 7)  # the outline itself
+    case.targets["spaces"][1].update(min_area_m2=17.5, max_area_m2=None)
+    report = case.report()
+    area = _row(report, "space.kitchen.area")
+    assert (area.status, area.measured) == (CheckStatus.FAIL, 17.39)  # 3.7 x 4.7
+    assert area.message.startswith(
+        "Kitchen: 20 m² (clear floor as drawn); within the wall faces' bounds it counts as at "
+        "most 17.39 m² against the minimum, outside at least 17.5 m²"
+    )
+    row = _row(report, "export.clear_floor")
+    assert (row.status, row.measured) == (CheckStatus.NOT_CHECKED, 1.0)
+    assert "kitchen (claims 2.61 m² nearer than 0.15 m to the outline)" in row.message
+
+
+def test_a_rectangle_is_fitted_on_the_clear_floor_the_bounds_allow_not_on_the_drawing():
+    """The living room's clear polygon drawn as its 6 x 5 m outline: a 5.8 x 4.8 m rectangle
+    fits in the drawing, not in the 5.7 x 4.7 m that lies at least 0.15 m inside."""
+    case = Case()
+    T.space(case.export, "living")["clear_polygon"] = T.rect(2, 2, 8, 7)
+    case.targets["spaces"][0].update(min_rectangle_m=(4.8, 5.8))
+    row = _row(case.report(), "space.living.rectangle")
+    assert (row.status, row.measured) == (CheckStatus.FAIL, 0.0)
+    case.targets["spaces"][0].update(min_rectangle_m=(4.7, 5.7))
+    assert _row(case.report(), "space.living.rectangle").status is CheckStatus.PASS
+
+
+SLIT = 0.0001  # 0.1 mm: no area, and a long outline
+
+
+def _fins_into_the_hall() -> list:
+    """The 5 x 5 m kitchen of _thin_clear with four fins 2.9 m long reaching into the hall."""
+    ring = [(7, 2), (12, 2), (12, 7)]
+    for x in (11, 10, 9, 8):
+        ring += [(x + SLIT, 7), (x + SLIT, 9.9), (x, 9.9), (x, 7)]
+    return [*ring, (7, 7)]
+
+
+def _kitchen_outline(how: str) -> dict:
+    outer = T.rect(7, 2, 12, 7)["outer"]
+    slits = [[(7.3, y), (11.7, y), (11.7, y + SLIT), (7.3, y + SLIT)] for y in (2.2, 2.3)]
+    notches = [(7, 2), (12, 2), (12, 7), (7, 7), (7, 2.3 + SLIT), (11.7, 2.3 + SLIT),
+               (11.7, 2.3), (7, 2.3), (7, 2.2 + SLIT), (11.7, 2.2 + SLIT), (11.7, 2.2),
+               (7, 2.2)]  # fmt: skip
+    fins_out = [(7, 2), (9, 2), (9, -0.9 + 2), (9 + SLIT, -0.9 + 2), (9 + SLIT, 2), (12, 2),
+                (12, 7), (7, 7)]  # fmt: skip
+    return {
+        "none": {"outer": outer},
+        "slits": {"outer": outer, "holes": slits},
+        "notches": {"outer": notches},
+        "fins in": {"outer": _fins_into_the_hall()},
+        "fin out": {"outer": fins_out},
+    }[how]
+
+
+@pytest.mark.parametrize("how", ["none", "slits", "notches", "fins in", "fin out"])
+def test_slits_notches_and_fins_do_not_make_a_small_clear_polygon_count(how):
+    """Review 2's blocker: fins 0.1 mm wide made the outline 43.2 m long and the kitchen's
+    16.1 m² clear polygon believable. The floor deeper than 0.25 m inside is the same with
+    any of them: 4.5 x 4.5 m less what the detail itself covers."""
+    case = Case()
+    _thin_clear(case)
+    T.space(case.export, "kitchen")["polygon"] = _kitchen_outline(how)
+    report = case.report()
+    area = _row(report, "space.kitchen.area")
+    assert (area.status, area.measured) == (CheckStatus.FAIL, 20.25)
+    assert _row(report, "export.clear_floor").status is CheckStatus.NOT_CHECKED
+    assert _row(report, "export.overlap.ground").status is CheckStatus.PASS  # 0.001 m²: noise
+    assert report.failed is True
+
+
+def _my_house_bounds(case: Case) -> None:
+    case.targets["wall_take"].update(min_m=0.05, max_m=0.2)
+
+
+def test_an_open_plan_room_is_not_failed_for_its_open_side():
+    """Walls 0.06 m deep on three sides, none towards the living room (review 2, finding 3)."""
+    case = Case()
+    _my_house_bounds(case)
+    T.space(case.export, "kitchen")["clear_polygon"] = T.rect(8, 2.06, 11.94, 6.94)
+    case.targets["spaces"][1].update(max_area_m2=21.0)
+    report = case.report()
+    area = _row(report, "space.kitchen.area")
+    assert (area.status, area.measured) == (CheckStatus.PASS, 19.23)  # 3.94 x 4.88
+    assert area.message.startswith(
+        "Kitchen: 19.23 m² (clear floor as drawn); within the wall faces' bounds it counts as "
+        "at most 18.98 m² against the minimum, within 16 to 21 m²"
+    )
+    row = _row(report, "export.clear_floor")
+    assert row.status is CheckStatus.NOT_CHECKED
+    assert "kitchen (claims 0.24 m² nearer than 0.05 m to the outline)" in row.message
+    assert report.failed is False
+
+
+def test_a_room_against_a_thick_wall_counts_as_if_the_wall_were_at_the_bound():
+    """A 0.6 m retaining wall on the south side, 0.1 m elsewhere: the floor between 0.2 and
+    0.6 m inside counts against the maximum (3.6 x 0.4 = 1.44 m²), so a room near its
+    maximum FAILs and says why; one with room to spare passes."""
+    case = Case()
+    _my_house_bounds(case)
+    T.space(case.export, "kitchen")["clear_polygon"] = T.rect(8.1, 2.6, 11.9, 6.9)  # 16.34 m²
+    case.targets["spaces"][1].update(max_area_m2=18.0)
+    report = case.report()
+    area = _row(report, "space.kitchen.area")
+    assert (area.status, area.measured) == (CheckStatus.PASS, 16.34)
+    row = _row(report, "export.clear_floor")
+    assert row.status is CheckStatus.NOT_CHECKED
+    assert "kitchen (leaves out 1.44 m² that lies deeper than 0.2 m inside)" in row.message
+    case.targets["spaces"][1].update(max_area_m2=17.0)
+    area = _row(case.report(), "space.kitchen.area")
+    assert (area.status, area.measured) == (CheckStatus.FAIL, 17.78)
+
+
+def test_the_wall_face_bounds_are_inclusive():
+    case = Case()  # every clear polygon lies 0.2 m inside
+    case.targets["wall_take"].update(min_m=0.2, max_m=0.2)
+    row = _row(case.report(), "export.clear_floor")
+    assert (row.status, row.measured) == (CheckStatus.PASS, 0.0)
+    assert (
+        row.message == "in every room the clear polygon lies 0.2 to 0.2 m inside the grid outline"
+    )
+    case.targets["wall_take"].update(min_m=0.15, max_m=0.19)
     report = case.report()
     row = _row(report, "export.clear_floor")
-    assert (row.status, row.measured) == (CheckStatus.FAIL, 1.0)
-    assert row.message.endswith("kitchen (0 m)")
-    assert _row(report, "space.kitchen.area").status is CheckStatus.NOT_CHECKED
+    assert (row.status, row.measured) == (CheckStatus.NOT_CHECKED, 4.0)
+    assert row.message.endswith(
+        "living (leaves out 0.20 m² that lies deeper than 0.19 m inside); kitchen (leaves out "
+        "0.16 m² that lies deeper than 0.19 m inside); bed-1 (leaves out 0.16 m² that lies "
+        "deeper than 0.19 m inside); bed-2 (leaves out 0.16 m² that lies deeper than 0.19 m "
+        "inside). Their sizes are judged on the bounds instead (space rows)"
+    )
+    assert _row(report, "space.kitchen.area").measured == 16.56  # 16.72 is still under 17
 
 
-def test_the_wall_take_bounds_are_inclusive_and_compared_to_the_millimetre():
-    # Living room (30 - 25.76) / 22 = 0.1927; the others (20 - 16.56) / 18 = 0.1911.
-    case = Case()
-    case.targets["wall_take"].update(min_m=0.191, max_m=0.193)
-    assert _row(case.report(), "export.clear_floor").status is CheckStatus.PASS
-    case.targets["wall_take"].update(min_m=0.191, max_m=0.192)
-    row = _row(case.report(), "export.clear_floor")
-    assert (row.status, row.measured) == (CheckStatus.FAIL, 1.0)
-    assert row.message.endswith(": living (0.193 m)")
-    case.targets["wall_take"].update(min_m=0.191, max_m=0.191)  # 0.1911 is shown as 0.191
-    row = _row(case.report(), "export.clear_floor")
-    assert (row.status, row.measured) == (CheckStatus.FAIL, 1.0)
-    assert row.message.endswith(": living (0.193 m)")
-    case.targets["wall_take"].update(min_m=0.192, max_m=0.193)
-    row = _row(case.report(), "export.clear_floor")
-    assert (row.status, row.measured) == (CheckStatus.FAIL, 3.0)
-    assert row.message.endswith(": kitchen (0.191 m), bed-1 (0.191 m), bed-2 (0.191 m)")
-
-
-def test_halls_and_risers_are_not_held_to_the_wall_take_of_rooms():
+def test_halls_and_risers_are_not_held_to_the_wall_faces_of_rooms():
     case = Case()
     T.space(case.export, "hall")["clear_polygon"] = T.rect(2, 7, 12, 10)  # no walls drawn
     assert _row(case.report(), "export.clear_floor").status is CheckStatus.PASS
 
 
-def test_without_wall_take_bounds_the_clear_floors_are_not_checked_in_view():
+def test_without_wall_face_bounds_the_clear_floors_are_as_drawn_and_said_so():
     case = Case()
     case.targets["wall_take"] = None
     _thin_clear(case)
@@ -892,10 +1045,68 @@ def test_without_wall_take_bounds_the_clear_floors_are_not_checked_in_view():
     row = _row(report, "export.clear_floor")
     assert row.status is CheckStatus.NOT_CHECKED
     assert row.message == (
-        "not checked: the targets give no bounds on the floor that walls take, so every clear "
-        "polygon is as the author drew it"
+        "not checked: the targets do not say where wall faces lie, so every clear polygon is "
+        "as the author drew it"
     )
     assert _row(report, "space.kitchen.area").measured == 16.1
+
+
+def test_a_target_with_only_a_maximum_gets_an_area_row():
+    case = Case()
+    case.targets["spaces"][1].update(min_area_m2=None)
+    assert _row(case.report(), "space.kitchen.area").status is CheckStatus.PASS
+    _split_kitchen(case)
+    row = _row(case.report(), "space.kitchen.area")
+    assert (row.status, row.measured, row.limit_min, row.limit_max) == (
+        CheckStatus.FAIL, 21.16, None, 17.0,
+    )  # fmt: skip
+
+
+def _small(c: Case, what: str):
+    """Defects under 1 m², each above the 0.01 m² of drawing noise."""
+    if what == "overlap":  # the kitchen 4 cm into the living room
+        T.space(c.export, "kitchen")["polygon"] = T.rect(7.96, 2, 12, 7)
+        return "export.overlap.ground", 0.2
+    if what == "outside":  # the path 5 cm past the boundary
+        T.space(c.export, "path")["polygon"] = T.rect(-0.05, 10, 4, 14)
+        return "export.inside_parcel", 0.2
+    if what == "indoors":  # the terrace 10 cm onto the kitchen floor
+        T.space(c.export, "terrace")["polygon"] = T.rect(11.9, 2, 15, 7)
+        return "export.outdoor", 0.5
+    if what == "green roof":  # 20 cm of it past the building
+        c.export["levels"][1]["outdoor"].append(
+            T.outdoor("roof", "green_roof", (2, 8, 12.2, 10), level_m=3.0)
+        )
+        return "export.outdoor", 0.4
+    T.space(c.export, "kitchen")["clear_polygon"] = T.rect(8.2, 2.2, 12.1, 6.8)
+    return "export.clear_inside_grid", 0.46
+
+
+@pytest.mark.parametrize("what", ["overlap", "outside", "indoors", "green roof", "clear"])
+def test_a_defect_under_one_square_metre_still_fails(what):
+    case = Case()
+    row_id, measured = _small(case, what)
+    row = _row(case.report(), row_id)
+    assert (row.status, row.measured) == (CheckStatus.FAIL, measured)
+
+
+def test_an_outdoor_surface_listed_under_another_level_is_still_found_on_indoor_floor():
+    """Review 2, finding 2: the required terrace drawn on the living room's floor and
+    listed under an empty level at the same height, or at 6 m with its own height 0 m."""
+    case = Case()
+    terrace = T.space(case.export, "terrace")
+    case.export["levels"][0]["outdoor"].remove(terrace)
+    terrace["polygon"] = T.rect(2, 2, 5, 7)
+    case.export["levels"].append({"key": "deck", "name": "Deck", "floor_level_m": 0.0,
+                                  "outdoor": [terrace]})  # fmt: skip
+    for height in (0.0, 6.0):
+        case.export["levels"][2]["floor_level_m"] = height
+        row = _row(case.report(), "export.outdoor")
+        assert (row.status, row.measured) == (CheckStatus.FAIL, 15.0)
+        assert row.message == (
+            "outdoor surfaces drawn where they cannot be: terrace (on indoor floor of level "
+            "ground, 15.00 m²)"
+        )
 
 
 # ------------------------------------------------------------ the owner's word
@@ -908,8 +1119,8 @@ def _allowance(statement: str, study: str = "twin") -> dict:
     ("statements", "why"),
     [
         (None, "stmt-999 not looked up: no project was given"),
-        (STATEMENTS, "stmt-999 is not on record"),
-        (frozenset(), "stmt-999 is not on record"),
+        (STATEMENTS, "stmt-999 is not an owner statement on record"),
+        (frozenset(), "stmt-999 is not an owner statement on record"),
     ],
     ids=["no project", "not on record", "empty record"],
 )
@@ -930,11 +1141,15 @@ def test_an_allowance_is_for_the_study_it_names_and_no_other_round():
     case = Case(statements=STATEMENTS)
     _grown(case)
     case.targets["growth_allowances"] = [_allowance("stmt-001", study="twin-2")]
-    row = _row(case.report(), "growth.gross_floor_area_m2")
+    report = case.report()
+    row = _row(report, "growth.gross_floor_area_m2")
     assert (row.status, row.limit_max) == (CheckStatus.FAIL, 140.0)
     assert row.message.endswith("it may not rise without the owner's word")
+    assert "Limits: 0 confirmed by the owner, 11 agent inferences." in report.result_line
     case.targets["growth_allowances"].append(_allowance("stmt-001"))
-    assert _row(case.report(), "growth.gross_floor_area_m2").status is CheckStatus.PASS
+    report = case.report()
+    assert _row(report, "growth.gross_floor_area_m2").status is CheckStatus.PASS
+    assert "Limits: 1 confirmed by the owner, 11 agent inferences." in report.result_line
 
 
 def _forge(where: str) -> Callable[[dict], None]:
@@ -969,7 +1184,9 @@ def test_a_forged_owner_confirmation_is_found_wherever_the_targets_file_carries_
     _forge(where)(case.targets)
     row = _row(case.report(), "targets.sources")
     assert (row.status, row.measured) == (CheckStatus.FAIL, 1.0)
-    assert row.message == "targets cite owner statements that are not on record: stmt-099"
+    assert (
+        row.message == "targets cite statements that are not owner statements on record: stmt-099"
+    )
     case.statements = frozenset()  # a project with no statement at all: still a FAIL
     assert _row(case.report(), "targets.sources").status is CheckStatus.FAIL
     case.statements = None
@@ -979,7 +1196,7 @@ def test_a_forged_owner_confirmation_is_found_wherever_the_targets_file_carries_
 @pytest.mark.parametrize(
     ("statements", "standing"),
     [
-        (STATEMENTS, "cited as the owner's, stmt-099 is not on record"),
+        (STATEMENTS, "cited as the owner's, stmt-099 is not an owner statement on record"),
         (None, "cited as the owner's, stmt-099 not looked up: no project was given"),
     ],
     ids=["not on record", "no project"],
@@ -995,8 +1212,19 @@ def test_a_limit_is_counted_as_the_owners_only_when_its_statement_is_on_record(
     owners = 1 if statements else 0  # the kitchen's stmt-002 is on record
     assert (
         f"Limits: {owners} confirmed by the owner, {2 - owners} citing an owner statement "
-        f"that is not verified, 7 agent inferences. Growth:"
+        f"that is not verified, 9 agent inferences. Growth:"
     ) in report.result_line
+    sources = _row(report, "targets.sources")
+    if statements:  # one cited statement on record, one not: the row names the one missing
+        assert (sources.status, sources.measured) == (CheckStatus.FAIL, 1.0)
+        assert (
+            sources.message
+            == "targets cite statements that are not owner statements on record: stmt-099"
+        )
+    lawn = _row(report, "site.lawn_m2")
+    assert (lawn.limit_status, lawn.confirmed_by) == (Epistemic.INFERENCE, None)
+    doubt = standing.removeprefix("cited as the owner's, ")
+    assert lawn.limit_source == f"rule b (cited as the owner's: {doubt})"
     kitchen = _row(report, "space.kitchen.area").message
     assert kitchen.endswith(
         "(owner's limit, stmt-002; source: rule g)"
@@ -1012,7 +1240,10 @@ def test_an_assumption_is_an_agents_figure_not_the_owners():
     lawn = _row(report, "site.lawn_m2")
     assert lawn.limit_status is Epistemic.ASSUMPTION
     assert lawn.message.endswith("(agent assumption, not confirmed by the owner; source: rule b)")
-    assert "Limits: 0 confirmed by the owner, 9 agent inferences." in report.result_line
+    assert (
+        "Limits: 0 confirmed by the owner, 10 agent inferences, 1 agent assumption."
+        in report.result_line
+    )
 
 
 # ----------------------------------------------------------- rows, one by one
@@ -1121,40 +1352,6 @@ def test_a_study_that_names_no_study_it_revises_gets_no_such_row():
 
 
 # ------------------------------------------ the second attack run (handoff 3)
-SLIT = 0.0001  # a slit 0.1 mm wide: it has no area and a long outline
-
-
-def _slits_as_holes() -> list:
-    return [[(2.3, y), (7.7, y), (7.7, y + SLIT), (2.3, y + SLIT)] for y in (2.2, 2.3)]
-
-
-def _slits_as_notches() -> list:
-    """The same two slits cut in from the west side of the 6 x 5 m living room."""
-    return [(2, 2), (8, 2), (8, 7), (2, 7),
-            (2, 2.3 + SLIT), (7.7, 2.3 + SLIT), (7.7, 2.3), (2, 2.3),
-            (2, 2.2 + SLIT), (7.7, 2.2 + SLIT), (7.7, 2.2), (2, 2.2)]  # fmt: skip
-
-
-@pytest.mark.parametrize(
-    ("how", "take"), [("no slits", "0.455"), ("holes", "0.454"), ("notches", "0.454")]
-)
-def test_slits_in_a_rooms_outline_do_not_make_a_small_clear_polygon_believable(how, take):
-    """A 30 m² living room with a 20 m² clear polygon: the walls would take 10 / 22 = 0.455 m.
-    Two slits add 21.6 m of outline (0.229 m if counted) and take 0.001 m² of floor."""
-    case = Case()
-    living = T.space(case.export, "living")
-    living["clear_polygon"] = T.rect(2.5, 2.5, 7.5, 6.5)
-    if how == "holes":
-        living["polygon"] = {"outer": T.rect(2, 2, 8, 7)["outer"], "holes": _slits_as_holes()}
-    if how == "notches":
-        living["polygon"] = {"outer": _slits_as_notches()}
-    report = case.report()
-    row = _row(report, "export.clear_floor")
-    assert (row.status, row.measured) == (CheckStatus.FAIL, 1.0)
-    assert row.message.endswith(f": living ({take} m)")
-    assert _row(report, "space.living.area").status is CheckStatus.NOT_CHECKED
-
-
 def test_a_room_cut_into_small_shafts_is_still_a_room():
     case = Case()
     _before(case)

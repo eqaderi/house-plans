@@ -161,7 +161,7 @@
       "limit_source": null,
       "limit_status": null,
       "confirmed_by": null,
-      "message": "no outdoor surface lies on indoor floor of its level, and every green roof lies on the building"
+      "message": "no outdoor surface lies on the indoor floor of a level at its height, and every green roof lies on the building"
     },
     {
       "id": "export.clear_inside_grid",
@@ -598,5 +598,5 @@
       "message": "not checked: the export maps no space to a target, so no room was compared with the targets"
     }
   ],
-  "result_line": "c10: 2 FAIL, 9 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check."
+  "result_line": "c10: 2 FAIL, 9 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences, 2 agent assumptions. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check."
 }

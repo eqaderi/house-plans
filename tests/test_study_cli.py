@@ -187,14 +187,14 @@ def test_check_looks_cited_statements_up_in_the_project(tmp_path, files, capsys)
     assert "  not checked targets.sources: not checked: targets cite stmt-001" in out
     assert (
         "Limits: 0 confirmed by the owner, 1 citing an owner statement that is not verified, "
-        "8 agent inferences." in out
+        "10 agent inferences." in out
     )
     assert main([*argv, "--project", str(project)]) == 0
     out = capsys.readouterr().out
     assert (
         "  pass        targets.sources: every cited owner statement is on record: stmt-001" in out
     )
-    assert "Limits: 1 confirmed by the owner, 8 agent inferences." in out
+    assert "Limits: 1 confirmed by the owner, 10 agent inferences." in out
 
     # Only what the owner said counts: a statement recorded as stated by an agent does not.
     add = ["statement", "add", str(project), "--subject", "lawn", "--words", "90 is fine"]
@@ -205,8 +205,11 @@ def test_check_looks_cited_statements_up_in_the_project(tmp_path, files, capsys)
     assert main(["study", "check", files["export"], "--targets", by_agent,
                  "--project", str(project)]) == 1  # fmt: skip
     out = capsys.readouterr().out
-    assert "targets cite owner statements that are not on record: stmt-002" in out
-    assert "Limits: 0 confirmed by the owner, 1 citing an owner statement that is not" in out
+    assert "targets cite statements that are not owner statements on record: stmt-002" in out
+    assert (
+        "Limits: 0 confirmed by the owner, 1 citing an owner statement that is not verified, "
+        "10 agent inferences." in out
+    )
     _limit(doc, "lawn_m2")["basis"] = T.owner("rule b", "stmt-001")
 
     sheet = ["study", "feasibility", cited]
@@ -225,8 +228,8 @@ def test_check_looks_cited_statements_up_in_the_project(tmp_path, files, capsys)
         == 1
     )
     assert (
-        "  FAIL        targets.sources: targets cite owner statements that are not on record: "
-        "stmt-777" in capsys.readouterr().out
+        "  FAIL        targets.sources: targets cite statements that are not owner statements "
+        "on record: stmt-777" in capsys.readouterr().out
     )
 
 
@@ -279,10 +282,25 @@ def test_input_that_cannot_be_read_is_a_usage_error_not_a_fail(tmp_path, files, 
     doc = T.export_doc()
     doc["levels"][1]["spaces"].append(T.room("vast", (0, 0, 1e200, 1e200), None, kind="shaft"))
     vast = _write(tmp_path, "vast.json", doc)
-    assert main(["study", "check", vast, "--targets", files["targets"]]) == 2
+    report = tmp_path / "report.json"
+    assert main(["study", "check", vast, "--targets", files["targets"], "--out", str(report)]) == 2
     assert capsys.readouterr().out.startswith(f"UNMEASURABLE {vast}")
+    assert not report.exists()  # refused input leaves no report behind, not even an empty one
+    assert main([*check, "--project", "nosuch-project", "--out", str(report)]) == 2
+    assert capsys.readouterr().out.strip() == "no such project: nosuch-project"
+    assert not report.exists()
     assert main(["study", "feasibility", files["targets"], "--precedent", vast]) == 2
-    assert capsys.readouterr().out.startswith("UNMEASURABLE: a study on record")
+    assert capsys.readouterr().out.startswith(
+        "UNMEASURABLE: a target or a study on record gives a number that is not finite"
+    )
+    tiny = T.targets_doc()
+    _limit(tiny, "gross_floor_area_m2")["max"] = 5e-324  # a sum divided by it is not finite
+    tiny_file = _write(tmp_path, "tiny.json", tiny)
+    capsys.readouterr()
+    assert main(["study", "feasibility", tiny_file]) == 2
+    assert capsys.readouterr().out.splitlines()[0] == (
+        "UNMEASURABLE: a target gives a number that is not finite"
+    )
 
 
 def _tree(root) -> dict[str, bytes]:

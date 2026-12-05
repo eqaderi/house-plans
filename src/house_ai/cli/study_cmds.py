@@ -129,8 +129,9 @@ def cmd_study_feasibility(args: argparse.Namespace) -> int:
         return EXIT_USAGE
     try:
         sheet = feasibility(targets, precedents, statements)
-    except ValidationError as exc:  # a measurement that is not a finite number
-        print(f"UNMEASURABLE: a study on record gives a number that is not finite\n{exc}")
+    except ValidationError as exc:  # a sum or a measurement that is not a finite number
+        source = "a target or a study on record" if precedents else "a target"
+        print(f"UNMEASURABLE: {source} gives a number that is not finite\n{exc}")
         return EXIT_USAGE
     _out(sheet.model_dump_json(indent=2) if args.json else render_sheet(sheet))
     return EXIT_FAIL if sheet.conflicts else EXIT_OK

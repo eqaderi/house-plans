@@ -1,24 +1,28 @@
 # Design targets for my-house: the owner's limits, as one typed list (ADR 0036).
 #
 # Written by agent:claude-code on 2026-12-05 from OWNER_DESIGN_RULES.md and the owner's
-# statements. EVERY LINE IS AN AGENT INFERENCE until the owner confirms it: no line is
-# marked `status: preference`. Each `source` names the rule or statement it was read from.
-# Where a number is the agent's reading of "about", the note says so.
+# statements. EVERY LINE IS THE AGENT'S until the owner confirms it: an `inference` (read from
+# a rule or statement) or an `assumption` (a planning figure or a site figure not yet
+# confirmed). No line is marked `status: preference`. Each `source` names the rule or
+# statement it was read from. Where a number is the agent's reading of "about", the note says so.
 #
 # Check it:   .venv/bin/house-ai validate design_targets projects/my-house/design/targets.yaml
 # Arithmetic: .venv/bin/house-ai study feasibility projects/my-house/design/targets.yaml
 # Judge:      .venv/bin/house-ai study check <export.json> --targets projects/my-house/design/targets.yaml --project my-house
 #
-# Open questions for the owner (the agent chose a reading; the notes say which):
+# Two readings the agent chose (the notes say which):
 #   1. Are the room sizes of rules 5.5, 6.7 and stmt-031 (garage, boys' and girls' rooms, master
 #      bedroom, grandparents' room) clear floor, or measured to the wall centre lines?
 #   2. Is "about 430 m²" met at 440, and "about 110-120 m²" of lawn at 110?
+# The owner answered both in chat on 2026-12-05: the agent's readings stand (tracker DEC-17).
+# The answer is not yet a recorded statement, so the lines stay the agent's.
 schema_version: 0.1.0
 project_id: my-house
 notes: >-
   Not in this list because the owner gave no number: building cover (rule 4.7 says a house
-  covering about half the field fails, with no accepted figure), digging (rule 4.4: no fixed
-  limit), circulation share. Level keys are the ones the studies use: road, main, lower.
+  covering about half the field fails, with no accepted figure), digging volume (rule 4.4: no
+  fixed limit), circulation share. Not in this list because the judge cannot measure it: rule
+  4.7's "excavation stays at most about 4.5 m" deep (a study export holds no depth of dig). Level keys are the ones the studies use: road, main, lower.
   stmt-030 and stmt-031 (2026-12-05) are cited as sources; they are recorded in the project
   record of the main checkout and reach this branch when that work is committed. Until then
   the four lines that cite them cannot be checked against the owner's words on this branch.
@@ -33,29 +37,31 @@ parcel:
   frame: "u = metres east along the north boundary (downhill), v = metres south; origin at the NW parcel corner"
   basis: {source: "the boundary of the stored site model, turned into the studies' plan frame by the engines of C08 to C11 (all compute these four corners): 600.0 m², 21.0 m along the road; boundary not yet confirmed by the owner", status: assumption}
 
-# How much floor a room's walls take, per metre of the room's outline. A clear polygon outside
-# these bounds is not believed (export.clear_floor) and the room's clear size is not checked.
+# Where a room's inner wall faces lie, in metres inside its grid outline (ADR 0036, decision 3).
+# Against a maximum a room's clear floor counts at least its grid polygon shrunk by max_m; against
+# a minimum, only the clear floor at least min_m inside. export.clear_floor names every room whose
+# drawn clear polygon lies outside these bounds.
 wall_take:
   min_m: 0.05
-  max_m: 0.2
-  basis: {source: "measured by the judge on C11, the only stored study with clear polygons: the walls of its rooms take 0.058 to 0.157 m per metre of outline (inner faces 0.06 to 0.225 m inside the grid lines); 0.05 to 0.2 is the agent's margin around that", status: assumption}
+  max_m: 0.225
+  basis: {source: "measured on C11, the only stored study with clear polygons: the inner wall faces of its rooms lie 0.06 to 0.225 m inside the grid lines; 0.05 to 0.225 is that range with 1 cm more on the near side. Taken from C11, so C11 meeting it shows nothing about C11", status: assumption}
 
 site_limits:
   - quantity: gross_floor_area_m2
     max: 440.0
     basis:
       source: "stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big'"
-      note: "440 is the agent's reading of 'about 430' (10 m² of slack; open question 2). C12 then measured 468 m² and its author found no way to 430 under rules 1.5, 3.3 and 6.5; the owner's decision on that is open (C12 HANDOFF.md, decision 1)."
+      note: "440 is the agent's reading of 'about 430' (10 m² of slack; reading 2, DEC-17). C12, which is not on this branch, then measured 468 m² and its author found no way to 430 under rules 1.5, 3.3 and 6.5; the owner's decision on that is open (C12 HANDOFF.md, decision 1)."
   - quantity: lawn_m2
     min: 110.0
     basis:
       source: "stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden"
-      note: "110 is the low end of 'about 110-120', with no slack (open question 2). Lawn as the judge counts it: grass on the ground with nothing built over it. C12 measured 105 m² by its own count; the owner's decision is open."
+      note: "110 is the low end of 'about 110-120', with no slack (reading 2, DEC-17). Lawn as the judge counts it: grass on the ground with nothing built over it. C12, which is not on this branch, measured 105 m² by its own count; the owner's decision is open."
 
 spaces:
   # ---- road level
   - {id: garage, name: "Garage, 2 cars and workbench", level: road, area_basis: grid, min_area_m2: 55.0, max_area_m2: 60.0,
-     basis: {source: "rule 5.5 and 6.3 (stmt-018): oversized garage, about 55-60 m², workbench inside", note: "The rule does not say clear floor or grid lines. Grid lines is the agent's reading (open question 1); on clear floor C11's garage is 53.0 m² and would FAIL."}}
+     basis: {source: "rule 5.5 and 6.3 (stmt-018): oversized garage, about 55-60 m², workbench inside", note: "The rule does not say clear floor or grid lines. Grid lines is the agent's reading (reading 1, DEC-17); on clear floor C11's garage is 53.0 m² and would FAIL."}}
   - {id: office, name: "Quiet office", level: road, planning_area_m2: {value: 9.84, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
      basis: {source: "rule 5.5 (stmt-018); rule 6.7 road level"}}
   - {id: wc-road, name: "WC and shower by the office", level: road, planning_area_m2: {value: 2.61, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
@@ -72,7 +78,7 @@ spaces:
   - {id: living, name: "Living room", level: main, min_area_m2: 32.0, max_area_m2: 37.0, min_rectangle_m: [5.0, 5.0],
      basis: {source: "rule 3.3 (stmt-024): at least 5.0 m across, about 34 m²", note: "32-37 m² is the agent's reading of 'about 34'."}}
   - {id: master, name: "Master bedroom", level: main, area_basis: grid, min_area_m2: 21.0, max_area_m2: 23.0,
-     basis: {source: "stmt-031: master bedroom about 22 m²; rule 6.5: on the main floor", note: "21-23 m² to the grid lines is the agent's reading of 'about 22' (open question 1)."}}
+     basis: {source: "stmt-031: master bedroom about 22 m²; rule 6.5: on the main floor", note: "21-23 m² to the grid lines is the agent's reading of 'about 22' (reading 1, DEC-17)."}}
   - {id: master-ensuite, name: "Master ensuite", level: main, planning_area_m2: {value: 5.43, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
      basis: {source: "rule 6.1 (brief): the master bedroom has its own bathroom"}}
   - {id: master-dressing, name: "Master dressing", level: main, planning_area_m2: {value: 3.51, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
@@ -81,11 +87,11 @@ spaces:
      basis: {source: "rule 6.7 (stmt-029): the 4-part screened WC / shower / wudu / lobby cluster on the main floor"}}
   # ---- lower floor
   - {id: grandparents, name: "Grandparents' room", level: lower, area_basis: grid, min_area_m2: 21.0, max_area_m2: 23.0,
-     basis: {source: "stmt-031: grandparents' room about 22 m²; rule 6.7: a grandparents' suite", note: "21-23 m² to the grid lines is the agent's reading of 'about 22' (open question 1)."}}
+     basis: {source: "stmt-031: grandparents' room about 22 m²; rule 6.7: a grandparents' suite", note: "21-23 m² to the grid lines is the agent's reading of 'about 22' (reading 1, DEC-17)."}}
   - {id: grandparents-ensuite, name: "Grandparents' seated-shower ensuite", level: lower, planning_area_m2: {value: 5.49, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
      basis: {source: "rule 6.7 (stmt-029)"}}
   - {id: boys, name: "Boys' room", level: lower, area_basis: grid, min_area_m2: 20.0, max_area_m2: 20.7, min_rectangle_m: [4.3, 4.8],
-     basis: {source: "rule 6.7 (stmt-029): boys' and girls' rooms 4.3 x 4.8 m each", note: "4.3 x 4.8 = 20.64 m². The rule does not say clear floor or grid lines. Grid lines is the agent's reading (open question 1); on clear floor C11's two rooms are 4.14 x 4.59 m and 4.05 x 4.59 m and would FAIL the area and the rectangle."}}
+     basis: {source: "rule 6.7 (stmt-029): boys' and girls' rooms 4.3 x 4.8 m each", note: "4.3 x 4.8 = 20.64 m². The rule does not say clear floor or grid lines. Grid lines is the agent's reading (reading 1, DEC-17); on clear floor C11's two rooms are 4.14 x 4.59 m and 4.05 x 4.59 m and would FAIL the area and the rectangle."}}
   - {id: girls, name: "Girls' room", level: lower, area_basis: grid, min_area_m2: 20.0, max_area_m2: 20.7, min_rectangle_m: [4.3, 4.8],
      basis: {source: "rule 6.7 (stmt-029): boys' and girls' rooms 4.3 x 4.8 m each", note: "As the boys' room."}}
   - {id: lounge, name: "Garden lounge with tea bar", level: lower, planning_area_m2: {value: 23.49, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
@@ -104,8 +110,8 @@ spaces:
 
 assumptions:
   wall_share:
-    value: 0.116
-    basis: {source: "measured by the judge on C11: 11.6 % of the rooms' area to the grid lines is wall (replay/RESULTS.md); C11 is the only stored study with clear polygons", status: assumption}
+    value: 0.1135
+    basis: {source: "measured by the judge on C11: 11.35 % of its rooms' area to the grid lines is wall, halls and shafts left out (replay/RESULTS.md); C11 is the only stored study with clear polygons", status: assumption}
   circulation_share_min:
     value: 0.273
     basis: {source: "the lowest share the judge measured on a stored study, halls, stairs, lift and riser shafts together: C11 27.3 %; C08 to C10 are 31.6 to 34.7 % (replay/RESULTS.md)", status: assumption}

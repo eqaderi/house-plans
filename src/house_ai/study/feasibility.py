@@ -90,7 +90,7 @@ def _standing(basis: Basis, statements: frozenset[str] | None) -> str:
     elif basis.confirmed_by in statements:
         who = f"owner, {basis.confirmed_by}"
     else:
-        who = f"cited as the owner's, {basis.confirmed_by} is not on record"
+        who = f"cited as the owner's, {basis.confirmed_by} is not an owner statement on record"
     return f"{who}; source: {basis.source}"
 
 

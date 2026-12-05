@@ -10,6 +10,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
+from house_ai.cli.study_cmds import render_sheet
 from house_ai.study import feasibility
 
 from . import study_twins as T
@@ -76,7 +77,8 @@ def test_a_figure_is_the_owners_only_when_its_statement_is_on_record():
     for record in (frozenset({"stmt-001"}), frozenset()):
         forged = feasibility(T.targets(doc), statement_ids=record).based_on
         assert (
-            "lawn_m2 at least 90 (cited as the owner's, stmt-004 is not on record; source: rule b)"
+            "lawn_m2 at least 90 (cited as the owner's, stmt-004 is not an owner statement on "
+            "record; source: rule b)"
         ) in forged
         assert not [line for line in forged if "(owner, " in line]
 
@@ -326,7 +328,10 @@ def test_one_study_that_meets_every_limit_is_enough_beside_one_that_does_not():
             ("twin-big", False),
         ]
         assert sheet.unproven is None
-    assert feasibility(T.targets(), [T.export(big)]).unproven is not None
+    assert feasibility(T.targets(), [T.export(big)]).unproven == (
+        "None of the 1 studies on record meets all the site limits together. Treat the limits "
+        "as untested: do not promise them before a study meets them."
+    )
 
 
 def test_a_study_on_record_is_measured_on_the_targets_parcel():
@@ -352,4 +357,11 @@ def test_a_study_that_does_not_report_a_limited_number_proves_nothing_about_it()
     sheet = feasibility(T.targets(), [T.export(doc)])
     (twin,) = sheet.precedents
     assert (twin.misses, twin.not_reported, twin.meets_all) == ([], ["cut_m3"], False)
-    assert sheet.unproven is not None
+    assert sheet.unproven == (
+        "None of the 1 studies on record meets all the site limits together. Treat the limits "
+        "as untested: do not promise them before a study meets them."
+    )
+    assert (
+        "  - twin: gross_floor_area_m2 140, lawn_m2 96, built_and_paved_share 0.214, "
+        "circulation_share 0.3571: misses nothing; does not report cut_m3"
+    ) in render_sheet(sheet).splitlines()

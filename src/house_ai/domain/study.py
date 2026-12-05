@@ -183,8 +183,12 @@ class SiteParcel(StrictModel):
 
 
 class WallTake(StrictModel):
-    """How much floor a room's walls take: (grid area - clear area) / the grid outline's
-    length, in metres. A clear polygon outside this range is not believed."""
+    """Where a room's inner wall faces lie, in metres inside its grid outline: no nearer
+    than ``min_m`` and no farther than ``max_m``. An open side has no wall and lies at 0.
+
+    The judge uses a clear polygon only where it cannot help the study: against a maximum,
+    the clear floor counts at least the grid polygon shrunk by ``max_m``; against a
+    minimum and for a rectangle, only the clear floor at least ``min_m`` inside the outline."""
 
     min_m: NonNegativeFloat
     max_m: PositiveFloat
@@ -312,7 +316,7 @@ class DesignTargets(StrictModel):
     parcel_area_m2: Assumed | None = None
     #: The parcel itself; with it the judge measures land on this polygon.
     parcel: SiteParcel | None = None
-    #: Bounds on the floor a room's walls take; with them a clear polygon is checked.
+    #: Where a room's inner wall faces lie; with it a clear polygon is held to the grid polygon.
     wall_take: WallTake | None = None
     site_limits: list[SiteLimit] = Field(default_factory=list)
     spaces: list[SpaceTarget] = Field(default_factory=list)
@@ -383,6 +387,8 @@ class StudyOutdoor(StrictModel):
     name: str = Field(min_length=1)
     kind: OutdoorKind
     polygon: Polygon2D
+    #: Height of the surface (m, the levels' datum). The judge tests the surface against the
+    #: indoor floor of every level at this height and at its own level's height.
     level_m: float | None = None
     target: Id | None = None
 

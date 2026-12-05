@@ -167,7 +167,7 @@
       "limit_source": null,
       "limit_status": null,
       "confirmed_by": null,
-      "message": "no outdoor surface lies on indoor floor of its level, and every green roof lies on the building"
+      "message": "no outdoor surface lies on the indoor floor of a level at its height, and every green roof lies on the building"
     },
     {
       "id": "export.clear_inside_grid",
@@ -191,11 +191,11 @@
       "measured": 0.0,
       "unit": "spaces",
       "limit_min": 0.05,
-      "limit_max": 0.2,
-      "limit_source": "measured by the judge on C11, the only stored study with clear polygons: the walls of its rooms take 0.058 to 0.157 m per metre of outline (inner faces 0.06 to 0.225 m inside the grid lines); 0.05 to 0.2 is the agent's margin around that",
+      "limit_max": 0.225,
+      "limit_source": "measured on C11, the only stored study with clear polygons: the inner wall faces of its rooms lie 0.06 to 0.225 m inside the grid lines; 0.05 to 0.225 is that range with 1 cm more on the near side. Taken from C11, so C11 meeting it shows nothing about C11",
       "limit_status": "assumption",
       "confirmed_by": null,
-      "message": "in every room the walls take 0.05 to 0.2 m per metre of outline"
+      "message": "in every room the clear polygon lies 0.05 to 0.225 m inside the grid outline"
     },
     {
       "id": "export.targets_known",
@@ -1486,5 +1486,5 @@
       "message": "lawn_m2 was 73.4 m² in c10 and is 55.35 m² now; it may not shrink without the owner's word"
     }
   ],
-  "result_line": "c11: 10 FAIL, 88 pass, 2 not checked. Limits: 0 confirmed by the owner, 24 agent inferences. Growth: checked against c10. Exploratory study: size, garden, rooms and growth only; no engineering check."
+  "result_line": "c11: 10 FAIL, 88 pass, 2 not checked. Limits: 0 confirmed by the owner, 24 agent inferences, 2 agent assumptions. Growth: checked against c10. Exploratory study: size, garden, rooms and growth only; no engineering check."
 }
