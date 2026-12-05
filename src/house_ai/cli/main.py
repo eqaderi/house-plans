@@ -21,7 +21,7 @@ from pydantic import ValidationError
 
 from house_ai.cad.dwg_oda import DwgConversionError
 from house_ai.cad.layers import load_layer_mapping
-from house_ai.cli import human, plan_cmds, reviewer_cmds
+from house_ai.cli import human, plan_cmds, reviewer_cmds, study_cmds
 from house_ai.cli.exit_codes import EXIT_FAIL, EXIT_OK, EXIT_USAGE
 from house_ai.domain.integrity import FindingSeverity, check_model
 from house_ai.domain.model import HouseModel
@@ -1169,6 +1169,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     plan_cmds.register(sub, actor_arg)
     reviewer_cmds.register(sub, actor_arg)
+    study_cmds.register(sub, actor_arg)
 
     wf = sub.add_parser("workflow").add_subparsers(dest="sub", required=True)
     s = wf.add_parser("transition")

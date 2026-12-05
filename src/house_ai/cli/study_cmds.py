@@ -1,0 +1,136 @@
+"""CLI commands for design studies: the feasibility sheet and the judge (ADR 0036).
+
+Both read files and store nothing: a design study is exploratory.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+from pydantic import ValidationError
+
+from house_ai.domain.study import CheckStatus, DesignTargets, StudyExport, StudyReport
+from house_ai.orchestration.statements import owner_statements
+from house_ai.storage import ProjectStore
+from house_ai.storage.hashing import load_document
+from house_ai.storage.projects import resolve_project_dir
+from house_ai.study import FeasibilitySheet, feasibility, judge
+
+from .exit_codes import EXIT_FAIL, EXIT_OK, EXIT_USAGE
+
+_WORD = {CheckStatus.PASS: "pass", CheckStatus.FAIL: "FAIL", CheckStatus.NOT_CHECKED: "not checked"}
+
+
+def _out(text: str = "") -> None:
+    print(text)
+
+
+class _BadFile(Exception):
+    pass
+
+
+def _load(path: str, model):
+    file = Path(path)
+    if not file.is_file():
+        raise _BadFile(f"no such file: {path}")
+    try:
+        return model.model_validate(load_document(file))
+    except ValidationError as exc:
+        raise _BadFile(f"INVALID {path}\n{exc}") from exc
+
+
+def _statement_ids(project: str | None) -> frozenset[str] | None:
+    if project is None:
+        return None
+    store = ProjectStore(resolve_project_dir(project))
+    return frozenset(st.id for st in owner_statements(store))
+
+
+def render_sheet(sheet: FeasibilitySheet) -> str:
+    out = [
+        f"Feasibility sheet for {sheet.project_id} (lower bounds from the targets; nothing drawn)",
+        "",
+    ]
+    for ln in sheet.lines:
+        value = f"{ln.value:.1%}" if ln.unit == "share" else f"{ln.value:g} {ln.unit}"
+        out.append(f"  {ln.label}: {value}   [{ln.how}]")
+    out += ["", "Based on:"] + [f"  - {b}" for b in sheet.based_on]
+    if sheet.not_counted:
+        out += ["", "Not counted:"] + [f"  - {n}" for n in sheet.not_counted]
+    out.append("")
+    if sheet.conflicts:
+        out.append(f"CONFLICT: {len(sheet.conflicts)} set(s) of targets cannot all hold")
+        out += [f"  - {c.key}: {c.message}" for c in sheet.conflicts]
+    else:
+        out.append("No conflict found by arithmetic. This does not prove a layout exists.")
+    return "\n".join(out)
+
+
+def render_report(report: StudyReport) -> str:
+    out = [report.result_line, "", "Measured:"]
+    for m in report.measurements:
+        value = f"{m.value:.1%}" if m.unit == "share" else f"{m.value:g} {m.unit}"
+        out.append(f"  {m.quantity.value}: {value} ({m.method.value})")
+    out += ["", "Checks:"]
+    order = {CheckStatus.FAIL: 0, CheckStatus.NOT_CHECKED: 1, CheckStatus.PASS: 2}
+    for c in sorted(report.checks, key=lambda c: order[c.status]):
+        out.append(f"  {_WORD[c.status]:11} {c.id}: {c.message}")
+    return "\n".join(out)
+
+
+def cmd_study_feasibility(args: argparse.Namespace) -> int:
+    try:
+        targets = _load(args.targets, DesignTargets)
+    except _BadFile as exc:
+        print(exc)
+        return EXIT_USAGE
+    sheet = feasibility(targets)
+    _out(sheet.model_dump_json(indent=2) if args.json else render_sheet(sheet))
+    return EXIT_FAIL if sheet.conflicts else EXIT_OK
+
+
+def cmd_study_check(args: argparse.Namespace) -> int:
+    try:
+        export = _load(args.export, StudyExport)
+        targets = _load(args.targets, DesignTargets)
+        previous = _load(args.previous, StudyExport) if args.previous else None
+    except _BadFile as exc:
+        print(exc)
+        return EXIT_USAGE
+    report = judge(export, targets, previous, _statement_ids(args.project))
+    text = json.dumps(report.model_dump(mode="json"), indent=2, ensure_ascii=False) + "\n"
+    if args.out:
+        Path(args.out).write_text(text, encoding="utf-8")
+    _out(text.rstrip("\n") if args.json else render_report(report))
+    return EXIT_FAIL if report.failed else EXIT_OK
+
+
+def register(sub, actor_arg=None) -> None:
+    st = sub.add_parser(
+        "study", help="judge a hand-made design study against the owner's targets (exploratory)"
+    )
+    st = st.add_subparsers(dest="sub", required=True)
+
+    s = st.add_parser(
+        "feasibility", help="add up the targets before drawing; exit 1 when they cannot all hold"
+    )
+    s.add_argument("targets", help="design targets file (YAML or JSON)")
+    s.add_argument("--json", action="store_true", help="print the sheet as JSON")
+    s.set_defaults(func=cmd_study_feasibility)
+
+    s = st.add_parser(
+        "check", help="measure a study export and compare it with the targets; exit 1 on any FAIL"
+    )
+    s.add_argument("export", help="study export file (JSON or YAML)")
+    s.add_argument("--targets", required=True, help="design targets file (YAML or JSON)")
+    s.add_argument(
+        "--previous", help="export of the study before this one: turns on the no-growth rule"
+    )
+    s.add_argument(
+        "--project", help="project directory or name: cited owner statements are looked up in it"
+    )
+    s.add_argument("--out", help="also write the report as JSON to this file")
+    s.add_argument("--json", action="store_true", help="print the report as JSON")
+    s.set_defaults(func=cmd_study_check)

@@ -1,0 +1,197 @@
+"""`house-ai study feasibility` and `house-ai study check` through main(argv) (S13-03, S13-05)."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from house_ai.cli.main import main
+from house_ai.domain.study import StudyReport
+
+from . import study_twins as T
+
+
+def _write(tmp_path, name: str, doc: dict) -> str:
+    path = tmp_path / name
+    path.write_text(json.dumps(doc), encoding="utf-8")
+    return str(path)
+
+
+@pytest.fixture
+def files(tmp_path):
+    return {
+        "export": _write(tmp_path, "export.json", T.export_doc()),
+        "targets": _write(tmp_path, "targets.json", T.targets_doc()),
+    }
+
+
+def _limit(doc: dict, quantity: str) -> dict:
+    return next(lim for lim in doc["site_limits"] if lim["quantity"] == quantity)
+
+
+def test_feasibility_prints_the_sums_and_exits_0_when_the_targets_can_hold(files, capsys):
+    assert main(["study", "feasibility", files["targets"]]) == 0
+    out = capsys.readouterr().out
+    assert out.splitlines()[0] == (
+        "Feasibility sheet for twin-house (lower bounds from the targets; nothing drawn)"
+    )
+    assert (
+        "  Smallest floor area: rooms plus halls, stairs and lift: 116.7 m²   [87.5 / (1 - 0.25)]"
+        in out
+    )
+    assert "  Largest lawn the land allows: 371.3 m²   [500 - 66.7 - 12 - 50]" in out
+    assert (
+        "  Smallest share of the parcel that is built or paved: 15.7%   [(66.7 + 12) / 500]" in out
+    )
+    assert "  - lawn_m2 at least 90 (agent inference; source: rule b)" in out
+    assert out.rstrip().splitlines()[-1] == (
+        "No conflict found by arithmetic. This does not prove a layout exists."
+    )
+
+
+def test_feasibility_exits_1_and_names_the_conflict(tmp_path, capsys):
+    doc = T.targets_doc()
+    _limit(doc, "gross_floor_area_m2")["max"] = 110.0
+    assert main(["study", "feasibility", _write(tmp_path, "t.json", doc)]) == 1
+    out = capsys.readouterr().out
+    assert "CONFLICT: 1 set(s) of targets cannot all hold" in out
+    assert (
+        "  - floor_area: The rooms at their smallest sizes need at least 116.7 m² of floor" in out
+    )
+
+
+def test_feasibility_json(files, capsys):
+    assert main(["study", "feasibility", files["targets"], "--json"]) == 0
+    sheet = json.loads(capsys.readouterr().out)
+    assert sheet["project_id"] == "twin-house"
+    assert sheet["conflicts"] == []
+    assert sheet["lines"][1] == {
+        "key": "gross_min_m2",
+        "label": "Smallest floor area: rooms plus halls, stairs and lift",
+        "value": 116.7,
+        "unit": "m²",
+        "how": "87.5 / (1 - 0.25)",
+    }
+
+
+def test_check_passes_the_clean_twin_and_shows_the_result_line_first(files, capsys):
+    assert main(["study", "check", files["export"], "--targets", files["targets"]]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0].startswith(
+        "twin: 0 FAIL, 29 pass, 0 not checked. Limits: 0 confirmed by the owner"
+    )
+    assert "  lawn_m2: 96 m² (measured)" in lines
+    assert "  built_and_paved_share: 21.4% (measured)" in lines
+    assert "  cut_m3: 120 m³ (inferred)" in lines
+    assert (
+        "  pass        export.inside_parcel: every space and outdoor surface lies inside the parcel"
+        in lines
+    )
+
+
+def test_check_exits_1_on_a_fail_and_lists_fails_first(tmp_path, files, capsys):
+    doc = T.export_doc()
+    T.space(doc, "path")["polygon"] = T.rect(-1, 10, 4, 14)
+    doc["reported"] = []
+    export = _write(tmp_path, "bad.json", doc)
+    assert main(["study", "check", export, "--targets", files["targets"]]) == 1
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0].startswith("twin: 1 FAIL, 27 pass, 1 not checked.")
+    checks = lines[lines.index("Checks:") + 1 :]
+    assert (
+        checks[0]
+        == "  FAIL        export.inside_parcel: reach past the parcel boundary: path (4.00 m²)"
+    )
+    assert checks[1] == "  not checked site.cut_m3: not checked: the export reports no cut_m3"
+    assert checks[2].startswith("  pass ")
+
+
+def test_check_writes_the_report_and_prints_json(tmp_path, files, capsys):
+    out_file = tmp_path / "report.json"
+    argv = [
+        "study",
+        "check",
+        files["export"],
+        "--targets",
+        files["targets"],
+        "--out",
+        str(out_file),
+        "--json",
+    ]
+    assert main(argv) == 0
+    printed = capsys.readouterr().out
+    assert printed == out_file.read_text(encoding="utf-8")
+    report = StudyReport.model_validate_json(printed)
+    assert (report.study_id, report.failed, len(report.checks)) == ("twin", False, 29)
+
+
+def test_check_with_a_previous_export_applies_the_no_growth_rule(tmp_path, files, capsys):
+    doc = T.export_doc()
+    doc["levels"][1]["spaces"].append(T.room("den", (2, 8, 6, 10), "bedroom"))
+    grown = _write(tmp_path, "grown.json", doc)
+    argv = ["study", "check", grown, "--targets", files["targets"], "--previous", files["export"]]
+    assert main(argv) == 1
+    out = capsys.readouterr().out
+    assert (
+        "  FAIL        growth.gross_floor_area_m2: gross_floor_area_m2 was 140 m² in twin and is "
+        "148 m² now; it may not rise without the owner's word"
+    ) in out
+
+
+def test_check_looks_cited_statements_up_in_the_project(tmp_path, files, capsys):
+    project = tmp_path / "proj"
+    assert main(["example", "load", str(project), "--actor", "agent:claude-code"]) == 0
+    assert main(["statement", "add", str(project), "--subject", "lawn", "--words", "a big lawn",
+                 "--channel", "test", "--actor", "agent:claude-code"]) == 0  # fmt: skip
+    capsys.readouterr()
+    doc = T.targets_doc()
+    _limit(doc, "lawn_m2")["basis"] = T.owner("rule b", "stmt-001")
+    cited = _write(tmp_path, "cited.json", doc)
+    assert main(["statement", "list", str(project)]) == 0
+    first_id = capsys.readouterr().out.split()[0]
+    assert first_id == "stmt-001"
+
+    argv = ["study", "check", files["export"], "--targets", cited]
+    assert main(argv) == 0
+    assert (
+        "  not checked targets.sources: not checked: targets cite stmt-001"
+        in capsys.readouterr().out
+    )
+    assert main([*argv, "--project", str(project)]) == 0
+    assert (
+        "  pass        targets.sources: every cited owner statement is on record: stmt-001"
+        in capsys.readouterr().out
+    )
+
+    _limit(doc, "lawn_m2")["basis"] = T.owner("rule b", "stmt-777")
+    forged = _write(tmp_path, "forged.json", doc)
+    assert (
+        main(["study", "check", files["export"], "--targets", forged, "--project", str(project)])
+        == 1
+    )
+    assert (
+        "  FAIL        targets.sources: targets cite owner statements that are not on record: "
+        "stmt-777" in capsys.readouterr().out
+    )
+
+
+def test_bad_files_are_refused_with_a_usage_exit(tmp_path, files, capsys):
+    assert main(["study", "check", str(tmp_path / "none.json"), "--targets", files["targets"]]) == 2
+    assert "no such file" in capsys.readouterr().out
+    doc = T.export_doc()
+    doc["reported"].append({"quantity": "lawn_m2", "value": 500.0})
+    assert (
+        main(["study", "check", _write(tmp_path, "x.json", doc), "--targets", files["targets"]])
+        == 2
+    )
+    assert "lawn_m2 is measured by the judge and cannot be reported" in capsys.readouterr().out
+    assert main(["study", "feasibility", files["export"]]) == 2
+    assert "INVALID" in capsys.readouterr().out
+
+
+def test_the_study_commands_store_nothing(tmp_path, files):
+    before = sorted(p.name for p in tmp_path.iterdir())
+    assert main(["study", "check", files["export"], "--targets", files["targets"]]) == 0
+    assert main(["study", "feasibility", files["targets"]]) == 0
+    assert sorted(p.name for p in tmp_path.iterdir()) == before
