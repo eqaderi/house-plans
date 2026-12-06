@@ -1,0 +1,39 @@
+Feasibility sheet for my-house (lower bounds from the targets; nothing drawn)
+
+  Rooms at their smallest, walls included: 304.2 m²   [148.2 m² clear / (1 - 0.1135) + 137 m² given to the grid lines, over 20 targets]
+  Smallest floor area: rooms plus halls, stairs and lift: 418.4 m²   [304.2 / (1 - 0.273)]
+  Share left for halls, stairs and lift at the floor-area limit: 30.9%   [1 - 304.2 / 440]
+  Floor area left at the limit with every room at its smallest and the least circulation: 21.6 m²   [440 - 418.4]
+  Smallest floor area of level lower: 153.9 m²   [111.9 / (1 - 0.273)]
+  Smallest floor area of level main: 159 m²   [115.6 / (1 - 0.273)]
+  Smallest floor area of level road: 105.5 m²   [76.7 / (1 - 0.273)]
+  Smallest building cover (the largest level, as if levels were stacked): 159 m²   [level main]
+  Terraces, courts and paths at their smallest: 76 m²   [2 outdoor targets]
+  Smallest share of the parcel that is built or paved: 39.2%   [(159 + 76) / 600]
+  Largest lawn the land allows: 312.6 m²   [600 - 159 - 76 - 52.4]
+
+Based on:
+  - wall_share = 0.1135 of a room's grid area (agent assumption; source: measured by the judge on C11: 11.35 % of its rooms' area to the grid lines is wall, halls and shafts left out (replay/RESULTS.md); C11 is the only stored study with clear polygons)
+  - circulation_share_min = 0.273 of the gross floor area (agent assumption; source: the lowest share the judge measured on a stored study, halls, stairs, lift and riser shafts together: C11 27.3 %; C08 to C10 are 31.6 to 34.7 % (replay/RESULTS.md))
+  - indoor sizes assumed where the owner gave none: office 9.84 m², wc-road 2.61 m², plant 6.8 m², dining 12.44 m², master-ensuite 5.43 m², master-dressing 3.51 m², wet-cluster 11.48 m², grandparents-ensuite 5.49 m², lounge 23.49 m², household-store 5.12 m², bathroom-lower 6.99 m² (each with its source in the targets file)
+  - outdoor sizes assumed where the owner gave none: arrival-court 40.6 m², terrace-south 35.4 m² (each with its source in the targets file)
+  - gross_floor_area_m2 at most 440 (agent inference; source: stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big')
+  - parcel_area_m2 = 600 m² (agent assumption; source: site record: parcel area measured from the survey CAD, about 600 m² (contract §7); boundary not yet confirmed by the owner)
+  - unusable_land_m2 = 52.4 m² (agent assumption; source: the site record's setback envelope (site v3, an inference: reviews/CONFIRM-SITE.md): 547.57 m² of the 600.0 m² parcel lies inside the 1 m setbacks, so 52.4 m² does not; rule 4.7 keeps house, terraces and paths out of the setbacks)
+  - lawn_m2 at least 110 (agent inference; source: stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden)
+
+Studies on record against the site limits:
+  - c08-1: gross_floor_area_m2 525, lawn_m2 35.46: misses gross_floor_area_m2, lawn_m2
+  - c08-2: gross_floor_area_m2 523.85, lawn_m2 42.62: misses gross_floor_area_m2, lawn_m2
+  - c08-3: gross_floor_area_m2 553.43, lawn_m2 35.46: misses gross_floor_area_m2, lawn_m2
+  - c09-1: gross_floor_area_m2 451.8, lawn_m2 109.08: misses gross_floor_area_m2, lawn_m2
+  - c09-2: gross_floor_area_m2 463.02, lawn_m2 109.08: misses gross_floor_area_m2, lawn_m2
+  - c10: gross_floor_area_m2 459.16, lawn_m2 73.4: misses gross_floor_area_m2, lawn_m2
+  - c11: gross_floor_area_m2 510.29, lawn_m2 55.35: misses gross_floor_area_m2, lawn_m2
+
+Not counted:
+  - no max limit on building_cover_m2: not compared
+  - no max limit on built_and_paved_share: not compared
+
+No conflict found by arithmetic. This does not prove a layout exists.
+UNPROVEN: None of the 7 studies on record meets all the site limits together. Treat the limits as untested: do not promise them before a study meets them.

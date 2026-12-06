@@ -7,6 +7,7 @@ SKILL_ARCHITECTURAL_PROGRAMMING = "architectural-programming"
 SKILL_GENERATE_PLAN_OPTIONS = "generate-plan-options"
 SKILL_CRITIQUE_PLAN = "critique-plan"
 SKILL_VISUAL_REVIEW = "visual-review"
+SKILL_DESIGN_STUDY = "design-study"
 
 CANONICAL_SKILL_NAMES = (
     SKILL_SITE_SURVEY_REVIEW,
@@ -14,6 +15,7 @@ CANONICAL_SKILL_NAMES = (
     SKILL_GENERATE_PLAN_OPTIONS,
     SKILL_CRITIQUE_PLAN,
     SKILL_VISUAL_REVIEW,
+    SKILL_DESIGN_STUDY,
 )
 
 #: The only copy of each skill; Codex, Gemini CLI and Antigravity read it here (ADR 0034).

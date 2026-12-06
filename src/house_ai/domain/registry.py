@@ -29,6 +29,7 @@ from .provenance import ArtifactKind, SourceDocument
 from .records import AssumptionsFile, OpenQuestionsFile, OwnerStatementsFile
 from .revision_ops import RevisionOpsFile
 from .site import CadImportProvenance, Site
+from .study import DesignTargets, StudyExport, StudyReport
 from .usability import FurnitureTemplate
 from .visual_critique import VisualCritiqueFile
 from .workflow import Approval, Blocker, ProjectManifest, WorkflowEvent
@@ -68,6 +69,9 @@ SCHEMAS: dict[str, type[BaseModel]] = {
     "benchmark_fixture": BenchmarkFixture,
     "revision_ops": RevisionOpsFile,
     "visual_critique": VisualCritiqueFile,
+    "design_targets": DesignTargets,
+    "study_export": StudyExport,
+    "study_report": StudyReport,
 }
 
 

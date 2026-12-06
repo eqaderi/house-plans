@@ -1,0 +1,329 @@
+{
+  "$defs": {
+    "CheckCode": {
+      "description": "Every kind of check the judge makes. Each has a seeded twin in the tests.",
+      "enum": [
+        "parcel",
+        "spaces_overlap",
+        "outside_parcel",
+        "outdoor_misplaced",
+        "clear_outside_grid",
+        "wall_take",
+        "unknown_target",
+        "wrong_kind",
+        "target_source",
+        "site_limit",
+        "space_area",
+        "space_clear_rectangle",
+        "space_count",
+        "space_missing",
+        "space_level",
+        "space_unlisted",
+        "previous_study",
+        "growth"
+      ],
+      "title": "CheckCode",
+      "type": "string"
+    },
+    "CheckStatus": {
+      "enum": [
+        "pass",
+        "fail",
+        "not_checked"
+      ],
+      "title": "CheckStatus",
+      "type": "string"
+    },
+    "ClaimStatus": {
+      "description": "How an evaluator produced a reported value.",
+      "enum": [
+        "measured",
+        "inferred",
+        "simulated",
+        "ai_judgment",
+        "not_checked"
+      ],
+      "title": "ClaimStatus",
+      "type": "string"
+    },
+    "Epistemic": {
+      "description": "Epistemic status of a statement about the project.",
+      "enum": [
+        "verified_fact",
+        "inference",
+        "assumption",
+        "preference",
+        "simulation_result",
+        "professional_approval",
+        "unknown"
+      ],
+      "title": "Epistemic",
+      "type": "string"
+    },
+    "Measurement": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "$ref": "#/$defs/ClaimStatus"
+        },
+        "quantity": {
+          "$ref": "#/$defs/Quantity"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "quantity",
+        "value",
+        "unit",
+        "method"
+      ],
+      "title": "Measurement",
+      "type": "object"
+    },
+    "Quantity": {
+      "description": "A number about a whole study. The judge measures the first group from polygons;\nthe second group can only be reported by the study's author.",
+      "enum": [
+        "gross_floor_area_m2",
+        "building_cover_m2",
+        "built_and_paved_m2",
+        "built_and_paved_share",
+        "lawn_m2",
+        "planted_m2",
+        "circulation_m2",
+        "circulation_share",
+        "room_count",
+        "cut_m3",
+        "fill_m3",
+        "retaining_wall_m"
+      ],
+      "title": "Quantity",
+      "type": "string"
+    },
+    "StudyCheck": {
+      "additionalProperties": false,
+      "description": "One row of the judge's report. Every field is computed by the judge.",
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/CheckCode"
+        },
+        "confirmed_by": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confirmed By"
+        },
+        "id": {
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "limit_max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limit Max"
+        },
+        "limit_min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limit Min"
+        },
+        "limit_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limit Source"
+        },
+        "limit_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Epistemic"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "measured": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Measured"
+        },
+        "message": {
+          "minLength": 1,
+          "title": "Message",
+          "type": "string"
+        },
+        "method": {
+          "$ref": "#/$defs/ClaimStatus"
+        },
+        "status": {
+          "$ref": "#/$defs/CheckStatus"
+        },
+        "unit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Unit"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "status",
+        "method",
+        "message"
+      ],
+      "title": "StudyCheck",
+      "type": "object"
+    }
+  },
+  "$id": "https://house-ai.local/schemas/study_report.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The judge's report on one study export. Exploratory: it passes no gate.",
+  "properties": {
+    "checks": {
+      "items": {
+        "$ref": "#/$defs/StudyCheck"
+      },
+      "title": "Checks",
+      "type": "array"
+    },
+    "export_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Export Sha256"
+    },
+    "floor_area_by_level_m2": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Floor Area By Level M2",
+      "type": "object"
+    },
+    "measurements": {
+      "items": {
+        "$ref": "#/$defs/Measurement"
+      },
+      "title": "Measurements",
+      "type": "array"
+    },
+    "previous_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Previous Sha256"
+    },
+    "previous_study_id": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Previous Study Id"
+    },
+    "project_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$",
+      "title": "Project Id",
+      "type": "string"
+    },
+    "result_line": {
+      "minLength": 1,
+      "title": "Result Line",
+      "type": "string"
+    },
+    "schema_version": {
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "study_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$",
+      "title": "Study Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "study_id",
+    "project_id",
+    "measurements",
+    "checks",
+    "result_line"
+  ],
+  "title": "StudyReport",
+  "type": "object"
+}
