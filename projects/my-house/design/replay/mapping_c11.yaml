@@ -1,0 +1,32 @@
+# C11 (989_2026-11-22_claude-c11): which target of design/targets.yaml each room answers to.
+# Written by agent:claude-code on 2026-12-05 for the replay; C11's author did not map its rooms.
+# A room left out answers to no target, and the judge lists it under program.unlisted.
+garage: garage
+office: office
+wc-r: wc-road
+plant: plant
+kitchen: kitchen
+pantry: pantry
+dining: dining
+living: living
+master: master
+ens: master-ensuite
+dress: master-dressing
+sh-m: wet-cluster
+wc-m: wet-cluster
+wudu: wet-cluster
+wlob: wet-cluster
+guest: grandparents
+gens: grandparents-ensuite
+boys: boys
+girls: girls
+lounge: lounge
+laundry: laundry
+store-u: household-store
+sh-l: bathroom-lower
+wc-l: bathroom-lower
+lav: bathroom-lower
+court-w: arrival-court
+t-south: terrace-south
+# Left unmapped on purpose, no line in the targets asks for them:
+#   tanks (WATER + TANKS, main), bulk (BULK STORE, main), store-s (STORE, lower), gwalk (WALK-IN, lower)

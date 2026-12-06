@@ -1,0 +1,359 @@
+{
+  "$defs": {
+    "OutdoorKind": {
+      "enum": [
+        "terrace",
+        "paved",
+        "stair",
+        "lawn",
+        "planted",
+        "green_roof"
+      ],
+      "title": "OutdoorKind",
+      "type": "string"
+    },
+    "Polygon2D": {
+      "additionalProperties": false,
+      "description": "A simple polygon, optionally with holes. Rings are not closed explicitly.",
+      "properties": {
+        "holes": {
+          "items": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "minItems": 3,
+            "type": "array"
+          },
+          "title": "Holes",
+          "type": "array"
+        },
+        "outer": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 3,
+          "title": "Outer",
+          "type": "array"
+        }
+      },
+      "required": [
+        "outer"
+      ],
+      "title": "Polygon2D",
+      "type": "object"
+    },
+    "Quantity": {
+      "description": "A number about a whole study. The judge measures the first group from polygons;\nthe second group can only be reported by the study's author.",
+      "enum": [
+        "gross_floor_area_m2",
+        "building_cover_m2",
+        "built_and_paved_m2",
+        "built_and_paved_share",
+        "lawn_m2",
+        "planted_m2",
+        "circulation_m2",
+        "circulation_share",
+        "room_count",
+        "cut_m3",
+        "fill_m3",
+        "retaining_wall_m"
+      ],
+      "title": "Quantity",
+      "type": "string"
+    },
+    "ReportedQuantity": {
+      "additionalProperties": false,
+      "description": "A number the study's own code produced and the judge cannot re-measure.",
+      "properties": {
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "quantity": {
+          "$ref": "#/$defs/Quantity"
+        },
+        "value": {
+          "minimum": 0,
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "quantity",
+        "value"
+      ],
+      "title": "ReportedQuantity",
+      "type": "object"
+    },
+    "SpaceKind": {
+      "enum": [
+        "room",
+        "circulation",
+        "shaft"
+      ],
+      "title": "SpaceKind",
+      "type": "string"
+    },
+    "StudyLevel": {
+      "additionalProperties": false,
+      "properties": {
+        "floor_level_m": {
+          "title": "Floor Level M",
+          "type": "number"
+        },
+        "key": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$",
+          "title": "Key",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "outdoor": {
+          "items": {
+            "$ref": "#/$defs/StudyOutdoor"
+          },
+          "title": "Outdoor",
+          "type": "array"
+        },
+        "spaces": {
+          "items": {
+            "$ref": "#/$defs/StudySpace"
+          },
+          "title": "Spaces",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "name",
+        "floor_level_m"
+      ],
+      "title": "StudyLevel",
+      "type": "object"
+    },
+    "StudyOutdoor": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/OutdoorKind"
+        },
+        "level_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Level M"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "polygon": {
+          "$ref": "#/$defs/Polygon2D"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "polygon"
+      ],
+      "title": "StudyOutdoor",
+      "type": "object"
+    },
+    "StudySpace": {
+      "additionalProperties": false,
+      "properties": {
+        "clear_polygon": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Polygon2D"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/SpaceKind",
+          "default": "room"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "polygon": {
+          "$ref": "#/$defs/Polygon2D"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "polygon"
+      ],
+      "title": "StudySpace",
+      "type": "object"
+    }
+  },
+  "$id": "https://house-ai.local/schemas/study_export.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "The data file one design study (or one option of it) hands to the judge.",
+  "properties": {
+    "frame": {
+      "minLength": 1,
+      "title": "Frame",
+      "type": "string"
+    },
+    "levels": {
+      "items": {
+        "$ref": "#/$defs/StudyLevel"
+      },
+      "minItems": 1,
+      "title": "Levels",
+      "type": "array"
+    },
+    "parcel": {
+      "$ref": "#/$defs/Polygon2D"
+    },
+    "reported": {
+      "items": {
+        "$ref": "#/$defs/ReportedQuantity"
+      },
+      "title": "Reported",
+      "type": "array"
+    },
+    "revises": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Revises"
+    },
+    "schema_version": {
+      "default": "0.1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "source": {
+      "minLength": 1,
+      "title": "Source",
+      "type": "string"
+    },
+    "study_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "pattern": "^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$",
+      "title": "Study Id",
+      "type": "string"
+    },
+    "title": {
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    }
+  },
+  "required": [
+    "study_id",
+    "title",
+    "source",
+    "frame",
+    "parcel",
+    "levels"
+  ],
+  "title": "StudyExport",
+  "type": "object"
+}

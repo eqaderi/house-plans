@@ -1,0 +1,1542 @@
+{
+ "schema_version": "0.1.0",
+ "study_id": "c08-3",
+ "title": "C08-3: Kitchen-at-the-heart house · from owner's C",
+ "source": "projects/my-house/design/replay/export_study.py on 992_2026-10-27_claude-c08",
+ "frame": "u = metres east along the north boundary (downhill), v = metres south; origin at the NW parcel corner",
+ "revises": null,
+ "parcel": {
+  "outer": [
+   [
+    0.0,
+    0.0
+   ],
+   [
+    -10.081,
+    18.422
+   ],
+   [
+    22.489,
+    18.422
+   ],
+   [
+    32.57,
+    0.0
+   ]
+  ],
+  "holes": []
+ },
+ "levels": [
+  {
+   "key": "road",
+   "name": "ROAD LEVEL",
+   "floor_level_m": 1677.5,
+   "spaces": [
+    {
+     "id": "garage",
+     "name": "GARAGE · 2 CARS + WORKBENCH",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        6.8,
+        1.1
+       ],
+       [
+        6.8,
+        9.5
+       ],
+       [
+        0.0,
+        9.5
+       ],
+       [
+        0.0,
+        1.1
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "stair-r",
+     "name": "STAIR 24R",
+     "kind": "circulation",
+     "polygon": {
+      "outer": [
+       [
+        10.0,
+        1.1
+       ],
+       [
+        10.0,
+        7.3
+       ],
+       [
+        6.8,
+        7.3
+       ],
+       [
+        6.8,
+        1.1
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "lift-r",
+     "name": "LIFT",
+     "kind": "circulation",
+     "polygon": {
+      "outer": [
+       [
+        12.1,
+        5.0
+       ],
+       [
+        12.1,
+        7.3
+       ],
+       [
+        10.0,
+        7.3
+       ],
+       [
+        10.0,
+        5.0
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "lobby-r",
+     "name": "CORE LOBBY",
+     "kind": "circulation",
+     "polygon": {
+      "outer": [
+       [
+        12.1,
+        7.3
+       ],
+       [
+        12.1,
+        9.5
+       ],
+       [
+        6.8,
+        9.5
+       ],
+       [
+        6.8,
+        7.3
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "hall-r",
+     "name": "ENTRANCE HALL",
+     "kind": "circulation",
+     "polygon": {
+      "outer": [
+       [
+        9.4,
+        9.5
+       ],
+       [
+        9.4,
+        11.6
+       ],
+       [
+        0.0,
+        11.6
+       ],
+       [
+        0.0,
+        9.5
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "office",
+     "name": "QUIET OFFICE",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        12.6,
+        9.5
+       ],
+       [
+        12.6,
+        12.6
+       ],
+       [
+        9.4,
+        12.6
+       ],
+       [
+        9.4,
+        9.5
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "wc-r",
+     "name": "WC + SHOWER",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        9.4,
+        11.6
+       ],
+       [
+        9.4,
+        13.3
+       ],
+       [
+        7.2,
+        13.3
+       ],
+       [
+        7.2,
+        11.6
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "plant",
+     "name": "PLANT + TANKS",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        7.2,
+        11.6
+       ],
+       [
+        7.2,
+        13.3
+       ],
+       [
+        3.4,
+        13.3
+       ],
+       [
+        3.4,
+        11.6
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    }
+   ],
+   "outdoor": [
+    {
+     "id": "deck-r",
+     "name": "OFFICE ROOF DECK",
+     "kind": "terrace",
+     "polygon": {
+      "outer": [
+       [
+        19.2,
+        7.3
+       ],
+       [
+        19.2,
+        13.0
+       ],
+       [
+        12.6,
+        13.0
+       ],
+       [
+        12.6,
+        7.3
+       ]
+      ],
+      "holes": []
+     },
+     "level_m": 1677.45,
+     "target": null
+    },
+    {
+     "id": "fore",
+     "name": "FORECOURT",
+     "kind": "paved",
+     "polygon": {
+      "outer": [
+       [
+        -0.6,
+        1.1
+       ],
+       [
+        -6.3,
+        11.6
+       ],
+       [
+        0.0,
+        11.6
+       ],
+       [
+        0.0,
+        1.1
+       ]
+      ],
+      "holes": []
+     },
+     "level_m": 1677.4,
+     "target": null
+    }
+   ]
+  },
+  {
+   "key": "main",
+   "name": "MAIN FLOOR",
+   "floor_level_m": 1673.6,
+   "spaces": [
+    {
+     "id": "pantry",
+     "name": "PANTRY",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        10.3,
+        9.5
+       ],
+       [
+        10.3,
+        11.7
+       ],
+       [
+        8.2,
+        11.7
+       ],
+       [
+        8.2,
+        9.5
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "store-m",
+     "name": "STORE",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        3.8,
+        4.6
+       ],
+       [
+        3.8,
+        7.3
+       ],
+       [
+        2.0,
+        7.3
+       ],
+       [
+        2.0,
+        4.6
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "wc-m",
+     "name": "WC",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        5.3,
+        2.8
+       ],
+       [
+        5.3,
+        4.9
+       ],
+       [
+        3.8,
+        4.9
+       ],
+       [
+        3.8,
+        2.8
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "sh-m",
+     "name": "SHOWER",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        6.8,
+        2.8
+       ],
+       [
+        6.8,
+        4.9
+       ],
+       [
+        5.3,
+        4.9
+       ],
+       [
+        5.3,
+        2.8
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "wudu",
+     "name": "WUDU",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        5.3,
+        4.9
+       ],
+       [
+        5.3,
+        7.3
+       ],
+       [
+        3.8,
+        7.3
+       ],
+       [
+        3.8,
+        4.9
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "wlob",
+     "name": "LOBBY",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        6.8,
+        4.9
+       ],
+       [
+        6.8,
+        7.3
+       ],
+       [
+        5.3,
+        7.3
+       ],
+       [
+        5.3,
+        4.9
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "stair-m",
+     "name": "STAIR",
+     "kind": "circulation",
+     "polygon": {
+      "outer": [
+       [
+        10.0,
+        1.1
+       ],
+       [
+        10.0,
+        7.3
+       ],
+       [
+        6.8,
+        7.3
+       ],
+       [
+        6.8,
+        1.1
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "lift-m",
+     "name": "LIFT",
+     "kind": "circulation",
+     "polygon": {
+      "outer": [
+       [
+        12.1,
+        5.0
+       ],
+       [
+        12.1,
+        7.3
+       ],
+       [
+        10.0,
+        7.3
+       ],
+       [
+        10.0,
+        5.0
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "ens",
+     "name": "ENSUITE",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        12.1,
+        1.1
+       ],
+       [
+        12.1,
+        5.0
+       ],
+       [
+        10.0,
+        5.0
+       ],
+       [
+        10.0,
+        1.1
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "dress",
+     "name": "DRESS",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        14.0,
+        1.1
+       ],
+       [
+        14.0,
+        3.6
+       ],
+       [
+        12.1,
+        3.6
+       ],
+       [
+        12.1,
+        1.1
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "master",
+     "name": "MASTER BEDROOM",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        14.0,
+        1.1
+       ],
+       [
+        17.2,
+        1.1
+       ],
+       [
+        17.2,
+        5.4
+       ],
+       [
+        12.1,
+        5.4
+       ],
+       [
+        12.1,
+        3.6
+       ],
+       [
+        14.0,
+        3.6
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "mlob",
+     "name": "mlob",
+     "kind": "circulation",
+     "polygon": {
+      "outer": [
+       [
+        13.6,
+        5.4
+       ],
+       [
+        13.6,
+        7.3
+       ],
+       [
+        12.1,
+        7.3
+       ],
+       [
+        12.1,
+        5.4
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "hall",
+     "name": "FAMILY HALL",
+     "kind": "circulation",
+     "polygon": {
+      "outer": [
+       [
+        13.6,
+        7.3
+       ],
+       [
+        13.6,
+        9.5
+       ],
+       [
+        2.0,
+        9.5
+       ],
+       [
+        2.0,
+        7.3
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "entry",
+     "name": "ENTRY",
+     "kind": "circulation",
+     "polygon": {
+      "outer": [
+       [
+        4.2,
+        9.5
+       ],
+       [
+        4.2,
+        13.4
+       ],
+       [
+        2.0,
+        13.4
+       ],
+       [
+        2.0,
+        9.5
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "dining",
+     "name": "DINING 6–8",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        8.2,
+        9.5
+       ],
+       [
+        8.2,
+        13.4
+       ],
+       [
+        4.2,
+        13.4
+       ],
+       [
+        4.2,
+        9.5
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "kitchen",
+     "name": "KITCHEN",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        8.2,
+        11.7
+       ],
+       [
+        10.3,
+        11.7
+       ],
+       [
+        10.3,
+        9.5
+       ],
+       [
+        13.6,
+        9.5
+       ],
+       [
+        13.6,
+        13.4
+       ],
+       [
+        8.2,
+        13.4
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "living",
+     "name": "LIVING",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        13.6,
+        5.4
+       ],
+       [
+        19.2,
+        5.4
+       ],
+       [
+        19.2,
+        13.4
+       ],
+       [
+        13.6,
+        13.4
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    }
+   ],
+   "outdoor": [
+    {
+     "id": "t-ne",
+     "name": "MASTER TERRACE",
+     "kind": "terrace",
+     "polygon": {
+      "outer": [
+       [
+        19.2,
+        1.1
+       ],
+       [
+        19.2,
+        5.4
+       ],
+       [
+        17.2,
+        5.4
+       ],
+       [
+        17.2,
+        1.1
+       ]
+      ],
+      "holes": []
+     },
+     "level_m": 1673.58,
+     "target": null
+    },
+    {
+     "id": "t-south",
+     "name": "SOUTH TERRACE",
+     "kind": "terrace",
+     "polygon": {
+      "outer": [
+       [
+        19.2,
+        13.4
+       ],
+       [
+        19.2,
+        16.4
+       ],
+       [
+        4.2,
+        16.4
+       ],
+       [
+        4.2,
+        13.4
+       ]
+      ],
+      "holes": []
+     },
+     "level_m": 1673.58,
+     "target": null
+    },
+    {
+     "id": "t-east",
+     "name": "EAST TERRACE",
+     "kind": "terrace",
+     "polygon": {
+      "outer": [
+       [
+        22.2,
+        5.4
+       ],
+       [
+        22.2,
+        16.4
+       ],
+       [
+        19.2,
+        16.4
+       ],
+       [
+        19.2,
+        5.4
+       ]
+      ],
+      "holes": []
+     },
+     "level_m": 1673.58,
+     "target": null
+    },
+    {
+     "id": "court-w",
+     "name": "ARRIVAL COURT",
+     "kind": "paved",
+     "polygon": {
+      "outer": [
+       [
+        0.0,
+        9.6
+       ],
+       [
+        2.0,
+        9.6
+       ],
+       [
+        2.0,
+        16.4
+       ],
+       [
+        4.2,
+        16.4
+       ],
+       [
+        4.2,
+        17.4
+       ],
+       [
+        -1.2,
+        17.4
+       ],
+       [
+        -1.2,
+        11.6
+       ],
+       [
+        0.0,
+        11.6
+       ]
+      ],
+      "holes": []
+     },
+     "level_m": 1673.6,
+     "target": null
+    },
+    {
+     "id": "gstair",
+     "name": "GARDEN STAIR 22R",
+     "kind": "stair",
+     "polygon": {
+      "outer": [
+       [
+        -2.4,
+        11.6
+       ],
+       [
+        -1.2,
+        11.6
+       ],
+       [
+        -1.2,
+        17.4
+       ],
+       [
+        -2.4,
+        17.4
+       ]
+      ],
+      "holes": []
+     },
+     "level_m": 1677.4,
+     "target": null
+    }
+   ]
+  },
+  {
+   "key": "lower",
+   "name": "LOWER FLOOR + GARDEN",
+   "floor_level_m": 1670.0,
+   "spaces": [
+    {
+     "id": "store-l",
+     "name": "STORE",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        6.8,
+        4.0
+       ],
+       [
+        6.8,
+        7.3
+       ],
+       [
+        5.0,
+        7.3
+       ],
+       [
+        5.0,
+        4.0
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "stair-l",
+     "name": "STAIR",
+     "kind": "circulation",
+     "polygon": {
+      "outer": [
+       [
+        10.0,
+        1.1
+       ],
+       [
+        10.0,
+        7.3
+       ],
+       [
+        6.8,
+        7.3
+       ],
+       [
+        6.8,
+        1.1
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "lift-l",
+     "name": "LIFT",
+     "kind": "circulation",
+     "polygon": {
+      "outer": [
+       [
+        12.1,
+        5.0
+       ],
+       [
+        12.1,
+        7.3
+       ],
+       [
+        10.0,
+        7.3
+       ],
+       [
+        10.0,
+        5.0
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "riser",
+     "name": "RISERS",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        12.1,
+        2.8
+       ],
+       [
+        12.1,
+        5.0
+       ],
+       [
+        10.0,
+        5.0
+       ],
+       [
+        10.0,
+        2.8
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "wc-l",
+     "name": "WC",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        13.8,
+        2.8
+       ],
+       [
+        13.8,
+        4.9
+       ],
+       [
+        12.1,
+        4.9
+       ],
+       [
+        12.1,
+        2.8
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "sh-l",
+     "name": "SHOWER",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        15.5,
+        2.8
+       ],
+       [
+        15.5,
+        4.9
+       ],
+       [
+        13.8,
+        4.9
+       ],
+       [
+        13.8,
+        2.8
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "bath-l",
+     "name": "BASINS",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        15.5,
+        4.9
+       ],
+       [
+        15.5,
+        7.3
+       ],
+       [
+        12.1,
+        7.3
+       ],
+       [
+        12.1,
+        4.9
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "laundry",
+     "name": "LAUNDRY + DRYING",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        8.2,
+        7.3
+       ],
+       [
+        8.2,
+        11.6
+       ],
+       [
+        5.0,
+        11.6
+       ],
+       [
+        5.0,
+        7.3
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "boys",
+     "name": "BOYS",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        11.1,
+        11.6
+       ],
+       [
+        11.1,
+        16.4
+       ],
+       [
+        6.8,
+        16.4
+       ],
+       [
+        6.8,
+        11.6
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "girls",
+     "name": "GIRLS",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        15.4,
+        11.6
+       ],
+       [
+        15.4,
+        16.4
+       ],
+       [
+        11.1,
+        16.4
+       ],
+       [
+        11.1,
+        11.6
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "hall-l",
+     "name": "FAMILY HALL + TEA BAR",
+     "kind": "circulation",
+     "polygon": {
+      "outer": [
+       [
+        8.2,
+        7.3
+       ],
+       [
+        15.5,
+        7.3
+       ],
+       [
+        15.5,
+        9.4
+       ],
+       [
+        17.6,
+        9.4
+       ],
+       [
+        17.6,
+        11.6
+       ],
+       [
+        8.2,
+        11.6
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "gens",
+     "name": "SEATED ENSUITE",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        17.6,
+        2.8
+       ],
+       [
+        17.6,
+        5.6
+       ],
+       [
+        15.5,
+        5.6
+       ],
+       [
+        15.5,
+        2.8
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "guest",
+     "name": "GRANDPARENTS / GUEST",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        22.2,
+        2.8
+       ],
+       [
+        22.2,
+        7.3
+       ],
+       [
+        17.6,
+        7.3
+       ],
+       [
+        17.6,
+        2.8
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "gvest",
+     "name": "gvest",
+     "kind": "circulation",
+     "polygon": {
+      "outer": [
+       [
+        17.6,
+        5.6
+       ],
+       [
+        17.6,
+        7.3
+       ],
+       [
+        15.5,
+        7.3
+       ],
+       [
+        15.5,
+        5.6
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "lounge",
+     "name": "GARDEN LOUNGE",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        15.5,
+        7.3
+       ],
+       [
+        22.2,
+        7.3
+       ],
+       [
+        22.2,
+        11.6
+       ],
+       [
+        17.6,
+        11.6
+       ],
+       [
+        17.6,
+        9.4
+       ],
+       [
+        15.5,
+        9.4
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    },
+    {
+     "id": "study",
+     "name": "STUDY / PLAY",
+     "kind": "room",
+     "polygon": {
+      "outer": [
+       [
+        22.2,
+        11.6
+       ],
+       [
+        22.2,
+        16.4
+       ],
+       [
+        15.4,
+        16.4
+       ],
+       [
+        15.4,
+        11.6
+       ]
+      ],
+      "holes": []
+     },
+     "clear_polygon": null,
+     "target": null
+    }
+   ],
+   "outdoor": [
+    {
+     "id": "t-low",
+     "name": "GARDEN TERRACE",
+     "kind": "terrace",
+     "polygon": {
+      "outer": [
+       [
+        25.2,
+        2.8
+       ],
+       [
+        25.2,
+        16.4
+       ],
+       [
+        22.2,
+        16.4
+       ],
+       [
+        22.2,
+        2.8
+       ]
+      ],
+      "holes": []
+     },
+     "level_m": 1669.98,
+     "target": null
+    },
+    {
+     "id": "walk-s",
+     "name": "walk-s",
+     "kind": "paved",
+     "polygon": {
+      "outer": [
+       [
+        25.2,
+        16.4
+       ],
+       [
+        25.2,
+        17.4
+       ],
+       [
+        6.8,
+        17.4
+       ],
+       [
+        6.8,
+        16.4
+       ]
+      ],
+      "holes": []
+     },
+     "level_m": 1669.85,
+     "target": null
+    },
+    {
+     "id": "lawn",
+     "name": "EAST LAWN",
+     "kind": "lawn",
+     "polygon": {
+      "outer": [
+       [
+        31.43,
+        0.0
+       ],
+       [
+        25.2,
+        0.0
+       ],
+       [
+        25.2,
+        11.385
+       ]
+      ],
+      "holes": []
+     },
+     "level_m": 1668.6,
+     "target": null
+    }
+   ]
+  }
+ ],
+ "reported": [
+  {
+   "quantity": "cut_m3",
+   "value": 234.0,
+   "note": "992_2026-10-27_claude-c08/c08-3/checks.json: earthworks.total_cut_m3"
+  },
+  {
+   "quantity": "fill_m3",
+   "value": 128.0,
+   "note": "992_2026-10-27_claude-c08/c08-3/checks.json: earthworks.total_fill_m3"
+  }
+ ]
+}
