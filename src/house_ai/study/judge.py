@@ -12,7 +12,8 @@ judge does about that (ADR 0036):
 - an outdoor surface cannot lie over or under the indoor floor of a level less than 2 m
   from its own height, nor on or under another surface less than 2 m from it (hard on
   soft ground excepted), nor a green roof off the building; two spaces may not share
-  floor on one level or on levels less than 2 m apart; an outdoor target's size is the
+  floor on one level or on levels less than 2 m apart (a stair, lift or shaft between
+  split levels excepted), heights compared to 0.01 m; an outdoor target's size is the
   ground its surfaces give, not their outlines;
 - a clear polygon counts only where it cannot help the study: against a maximum the
   clear floor is at least the grid polygon shrunk by the deepest wall face, against a

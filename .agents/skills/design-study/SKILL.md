@@ -45,7 +45,7 @@ A design study is a design typed by hand in `projects/<project>/design/<study>/`
 3. **Draw** the garden and the size limits first, the rooms after. Start from the newest study's code in the project.
    Done when the study's build script runs clean.
 
-4. **Export.** A script writes `<study>/study.json` from the geometry the drawings use (reference: `projects/my-house/design/replay/export_study.py`). A study that revises another one names it in `revises`, and so does a new study made after a review of an earlier one (C11 after the C10 review). Each outdoor surface sits under the level it stands on, with its own height in `level_m`.
+4. **Export.** A script writes `<study>/study.json` from the geometry the drawings use (reference: `projects/my-house/design/replay/export_study.py`). A study that revises another one names it in `revises`, and so does a new study made after a review of an earlier one (C11 after the C10 review). Each outdoor surface sits under the level it stands on, with its own height in `level_m`. A stair, lift or shaft between split levels less than 2 m apart is drawn on each level it serves, as `circulation` or `shaft`; any room drawn there over or under another level's floor less than 2 m away FAILs as one place drawn twice.
    Done when every space the drawings show is in the export, and every room names the target it answers to or is on your list of rooms to ask the owner about.
 
 5. **Judge**, with `--previous` whenever the export names a study in `revises`. The previous export is the one the reviewers of that study saw: its kept `reviewed-<n>/study.json` (the highest `<n>`), or its `study.json` when it was never reviewed.

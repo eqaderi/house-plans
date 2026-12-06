@@ -1562,9 +1562,12 @@ def test_a_rectangle_on_lawn_is_fitted_where_nothing_lies_over_it():
         (("lawn", "planted"), (0.0, 0.0), 6.0),  # ground on ground
         (("paved", "lawn"), (0.0, 0.0), None),  # paving laid on lawn: the lawn counts around it
         (("paved", "terrace"), (0.0, 3.0), None),  # a balcony over paving
-        (("paved", "terrace"), (0.0, 0.009), 6.0),  # under 0.01 m apart is one height
+        (("paved", "terrace"), (0.0, 0.004), 6.0),  # shown as 0.00 m apart: one height
+        (("paved", "terrace"), (0.0, 0.009), 6.0),  # shown as 0.01 m apart, and compared so
+        (("paved", "terrace"), (3.0, 0.0), None),  # review 5, finding 2 (b): the later one lower
         (("paved", "terrace"), (0.0, 1.99), 6.0),  # review 4: no one stands under it
         (("paved", "terrace"), (0.0, 2.0), None),  # 2 m: room to stand under it
+        (("paved", "terrace"), (0.0, 1.995), None),  # review 5, finding 3: shown as 2.00 m
         (("lawn", "planted"), (0.0, 0.5), 6.0),
         (("paved", "lawn"), (0.0, 0.5), None),  # raised lawn: counted only off the paving
     ],
@@ -1579,7 +1582,8 @@ def test_outdoor_surfaces_may_not_be_drawn_on_one_another(kinds, levels, shared)
         assert row.status is CheckStatus.PASS
     else:
         assert (row.status, row.measured) == (CheckStatus.FAIL, shared)
-        apart = "" if levels[1] < 0.01 else f", one {levels[1]:.2f} m over the other"
+        gap = abs(round(levels[1] - levels[0], 2))
+        apart = "" if gap < 0.01 else f", one {gap:.2f} m over the other"
         assert row.message == (
             f"level ground: spaces share floor: one and two ({shared:.2f} m²{apart})"
         )
@@ -1879,3 +1883,53 @@ def test_a_room_drawn_again_2_cm_up_cannot_stand_in_for_a_second_room():
     assert row.message == (
         "level upper: spaces share floor: bed-1 and bed-1b (20.00 m², one 0.02 m over the other)"
     )
+
+
+# ------------------------------------------------------------------ review 5
+def _split_level(case: Case, space: dict) -> None:
+    """A split level 1.5 m up, between the ground (0 m) and the upper level (3 m)."""
+    case.export["levels"].append(
+        {"key": "split", "name": "Split", "floor_level_m": 1.5, "spaces": [space]}
+    )
+
+
+def test_a_stair_shared_by_split_levels_is_drawn_on_each_and_passes():
+    """Review 5, finding 1: one flight between levels 1.5 m apart, drawn on both, is no place
+    drawn twice: a stair, lift or shaft serves every level it passes."""
+    case = Case()
+    _split_level(case, T.hall("stair-s", (2, 7, 4, 9)))  # over the ground hall, under the landing
+    report = case.report()
+    assert _row(report, "export.overlap.ground").status is CheckStatus.PASS
+    assert _row(report, "export.overlap.upper").status is CheckStatus.PASS
+
+
+@pytest.mark.parametrize(
+    "space",
+    [
+        T.room("study", (2, 7, 4, 9), None),
+        T.room("store", (2, 7, 4, 9), None, kind="shaft"),  # 4 m² of shaft is judged a room
+    ],
+    ids=["room", "big shaft"],
+)
+def test_a_room_on_a_split_level_over_the_stair_still_fails(space):
+    case = Case()
+    _split_level(case, space)
+    report = case.report()
+    ground = _row(report, "export.overlap.ground")
+    assert (ground.status, ground.measured) == (CheckStatus.FAIL, 4.0)
+    assert ground.message == (
+        f"level ground: spaces share floor: hall and {space['id']} "
+        "(4.00 m², one 1.50 m over the other)"
+    )
+    upper = _row(report, "export.overlap.upper")
+    assert (upper.status, upper.measured) == (CheckStatus.FAIL, 2.0)
+
+
+def test_terraces_drawn_a_little_over_one_another_share_that_floor():
+    """Review 5, finding 2 (a): 0.3 m apart, 0.1 m over one another along 5 m: 0.5 m²."""
+    case = Case()
+    ground = case.export["levels"][0]["outdoor"]
+    ground.append(T.outdoor("low", "terrace", (15, 0, 18, 5), level_m=0.0))
+    ground.append(T.outdoor("high", "terrace", (17.9, 0, 21, 5), level_m=0.3))
+    row = _row(case.report(), "export.overlap.ground")
+    assert (row.status, row.measured) == (CheckStatus.FAIL, 0.5)

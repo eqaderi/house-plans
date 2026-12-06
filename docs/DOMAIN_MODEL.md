@@ -370,7 +370,11 @@ the `target` it answers to) and `outdoor` surfaces (an `id` and a `name`; kind
 `level_m`, its own height, which the judge uses in place of the level's; the
 `target` it answers to). Ids are unique across spaces and outdoor surfaces.
 Shafts that touch are one piece; a piece above 1 m² as the report shows it is
-judged as a room, smaller shafts count as circulation. `reported` holds only
+judged as a room, smaller shafts count as circulation. Two places drawn one
+over the other less than 2 m apart in height (heights to 0.01 m, as the report
+shows them) are one place drawn twice, except two spaces that are both no room
+on levels at different heights: a stair, lift or shaft between split levels is
+drawn on each level it serves, and its floor counts on each. `reported` holds only
 the quantities the judge cannot measure from polygons (`cut_m3`, `fill_m3`,
 `retaining_wall_m`), each a `ReportedQuantity` with its `value` and an
 optional `note`; a measured quantity there is refused. `digest()` is the SHA-256 of the export's content as

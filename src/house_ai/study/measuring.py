@@ -214,19 +214,36 @@ def wall_share(export: StudyExport) -> float | None:
     return 1.0 - sum(c for _, c in pairs) / grid if grid else None
 
 
+def height_gap(upper: float, lower: float) -> float:
+    """How far ``upper`` lies above ``lower`` (m, below when negative), as the report shows
+    it (to 0.01 m) and as it is compared with ``SAME_FLOOR_M`` and ``HEADROOM_M``."""
+    return round(upper - lower, 2)
+
+
 def overlaps(
     level: StudyLevel, export: StudyExport | None = None
 ) -> list[tuple[str, str, float, float]]:
     """Pairs of spaces that share floor, as (id, id, shared area, height between them): on
     this level and, given the export, between this level and each later level less than
     ``HEADROOM_M`` above or below it. One room over another that close leaves no room to
-    stand in the lower one, so the pair is one place drawn twice."""
+    stand in the lower one, so the pair is one place drawn twice.
+
+    A stair, lift or shaft serves every level it passes, so on levels at different
+    heights two spaces that are both no room (``room_ids``) may share floor: a flight
+    between split levels is drawn on each. At one height they may not."""
     pairs = [(a, b, 0.0) for a, b in combinations(level.spaces, 2)]
     if export is not None:
+        rooms = room_ids(export)
         for lv in export.levels[export.levels.index(level) + 1 :]:
-            gap = abs(lv.floor_level_m - level.floor_level_m)
-            if gap < HEADROOM_M:
-                pairs += [(a, b, gap) for a in level.spaces for b in lv.spaces]
+            gap = abs(height_gap(lv.floor_level_m, level.floor_level_m))
+            if gap >= HEADROOM_M:
+                continue
+            pairs += [
+                (a, b, gap)
+                for a in level.spaces
+                for b in lv.spaces
+                if gap < SAME_FLOOR_M or a.id in rooms or b.id in rooms
+            ]
     out = []
     for a, b, gap in pairs:
         shared = a.polygon.to_shapely().intersection(b.polygon.to_shapely()).area
@@ -249,7 +266,7 @@ def outdoor_overlaps(export: StudyExport) -> list[tuple[str, str, str, float, fl
     items = [(lv.key, o, outdoor_height(lv, o)) for lv in export.levels for o in lv.outdoor]
     out = []
     for (key, a, ha), (_, b, hb) in combinations(items, 2):
-        gap = abs(ha - hb)
+        gap = abs(height_gap(ha, hb))
         if gap >= HEADROOM_M or (a.kind in SOFT_GROUND) != (b.kind in SOFT_GROUND):
             continue
         shared = a.polygon.to_shapely().intersection(b.polygon.to_shapely()).area
@@ -277,7 +294,7 @@ def misplaced_outdoor(export: StudyExport) -> list[tuple[str, str, float]]:
         for o in lv.outdoor:
             shape, height = o.polygon.to_shapely(), outdoor_height(lv, o)
             for other in export.levels:
-                gap = other.floor_level_m - height
+                gap = height_gap(other.floor_level_m, height)
                 if abs(gap) >= HEADROOM_M:
                     continue
                 indoors = shape.intersection(plate(other)).area

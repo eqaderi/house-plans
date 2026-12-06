@@ -450,9 +450,11 @@ def test_overlaps_between_levels_at_one_height():
     ],
 )
 def test_levels_less_than_2_m_apart_may_not_share_floor(height, found):
+    """The copy is the first of two spaces on its level (review 5, finding 2 (c))."""
     doc = T.export_doc()
     doc["levels"].append({"key": "annex", "name": "Annex", "floor_level_m": height,
-                          "spaces": [T.room("den", (11, 2, 14, 6), None)]})  # fmt: skip
+                          "spaces": [T.room("den", (11, 2, 14, 6), None),
+                                     T.room("nook", (2, 15, 4, 17), None)]})  # fmt: skip
     export = T.export(doc)
     got = [(a, b, round(x, 2), round(g, 2)) for a, b, x, g in M.overlaps(export.levels[0], export)]
     assert got == found
@@ -478,3 +480,43 @@ def test_the_ground_a_target_gets_from_outdoor_surfaces():
     assert round(M.outdoor_floor([lawn], export, export.parcel).area, 2) == 96.0
     assert round(M.outdoor_floor([terrace, terrace], export, export.parcel).area, 2) == 15.0
     assert round(M.outdoor_floor([terrace, lawn], export, export.parcel).area, 2) == 111.0
+
+
+@pytest.mark.parametrize(
+    ("height", "found"),
+    [
+        (0.0, [("hall", "stair", 4.0, 0.0)]),  # at one height two halls are one drawn twice
+        (0.004, [("hall", "stair", 4.0, 0.0)]),  # shown as 0.00 m apart
+        (1.5, []),  # a flight between split levels, drawn on each
+    ],
+)
+def test_stairs_and_halls_of_split_levels_may_share_floor(height, found):
+    """Review 5, finding 1: no room on either side, at different heights."""
+    doc = T.export_doc()
+    doc["levels"].append({"key": "split", "name": "Split", "floor_level_m": height,
+                          "spaces": [T.hall("stair", (2, 7, 4, 9))]})  # fmt: skip
+    export = T.export(doc)
+    got = [(a, b, round(x, 2), g) for a, b, x, g in M.overlaps(export.levels[0], export)]
+    assert got == found
+
+
+def test_a_height_is_compared_as_it_is_shown():
+    """Review 5, finding 3: paving 1.995 m under a floor shows as 2.00 m, a storey under it."""
+    doc = T.export_doc()
+    doc["levels"].append({"key": "split", "name": "Split", "floor_level_m": 1.995,
+                          "spaces": [T.room("study", (2, 10, 4, 12), None)]})  # fmt: skip
+    assert M.misplaced_outdoor(T.export(doc)) == []  # the path lies under it
+    doc["levels"][-1]["floor_level_m"] = 1.994
+    found = [(i, why, round(a, 2)) for i, why, a in M.misplaced_outdoor(T.export(doc))]
+    why = "1.99 m under the indoor floor of level split, with no headroom"
+    assert found == [("path", why, 4.0)]
+
+
+def test_a_stair_over_a_room_of_a_split_level_is_still_one_drawn_twice():
+    """Review 5, finding 1: the room may be on either level; here the earlier one."""
+    doc = T.export_doc()
+    doc["levels"].append({"key": "split", "name": "Split", "floor_level_m": 1.5,
+                          "spaces": [T.hall("stair", (2, 2, 4, 4))]})  # fmt: skip
+    export = T.export(doc)
+    got = [(a, b, round(x, 2), g) for a, b, x, g in M.overlaps(export.levels[0], export)]
+    assert got == [("living", "stair", 4.0, 1.5)]
