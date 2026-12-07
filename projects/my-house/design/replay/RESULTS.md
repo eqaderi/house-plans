@@ -14,23 +14,23 @@ What `house-ai study check` measured on each stored study, and every row that di
 | c10 | 459.16 | 246.62 | 60.7% | 73.4 | 120.78 | 31.6% | 24 | 228 | not reported | no clear polygons |
 | c11 | 510.29 | 241.1 | 68.7% | 55.35 | 91.33 | 27.3% | 29 | 397 | 77.3 | 11.3% |
 
-Site limits: gross_floor_area_m2 at most 440; lawn_m2 at least 110.
+Site limits: gross_floor_area_m2 at most 450; lawn_m2 at least 110; building_cover_m2 at most 230.
 
 ## Result per study
 
 ### c08-1
 
-c08-1: 3 FAIL, 8 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences, 2 agent assumptions. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
+c08-1: 4 FAIL, 8 pass, 26 not checked. Limits: 1 confirmed by the owner, 26 agent inferences, 2 agent assumptions. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
 
 - **FAIL** `export.inside_parcel`: reach past the parcel boundary: t-low (2.35 m²), walk-s (1.88 m²)
 - **not checked** `export.clear_inside_grid`: not checked: no space in the export gives a clear polygon
 - **not checked** `export.clear_floor`: not checked: no space in the export gives a clear polygon
-- **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 525 m², outside the limit of at most 440 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big')
+- **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 525 m², outside the limit of at most 450 m² (owner's limit, stmt-072; source: stmt-072 (2026-12-07): 'b', the owner's answer to the question asked on its own: keep 440 m² (A), make it 450 m², the house the owner has accepted with the wudu room and the pantry in it (B), or another number (C))
 - **FAIL** `site.lawn_m2`: lawn_m2 is 35.46 m², outside the limit of at least 110 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden)
+- **FAIL** `site.building_cover_m2`: building_cover_m2 is 296.16 m², outside the limit of at most 230 m² (agent inference, not confirmed by the owner; source: stmt-060 (2026-12-07): the owner chose 'stay at 230 m² and only rearrange the garden' over a building on at most 200 or 180 m²; stmt-058: the building should take less of the ground)
 - **not checked** `site.circulation_share`: not checked: 182.16 m² of the floor (34.7%) is labelled hall, stair, lift or shaft, and the targets set no limit on it; the label is the author's
 - **not checked** `space.garage.present`: not checked: Garage, 2 cars and workbench: the export maps no space to a target
 - **not checked** `space.office.present`: not checked: Quiet office: the export maps no space to a target
-- **not checked** `space.wc-road.present`: not checked: WC and shower by the office: the export maps no space to a target
 - **not checked** `space.plant.present`: not checked: Plant room: the export maps no space to a target
 - **not checked** `space.kitchen.present`: not checked: Kitchen: the export maps no space to a target
 - **not checked** `space.pantry.present`: not checked: Walk-in pantry: the export maps no space to a target
@@ -39,8 +39,9 @@ c08-1: 3 FAIL, 8 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agen
 - **not checked** `space.master.present`: not checked: Master bedroom: the export maps no space to a target
 - **not checked** `space.master-ensuite.present`: not checked: Master ensuite: the export maps no space to a target
 - **not checked** `space.master-dressing.present`: not checked: Master dressing: the export maps no space to a target
-- **not checked** `space.wet-cluster.present`: not checked: WC, shower, wudu and lobby cluster: the export maps no space to a target
-- **not checked** `space.grandparents.present`: not checked: Grandparents' room: the export maps no space to a target
+- **not checked** `space.guest-wc.present`: not checked: Guest WC at the front door: the export maps no space to a target
+- **not checked** `space.wudu.present`: not checked: Wudu room, separate from the toilet: the export maps no space to a target
+- **not checked** `space.grandparents.present`: not checked: Guest room (the grandparents' room): the export maps no space to a target
 - **not checked** `space.grandparents-ensuite.present`: not checked: Grandparents' seated-shower ensuite: the export maps no space to a target
 - **not checked** `space.boys.present`: not checked: Boys' room: the export maps no space to a target
 - **not checked** `space.girls.present`: not checked: Girls' room: the export maps no space to a target
@@ -54,17 +55,17 @@ c08-1: 3 FAIL, 8 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agen
 
 ### c08-2
 
-c08-2: 3 FAIL, 8 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences, 2 agent assumptions. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
+c08-2: 4 FAIL, 8 pass, 26 not checked. Limits: 1 confirmed by the owner, 26 agent inferences, 2 agent assumptions. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
 
 - **FAIL** `export.inside_parcel`: reach past the parcel boundary: t-low (0.92 m²), walk-s (1.28 m²)
 - **not checked** `export.clear_inside_grid`: not checked: no space in the export gives a clear polygon
 - **not checked** `export.clear_floor`: not checked: no space in the export gives a clear polygon
-- **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 523.85 m², outside the limit of at most 440 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big')
+- **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 523.85 m², outside the limit of at most 450 m² (owner's limit, stmt-072; source: stmt-072 (2026-12-07): 'b', the owner's answer to the question asked on its own: keep 440 m² (A), make it 450 m², the house the owner has accepted with the wudu room and the pantry in it (B), or another number (C))
 - **FAIL** `site.lawn_m2`: lawn_m2 is 42.62 m², outside the limit of at least 110 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden)
+- **FAIL** `site.building_cover_m2`: building_cover_m2 is 288.48 m², outside the limit of at most 230 m² (agent inference, not confirmed by the owner; source: stmt-060 (2026-12-07): the owner chose 'stay at 230 m² and only rearrange the garden' over a building on at most 200 or 180 m²; stmt-058: the building should take less of the ground)
 - **not checked** `site.circulation_share`: not checked: 176.18 m² of the floor (33.6%) is labelled hall, stair, lift or shaft, and the targets set no limit on it; the label is the author's
 - **not checked** `space.garage.present`: not checked: Garage, 2 cars and workbench: the export maps no space to a target
 - **not checked** `space.office.present`: not checked: Quiet office: the export maps no space to a target
-- **not checked** `space.wc-road.present`: not checked: WC and shower by the office: the export maps no space to a target
 - **not checked** `space.plant.present`: not checked: Plant room: the export maps no space to a target
 - **not checked** `space.kitchen.present`: not checked: Kitchen: the export maps no space to a target
 - **not checked** `space.pantry.present`: not checked: Walk-in pantry: the export maps no space to a target
@@ -73,8 +74,9 @@ c08-2: 3 FAIL, 8 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agen
 - **not checked** `space.master.present`: not checked: Master bedroom: the export maps no space to a target
 - **not checked** `space.master-ensuite.present`: not checked: Master ensuite: the export maps no space to a target
 - **not checked** `space.master-dressing.present`: not checked: Master dressing: the export maps no space to a target
-- **not checked** `space.wet-cluster.present`: not checked: WC, shower, wudu and lobby cluster: the export maps no space to a target
-- **not checked** `space.grandparents.present`: not checked: Grandparents' room: the export maps no space to a target
+- **not checked** `space.guest-wc.present`: not checked: Guest WC at the front door: the export maps no space to a target
+- **not checked** `space.wudu.present`: not checked: Wudu room, separate from the toilet: the export maps no space to a target
+- **not checked** `space.grandparents.present`: not checked: Guest room (the grandparents' room): the export maps no space to a target
 - **not checked** `space.grandparents-ensuite.present`: not checked: Grandparents' seated-shower ensuite: the export maps no space to a target
 - **not checked** `space.boys.present`: not checked: Boys' room: the export maps no space to a target
 - **not checked** `space.girls.present`: not checked: Girls' room: the export maps no space to a target
@@ -88,17 +90,17 @@ c08-2: 3 FAIL, 8 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agen
 
 ### c08-3
 
-c08-3: 3 FAIL, 8 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences, 2 agent assumptions. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
+c08-3: 4 FAIL, 8 pass, 26 not checked. Limits: 1 confirmed by the owner, 26 agent inferences, 2 agent assumptions. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
 
 - **FAIL** `export.inside_parcel`: reach past the parcel boundary: t-low (2.35 m²), walk-s (1.88 m²)
 - **not checked** `export.clear_inside_grid`: not checked: no space in the export gives a clear polygon
 - **not checked** `export.clear_floor`: not checked: no space in the export gives a clear polygon
-- **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 553.43 m², outside the limit of at most 440 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big')
+- **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 553.43 m², outside the limit of at most 450 m² (owner's limit, stmt-072; source: stmt-072 (2026-12-07): 'b', the owner's answer to the question asked on its own: keep 440 m² (A), make it 450 m², the house the owner has accepted with the wudu room and the pantry in it (B), or another number (C))
 - **FAIL** `site.lawn_m2`: lawn_m2 is 35.46 m², outside the limit of at least 110 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden)
+- **FAIL** `site.building_cover_m2`: building_cover_m2 is 307.16 m², outside the limit of at most 230 m² (agent inference, not confirmed by the owner; source: stmt-060 (2026-12-07): the owner chose 'stay at 230 m² and only rearrange the garden' over a building on at most 200 or 180 m²; stmt-058: the building should take less of the ground)
 - **not checked** `site.circulation_share`: not checked: 181.94 m² of the floor (32.9%) is labelled hall, stair, lift or shaft, and the targets set no limit on it; the label is the author's
 - **not checked** `space.garage.present`: not checked: Garage, 2 cars and workbench: the export maps no space to a target
 - **not checked** `space.office.present`: not checked: Quiet office: the export maps no space to a target
-- **not checked** `space.wc-road.present`: not checked: WC and shower by the office: the export maps no space to a target
 - **not checked** `space.plant.present`: not checked: Plant room: the export maps no space to a target
 - **not checked** `space.kitchen.present`: not checked: Kitchen: the export maps no space to a target
 - **not checked** `space.pantry.present`: not checked: Walk-in pantry: the export maps no space to a target
@@ -107,8 +109,9 @@ c08-3: 3 FAIL, 8 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agen
 - **not checked** `space.master.present`: not checked: Master bedroom: the export maps no space to a target
 - **not checked** `space.master-ensuite.present`: not checked: Master ensuite: the export maps no space to a target
 - **not checked** `space.master-dressing.present`: not checked: Master dressing: the export maps no space to a target
-- **not checked** `space.wet-cluster.present`: not checked: WC, shower, wudu and lobby cluster: the export maps no space to a target
-- **not checked** `space.grandparents.present`: not checked: Grandparents' room: the export maps no space to a target
+- **not checked** `space.guest-wc.present`: not checked: Guest WC at the front door: the export maps no space to a target
+- **not checked** `space.wudu.present`: not checked: Wudu room, separate from the toilet: the export maps no space to a target
+- **not checked** `space.grandparents.present`: not checked: Guest room (the grandparents' room): the export maps no space to a target
 - **not checked** `space.grandparents-ensuite.present`: not checked: Grandparents' seated-shower ensuite: the export maps no space to a target
 - **not checked** `space.boys.present`: not checked: Boys' room: the export maps no space to a target
 - **not checked** `space.girls.present`: not checked: Girls' room: the export maps no space to a target
@@ -122,16 +125,16 @@ c08-3: 3 FAIL, 8 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agen
 
 ### c09-1
 
-c09-1: 2 FAIL, 9 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences, 2 agent assumptions. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
+c09-1: 3 FAIL, 9 pass, 26 not checked. Limits: 1 confirmed by the owner, 26 agent inferences, 2 agent assumptions. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
 
 - **not checked** `export.clear_inside_grid`: not checked: no space in the export gives a clear polygon
 - **not checked** `export.clear_floor`: not checked: no space in the export gives a clear polygon
-- **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 451.8 m², outside the limit of at most 440 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big')
+- **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 451.8 m², outside the limit of at most 450 m² (owner's limit, stmt-072; source: stmt-072 (2026-12-07): 'b', the owner's answer to the question asked on its own: keep 440 m² (A), make it 450 m², the house the owner has accepted with the wudu room and the pantry in it (B), or another number (C))
 - **FAIL** `site.lawn_m2`: lawn_m2 is 109.08 m², outside the limit of at least 110 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden)
+- **FAIL** `site.building_cover_m2`: building_cover_m2 is 236.76 m², outside the limit of at most 230 m² (agent inference, not confirmed by the owner; source: stmt-060 (2026-12-07): the owner chose 'stay at 230 m² and only rearrange the garden' over a building on at most 200 or 180 m²; stmt-058: the building should take less of the ground)
 - **not checked** `site.circulation_share`: not checked: 150.68 m² of the floor (33.4%) is labelled hall, stair, lift or shaft, and the targets set no limit on it; the label is the author's
 - **not checked** `space.garage.present`: not checked: Garage, 2 cars and workbench: the export maps no space to a target
 - **not checked** `space.office.present`: not checked: Quiet office: the export maps no space to a target
-- **not checked** `space.wc-road.present`: not checked: WC and shower by the office: the export maps no space to a target
 - **not checked** `space.plant.present`: not checked: Plant room: the export maps no space to a target
 - **not checked** `space.kitchen.present`: not checked: Kitchen: the export maps no space to a target
 - **not checked** `space.pantry.present`: not checked: Walk-in pantry: the export maps no space to a target
@@ -140,8 +143,9 @@ c09-1: 2 FAIL, 9 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agen
 - **not checked** `space.master.present`: not checked: Master bedroom: the export maps no space to a target
 - **not checked** `space.master-ensuite.present`: not checked: Master ensuite: the export maps no space to a target
 - **not checked** `space.master-dressing.present`: not checked: Master dressing: the export maps no space to a target
-- **not checked** `space.wet-cluster.present`: not checked: WC, shower, wudu and lobby cluster: the export maps no space to a target
-- **not checked** `space.grandparents.present`: not checked: Grandparents' room: the export maps no space to a target
+- **not checked** `space.guest-wc.present`: not checked: Guest WC at the front door: the export maps no space to a target
+- **not checked** `space.wudu.present`: not checked: Wudu room, separate from the toilet: the export maps no space to a target
+- **not checked** `space.grandparents.present`: not checked: Guest room (the grandparents' room): the export maps no space to a target
 - **not checked** `space.grandparents-ensuite.present`: not checked: Grandparents' seated-shower ensuite: the export maps no space to a target
 - **not checked** `space.boys.present`: not checked: Boys' room: the export maps no space to a target
 - **not checked** `space.girls.present`: not checked: Girls' room: the export maps no space to a target
@@ -155,16 +159,16 @@ c09-1: 2 FAIL, 9 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agen
 
 ### c09-2
 
-c09-2: 2 FAIL, 9 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences, 2 agent assumptions. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
+c09-2: 3 FAIL, 9 pass, 26 not checked. Limits: 1 confirmed by the owner, 26 agent inferences, 2 agent assumptions. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
 
 - **not checked** `export.clear_inside_grid`: not checked: no space in the export gives a clear polygon
 - **not checked** `export.clear_floor`: not checked: no space in the export gives a clear polygon
-- **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 463.02 m², outside the limit of at most 440 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big')
+- **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 463.02 m², outside the limit of at most 450 m² (owner's limit, stmt-072; source: stmt-072 (2026-12-07): 'b', the owner's answer to the question asked on its own: keep 440 m² (A), make it 450 m², the house the owner has accepted with the wudu room and the pantry in it (B), or another number (C))
 - **FAIL** `site.lawn_m2`: lawn_m2 is 109.08 m², outside the limit of at least 110 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden)
+- **FAIL** `site.building_cover_m2`: building_cover_m2 is 240.5 m², outside the limit of at most 230 m² (agent inference, not confirmed by the owner; source: stmt-060 (2026-12-07): the owner chose 'stay at 230 m² and only rearrange the garden' over a building on at most 200 or 180 m²; stmt-058: the building should take less of the ground)
 - **not checked** `site.circulation_share`: not checked: 148.2 m² of the floor (32.0%) is labelled hall, stair, lift or shaft, and the targets set no limit on it; the label is the author's
 - **not checked** `space.garage.present`: not checked: Garage, 2 cars and workbench: the export maps no space to a target
 - **not checked** `space.office.present`: not checked: Quiet office: the export maps no space to a target
-- **not checked** `space.wc-road.present`: not checked: WC and shower by the office: the export maps no space to a target
 - **not checked** `space.plant.present`: not checked: Plant room: the export maps no space to a target
 - **not checked** `space.kitchen.present`: not checked: Kitchen: the export maps no space to a target
 - **not checked** `space.pantry.present`: not checked: Walk-in pantry: the export maps no space to a target
@@ -173,8 +177,9 @@ c09-2: 2 FAIL, 9 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agen
 - **not checked** `space.master.present`: not checked: Master bedroom: the export maps no space to a target
 - **not checked** `space.master-ensuite.present`: not checked: Master ensuite: the export maps no space to a target
 - **not checked** `space.master-dressing.present`: not checked: Master dressing: the export maps no space to a target
-- **not checked** `space.wet-cluster.present`: not checked: WC, shower, wudu and lobby cluster: the export maps no space to a target
-- **not checked** `space.grandparents.present`: not checked: Grandparents' room: the export maps no space to a target
+- **not checked** `space.guest-wc.present`: not checked: Guest WC at the front door: the export maps no space to a target
+- **not checked** `space.wudu.present`: not checked: Wudu room, separate from the toilet: the export maps no space to a target
+- **not checked** `space.grandparents.present`: not checked: Guest room (the grandparents' room): the export maps no space to a target
 - **not checked** `space.grandparents-ensuite.present`: not checked: Grandparents' seated-shower ensuite: the export maps no space to a target
 - **not checked** `space.boys.present`: not checked: Boys' room: the export maps no space to a target
 - **not checked** `space.girls.present`: not checked: Girls' room: the export maps no space to a target
@@ -188,16 +193,16 @@ c09-2: 2 FAIL, 9 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agen
 
 ### c10
 
-c10: 2 FAIL, 9 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences, 2 agent assumptions. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
+c10: 3 FAIL, 9 pass, 26 not checked. Limits: 1 confirmed by the owner, 26 agent inferences, 2 agent assumptions. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check.
 
 - **not checked** `export.clear_inside_grid`: not checked: no space in the export gives a clear polygon
 - **not checked** `export.clear_floor`: not checked: no space in the export gives a clear polygon
-- **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 459.16 m², outside the limit of at most 440 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big')
+- **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 459.16 m², outside the limit of at most 450 m² (owner's limit, stmt-072; source: stmt-072 (2026-12-07): 'b', the owner's answer to the question asked on its own: keep 440 m² (A), make it 450 m², the house the owner has accepted with the wudu room and the pantry in it (B), or another number (C))
 - **FAIL** `site.lawn_m2`: lawn_m2 is 73.4 m², outside the limit of at least 110 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden)
+- **FAIL** `site.building_cover_m2`: building_cover_m2 is 246.62 m², outside the limit of at most 230 m² (agent inference, not confirmed by the owner; source: stmt-060 (2026-12-07): the owner chose 'stay at 230 m² and only rearrange the garden' over a building on at most 200 or 180 m²; stmt-058: the building should take less of the ground)
 - **not checked** `site.circulation_share`: not checked: 145.28 m² of the floor (31.6%) is labelled hall, stair, lift or shaft, and the targets set no limit on it; the label is the author's
 - **not checked** `space.garage.present`: not checked: Garage, 2 cars and workbench: the export maps no space to a target
 - **not checked** `space.office.present`: not checked: Quiet office: the export maps no space to a target
-- **not checked** `space.wc-road.present`: not checked: WC and shower by the office: the export maps no space to a target
 - **not checked** `space.plant.present`: not checked: Plant room: the export maps no space to a target
 - **not checked** `space.kitchen.present`: not checked: Kitchen: the export maps no space to a target
 - **not checked** `space.pantry.present`: not checked: Walk-in pantry: the export maps no space to a target
@@ -206,8 +211,9 @@ c10: 2 FAIL, 9 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent 
 - **not checked** `space.master.present`: not checked: Master bedroom: the export maps no space to a target
 - **not checked** `space.master-ensuite.present`: not checked: Master ensuite: the export maps no space to a target
 - **not checked** `space.master-dressing.present`: not checked: Master dressing: the export maps no space to a target
-- **not checked** `space.wet-cluster.present`: not checked: WC, shower, wudu and lobby cluster: the export maps no space to a target
-- **not checked** `space.grandparents.present`: not checked: Grandparents' room: the export maps no space to a target
+- **not checked** `space.guest-wc.present`: not checked: Guest WC at the front door: the export maps no space to a target
+- **not checked** `space.wudu.present`: not checked: Wudu room, separate from the toilet: the export maps no space to a target
+- **not checked** `space.grandparents.present`: not checked: Guest room (the grandparents' room): the export maps no space to a target
 - **not checked** `space.grandparents-ensuite.present`: not checked: Grandparents' seated-shower ensuite: the export maps no space to a target
 - **not checked** `space.boys.present`: not checked: Boys' room: the export maps no space to a target
 - **not checked** `space.girls.present`: not checked: Girls' room: the export maps no space to a target
@@ -221,13 +227,16 @@ c10: 2 FAIL, 9 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent 
 
 ### c11
 
-c11: 10 FAIL, 88 pass, 3 not checked. Limits: 0 confirmed by the owner, 24 agent inferences, 2 agent assumptions. Growth: checked against c10. Exploratory study: size, garden, rooms and growth only; no engineering check.
+c11: 13 FAIL, 88 pass, 3 not checked. Limits: 1 confirmed by the owner, 26 agent inferences, 2 agent assumptions. Growth: checked against c10. Exploratory study: size, garden, rooms and growth only; no engineering check.
 
-- **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 510.29 m², outside the limit of at most 440 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big')
+- **FAIL** `site.gross_floor_area_m2`: gross_floor_area_m2 is 510.29 m², outside the limit of at most 450 m² (owner's limit, stmt-072; source: stmt-072 (2026-12-07): 'b', the owner's answer to the question asked on its own: keep 440 m² (A), make it 450 m², the house the owner has accepted with the wudu room and the pantry in it (B), or another number (C))
 - **FAIL** `site.lawn_m2`: lawn_m2 is 55.35 m², outside the limit of at least 110 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden)
+- **FAIL** `site.building_cover_m2`: building_cover_m2 is 241.1 m², outside the limit of at most 230 m² (agent inference, not confirmed by the owner; source: stmt-060 (2026-12-07): the owner chose 'stay at 230 m² and only rearrange the garden' over a building on at most 200 or 180 m²; stmt-058: the building should take less of the ground)
 - **not checked** `site.circulation_share`: not checked: 139.2 m² of the floor (27.3%) is labelled hall, stair, lift or shaft, and the targets set no limit on it; the label is the author's
 - **FAIL** `space.master.area`: Master bedroom: 29.52 m² (to the grid lines), outside 21 to 23 m² (agent inference, not confirmed by the owner; source: stmt-031: master bedroom about 22 m²; rule 6.5: on the main floor)
-- **FAIL** `space.grandparents.area`: Grandparents' room: 29.86 m² (to the grid lines), outside 21 to 23 m² (agent inference, not confirmed by the owner; source: stmt-031: grandparents' room about 22 m²; rule 6.7: a grandparents' suite)
+- **FAIL** `space.guest-wc.present`: Guest WC at the front door: required, and no space in the export answers to it
+- **FAIL** `space.wudu.present`: Wudu room, separate from the toilet: required, and no space in the export answers to it
+- **FAIL** `space.grandparents.area`: Guest room (the grandparents' room): 29.86 m² (to the grid lines), outside 16 to 23 m² (agent inference, not confirmed by the owner; source: stmt-061 (2026-12-07): the owner chose a lobby off the hall with one door to the guest room and one to the store, the guest room 'stated as the 16.6 m² that can be furnished'; stmt-031: about 22 m²; stmt-049, stmt-050: it is the guest room, kept with its ensuite)
 - **FAIL** `program.unlisted`: rooms that answer to no target (a room nobody asked for needs the owner's word): bulk, gwalk, store-s, tanks
 - **FAIL** `growth.gross_floor_area_m2`: gross_floor_area_m2 was 459.16 m² in c10 and is 510.29 m² now; it may not rise without the owner's word
 - **FAIL** `growth.built_and_paved_m2`: built_and_paved_m2 was 364.12 m² in c10 and is 412.36 m² now; it may not rise without the owner's word

@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My House · 3D model of the field and the house</title>
+<!--
+  One file, no network: the model and the three.js library (version 0.187.0, MIT licence, copyright 2010-2026 three.js authors;
+  files and checksums in vendor/README.md) are written into this page by shots.write_page.
+-->
+<style>
+html,body{margin:0;height:100%;background:#eef1f2;font:14px/1.4 Helvetica,Arial,sans-serif;color:#1d2f3a;overflow:hidden}
+#wrap{position:relative;width:100%;height:100%;background:#f1f0ec}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+canvas:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;white-space:nowrap;text-align:center;font-size:11px;font-weight:600;will-change:transform;
+  background:rgba(255,255,255,.86);border-radius:3px;padding:1px 5px;color:#1d2f3a;line-height:1.25}
+.lb i{display:block;font-style:normal;font-weight:400;font-size:10px;color:#4c5b66}
+.lb.lvl{font-size:13px;background:#22343f;color:#fff}.lb.lvl i{color:#d5dde2}
+.lb.small{font-size:9.5px;font-weight:500;padding:0 3px}
+.lb.terr{background:rgba(255,248,232,.92);color:#5b4a2c}
+.lb.h{background:#fff;border:1px solid #b4472f;color:#8f3320}.lb.h i{color:#8f3320;font-size:10.5px;font-weight:600}
+.lb.hi{background:#b4472f;color:#fff;font-size:12.5px}.lb.hi i{color:#fff;font-size:11.5px;font-weight:700}
+.lb.s{background:#14212b;color:#fff;font-size:12.5px}.lb.s i{color:#e6e6e6}
+.lb.c{background:rgba(255,255,255,.7);color:#4a3a20;font-weight:600;font-size:10px;padding:0 3px}
+.lb.dig{background:#b3541e;color:#fff;font-size:12px}.lb.dig i{color:#fff;font-size:11px}
+.lb.fill{background:#3f7d3a;color:#fff;font-size:12px}.lb.fill i{color:#fff;font-size:11px}
+.lb.st{background:#fff;border:1px solid #1f6f6a;color:#14403d}.lb.st i{color:#3d5a58}
+.lb.room{box-shadow:0 0 0 1px rgba(29,47,58,.12)}
+.lb.sup{background:#fff;border:2px solid #22343f;font-size:12.5px;padding:2px 7px}.lb.sup i{font-size:11px;color:#22343f}
+.lb.car{background:#22343f;color:#fff;font-size:11.5px}.lb.car i{color:#dfe6ea}
+.lb.note{background:rgba(255,255,255,.9);color:#333;font-weight:500}
+#ui{position:absolute;left:12px;top:12px;right:12px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;pointer-events:auto}
+#floors{display:none}
+#floors span{font-size:12px;font-weight:700;color:#22343f;background:rgba(255,255,255,.85);border-radius:6px;padding:5px 8px}
+#views{max-width:200px;flex-direction:column;align-items:stretch;margin-top:26px}
+button{font:600 13px Helvetica,Arial,sans-serif;border:1px solid #b9c3c9;background:rgba(255,255,255,.94);color:#1d2f3a;
+  border-radius:6px;padding:7px 11px;cursor:pointer}
+button:hover{border-color:#1f6f6a}
+button.on{background:#1f6f6a;border-color:#1f6f6a;color:#fff}
+#floors button{font-size:14px;padding:8px 16px;border-width:2px}
+#views button{font-weight:500;font-size:12px;padding:5px 9px;text-align:left}
+#views b{font-size:11px;letter-spacing:.6px;color:#44525b;margin-top:6px;background:rgba(255,255,255,.75);border-radius:4px;padding:1px 6px;align-self:flex-start}
+#views label{font-size:12px;background:rgba(255,255,255,.88);border-radius:6px;padding:4px 8px;cursor:pointer}
+#cap{position:absolute;left:12px;right:120px;bottom:10px;background:rgba(255,255,255,.92);border-radius:8px;padding:7px 12px;max-width:680px;font-size:13px}
+#cap b{display:block;font-size:14px}
+#cap small{color:#5c6a73}
+#compass{position:absolute;right:18px;bottom:18px;width:86px;height:86px;border-radius:50%;background:rgba(255,255,255,.9);border:1px solid #b9c3c9}
+#compass svg{width:100%;height:100%}
+#legend{position:absolute;right:14px;top:100px;width:268px;background:rgba(255,255,255,.95);border:1px solid #c9d1d6;border-radius:8px;padding:10px 12px;font-size:12.5px;display:none}
+#legend b{display:block;font-size:13.5px;margin-bottom:6px}
+#legend .row{display:flex;align-items:center;gap:8px;margin:4px 0;line-height:1.25}
+#legend .chip{flex:0 0 26px;height:16px;border-radius:3px;border:1px solid rgba(0,0,0,.25)}
+#legend .chip.line{height:0;border:0;border-top:3px solid #222;border-radius:0}
+#legend p{margin:8px 0 0;color:#3c4a54;font-size:12px}
+#stand{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);background:#22343f;color:#fff;border-radius:8px;padding:6px 8px 6px 12px;font-size:12.5px;display:none;align-items:center;gap:10px}
+#stand button{padding:4px 9px;font-size:12px}
+body.shot #ui, body.shot #cap, body.shot #stand{display:none !important}
+body.shot #legend{top:14px}
+body.shot #compass{right:12px;bottom:12px}
+#err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:40px;text-align:center;background:#f1f0ec}
+#wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#5c6a73;font-size:15px;pointer-events:none}
+@media (max-width:1250px){button{font-size:12px;padding:6px 9px}#floors button{font-size:13px;padding:6px 12px}#legend{width:230px;font-size:11.5px}#cap{font-size:12px}}
+@media (max-width:760px){#legend{width:190px}#views{display:none}}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c" tabindex="0"></canvas>
+  <div id="labels"></div>
+  <div id="ui"><div class="bar" id="modes"></div><div class="bar" id="floors"></div><div class="bar" id="views"></div></div>
+  <div id="legend"></div>
+  <div id="stand"><span>You stand here, eyes 1.6 m above the ground. Double-click another place to walk there.</span><button id="unstand">Back to the overview</button></div>
+  <div id="cap"><b id="capt"></b><span id="capd"></span><br><small>Drag to turn · scroll or pinch to zoom · right-drag, Shift + drag or two fingers to move · double-click a place to stand there · true scale, nothing exaggerated</small></div>
+  <div id="compass"><svg viewBox="-50 -50 100 100"><g id="needle"><path d="M0,-36 L9,8 L0,2 L-9,8 Z" fill="#b4472f"/><text y="-38" text-anchor="middle" font-size="13" font-weight="700" fill="#b4472f">N</text></g>
+    <text y="46" text-anchor="middle" font-size="8" fill="#5c6a73">grid north</text></svg></div>
+  <div id="wait">Building the 3D model…</div>
+  <div id="err">This 3D view needs WebGL 2, which this browser does not offer or has switched off. The still pictures on the main page show the same model.</div>
+</div>
+<script id="vendor" type="application/json">/*VENDOR*/</script>
+<script id="model" type="application/json">/*MODEL*/</script>
+<script>
+(async () => {
+'use strict';
+const T0 = performance.now(), TM = {}, tm = k => { TM[k] = Math.round(performance.now() - T0); };
+const $ = id => document.getElementById(id);
+const fail = e => { $('wait').style.display = 'none'; $('err').style.display = 'flex'; if (e) console.error(e); };
+const args = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+const SHOT = args.shot === '1';
+if (SHOT) document.body.classList.add('shot');
+let M, V;
+try { M = JSON.parse($('model').textContent); V = JSON.parse($('vendor').textContent); } catch (e) { fail(e); return; }
+document.title = 'My House ' + (M.code || '') + ' · 3D model of the field and the house';
+tm('parse');
+
+// ================================================================ the library: three.js, from the text written into this page
+// Each file becomes a Blob; the import lines are pointed at the Blobs, so nothing is fetched from anywhere.
+let THREE, OrbitControls, LineSegments2, LineSegmentsGeometry, LineMaterial;
+try {
+  const url = {}, blob = (name, src) => (url[name] = URL.createObjectURL(new Blob([src], {type: 'text/javascript'})));
+  blob('core', V['three.core.min.js']);
+  blob('three', V['three.module.min.js'].replace(/from\s*(["'])\.\/three\.core(\.min)?\.js\1/g, 'from"' + url.core + '"'));
+  const addon = name => blob(name, V[name + '.js'].replace(/from\s+'three'/g, "from '" + url.three + "'")
+    .replace(/from\s+'\.\/(\w+)\.js'/g, (m, n) => "from '" + url[n] + "'"));
+  addon('OrbitControls'); addon('LineSegmentsGeometry'); addon('LineMaterial'); addon('LineSegments2');
+  THREE = await import(url.three);
+  ({OrbitControls} = await import(url.OrbitControls));
+  ({LineSegmentsGeometry} = await import(url.LineSegmentsGeometry));
+  ({LineMaterial} = await import(url.LineMaterial));
+  ({LineSegments2} = await import(url.LineSegments2));
+  V = null;
+} catch (e) { fail(e); return; }
+tm('library');
+
+// ================================================================ what each button shows
+const BASE = ['road', 'parcel', 'earth'];
+// What a visitor sees outside the house: the finished ground, garden, trees, people, garden and site walls, railings.
+const SITE = ['fin', 'garden', 'trees', 'people', 'sitewall', 'found', 'rail'];
+const closed = k => ['shell-' + k, 'terr-' + k, 'base-' + k, 'cols-' + k];
+const well = k => ['shellw-' + k, 'terr-' + k, 'base-' + k, 'cols-' + k];   // closed, with the stair well open in its roof
+const open = k => ['plan-' + k, 'wallcut-' + k, 'terr-' + k, 'base-' + k, 'colcut-' + k, 'st-' + k + '-up', 'st-' + k + '-dn'];
+const FLOORS = {road: 'Garage floor', main: 'Main floor', lower: 'Lower floor'};
+const MODES = {
+  house: {name: 'The house on the hill', view: 'se', views: ['se', 'south', 'east', 'road', 'top', 'eye-road-stair', 'eye-garden-stair', 'eye-porch'],
+    show: [...BASE, ...SITE, ...closed('road'), ...closed('main'), ...closed('lower')],
+    labels: ['shell-road', 'shell-main', 'shell-lower', 'garden', 'heights'],
+    text: 'Three floors step down the hill from the road (left, top) to the garden (right, bottom). Each floor sits further east than the one above, and its roof is the terrace of the floor above.'},
+  road: {name: 'Open: road level', view: 'floor', focus: 'road', views: ['floor', 'stairtop', 'top'],
+    show: [...BASE, ...SITE, ...open('road'), ...well('main'), ...closed('lower')],
+    labels: ['plan-road', 'terr-road'],
+    text: 'Road level with its roof taken off: garage for two cars, front door and entrance hall, stair and lift, office, and the roof terrace. In the stair you look down the two flights to the main floor.'},
+  main: {name: 'Open: main floor', view: 'floor', focus: 'main', views: ['floor', 'stairtop', 'top'],
+    show: [...BASE, ...SITE, ...open('main'), ...well('lower')],
+    labels: ['plan-main', 'terr-main'],
+    text: 'Main floor with the road level taken off, and nothing above it drawn: kitchen, dining and living along the south and east with their terraces, the master suite on the north-east. The brown ground on the left is the hill under the garage, left as it is. The stair: the flight going up is cut off at the red line; the flights going down are whole.'},
+  lower: {name: 'Open: lower floor', view: 'floor', focus: 'lower', views: ['floor', 'stairtop', 'top', 'eye-stair-foot'],
+    show: [...BASE, ...SITE, ...open('lower')],
+    labels: ['plan-lower', 'terr-lower', 'garden'],
+    text: 'Lower floor with everything above taken off: the bedrooms and the lounge on the south and east, bathroom, laundry and stores against the hill, and the garden beyond. The stair climbs north from the hall and is cut off at the red line.'},
+  stair: {name: 'Stair and lift', view: 'core', views: ['core', 'core2'],
+    show: ['core'], labels: ['core'],
+    text: 'The stair and the lift alone, through all three floors (the floors are the see-through plates). From each floor the east flight climbs north to a half-landing against the north wall; from there the west flight climbs south and arrives on the next floor. The lift car is drawn at the main floor with people standing in it.'},
+  field: {name: 'The bare field', view: 'se', views: ['se', 'top', 'south', 'east'], legend: 'field',
+    show: [...BASE, 'nat', 'field'], labels: ['field'],
+    text: 'Your field as surveyed, before any work. The colours and the brown lines show the height: every line is one metre lower than the one above it. The field falls steeply from the road to the east, and a little from north to south.'},
+  structure: {name: 'What stands on what', view: 'sup', views: ['sup', 'sup2', 'top'], legend: 'structure',
+    show: () => ['sup-' + state.floor], labels: () => ['sup-' + state.floor],
+    text: () => (M.support && M.support[state.floor] ? M.support[state.floor].text : '')},
+  dig: {name: 'Digging and filling', view: 'high', views: ['high', 'top', 'se'], legend: 'dig', zoom: .9,
+    show: [...BASE, 'dig'], labels: ['dig'],
+    text: 'Only the field. Orange is where earth is dug out: the darker, the deeper. Green is where ground is filled up behind a wall. The numbers on each label are cubic metres and the greatest depth. The thin dark line is where the house stands.'},
+};
+const EYES = M.eyes || {};
+const VIEWS = {
+  se: {name: 'From the south-east', yaw: 48, pitch: 24, dist: 66},
+  high: {name: 'From above, south-east', yaw: 30, pitch: 50, dist: 58},
+  floor: {name: 'Close on the open floor', yaw: 24, pitch: 56, dist: 46},
+  south: {name: 'From the south: the west → east fall', yaw: 0, pitch: 5, dist: 60},
+  east: {name: 'From the east: the north → south fall', yaw: 90, pitch: 7, dist: 56},
+  road: {name: 'From the road', yaw: 238, pitch: 10, dist: 27, target: [2, 14.6, 7]},
+  top: {name: 'Straight down', yaw: 0, pitch: 89.5, dist: 66},
+  core: {name: 'The stair, from the south-west', yaw: 318, pitch: 17, dist: 27, target: M.core || [9, 9.5, 5]},
+  core2: {name: 'The stair, from the north-west', yaw: 228, pitch: 16, dist: 27, target: M.core || [9, 9.5, 5]},
+  stairtop: {name: 'Close on the stair and lift', yaw: 16, pitch: 52, dist: 17, core: true},
+  sup: {name: 'From the south-east', yaw: 40, pitch: 33, dist: 50, sup: true},
+  sup2: {name: 'From the north-east', yaw: 128, pitch: 30, dist: 50, sup: true},
+};
+for (const k in EYES) VIEWS[k] = {name: EYES[k].name, eye: EYES[k]};
+const TARGET0 = [10.5, 6.4, 9.2];
+const state = {mode: 'house', view: 'se', floor: FLOORS[args.floor] ? args.floor : 'main', names: args.names !== '0', stand: null};
+
+// ================================================================ renderer
+const canvas = $('c'), wrap = $('wrap');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({canvas, antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: SHOT}); }
+catch (e) { fail(e); return; }
+const gl = renderer.getContext();
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+renderer.toneMapping = THREE.NoToneMapping;   // the last pass does the tone mapping
+renderer.info.autoReset = false;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 0.5, 600);
+const SUN = new THREE.Vector3(.40, .80, .45).normalize();
+const lin = c => (c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4));
+
+// ---- the sky: one soft gradient, used for the background and (stronger) to light the model from all sides
+const skyVS = 'varying vec3 vD;void main(){vD=position;vec4 p=modelViewMatrix*vec4(position,0.);gl_Position=(projectionMatrix*vec4(p.xyz,1.)).xyww;}';
+const skyFS = `varying vec3 vD;uniform vec3 zen;uniform vec3 hor;uniform vec3 gnd;uniform vec3 sunDir;uniform float glow;
+void main(){vec3 d=normalize(vD);float h=d.y;vec3 c=mix(hor,zen,pow(clamp(h,0.,1.),.6));c=mix(c,gnd,smoothstep(.02,-.22,h));
+  float s=max(dot(d,sunDir),0.);c+=vec3(1.,.92,.78)*glow*(pow(s,24.)*.35+pow(s,400.)*3.);gl_FragColor=vec4(c,1.);}`;
+const skyMat = (zen, hor, gnd, glow) => new THREE.ShaderMaterial({vertexShader: skyVS, fragmentShader: skyFS, side: THREE.BackSide, depthTest: false, depthWrite: false, fog: false,
+  uniforms: {zen: {value: new THREE.Color(...zen)}, hor: {value: new THREE.Color(...hor)}, gnd: {value: new THREE.Color(...gnd)}, sunDir: {value: SUN}, glow: {value: glow}}});
+const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), skyMat([.50, .68, .90].map(lin), [.86, .90, .94].map(lin), [.945, .94, .92].map(lin), 0));
+dome.frustumCulled = false; dome.renderOrder = -1000; scene.add(dome);
+{ // light from the sky and from the ground, as an environment map
+  const s2 = new THREE.Scene(); s2.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), skyMat([.30, .50, .95], [.80, .88, 1.0], [.46, .42, .36], 1)));
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(s2, 0, .1, 100).texture; pm.dispose();
+  scene.environmentIntensity = +(args.env || .72);
+}
+const sun = new THREE.DirectionalLight(new THREE.Color(1, .95, .86), +(args.sun || 2.6));
+const LC = new THREE.Vector3(11, 8, 9);
+sun.position.copy(LC).addScaledVector(SUN, 90); sun.target.position.copy(LC); scene.add(sun, sun.target);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = +(args.sr || 2.2); sun.shadow.bias = -(args.sb || .0006); sun.shadow.normalBias = +(args.snb || .05);
+Object.assign(sun.shadow.camera, {left: -31, right: 31, top: 31, bottom: -31, near: 40, far: 150}); sun.shadow.camera.updateProjectionMatrix();
+
+tm('sky');
+// ---- surfaces. Every surface is a physically based material; its pattern (boards, tiles, paving, stone courses, grass) is drawn
+// from the position in metres, so nothing is loaded and the pattern is true to scale.
+const PATLIB = `
+float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){return .55*vn(p)+.30*vn(p*2.7+3.1)+.15*vn(p*7.3+9.7);}
+float joints(vec2 q,float w){vec2 fw=fwidth(q);vec2 d=abs(fract(q-.5)-.5);vec2 l=1.-smoothstep(vec2(w),vec2(w)+fw*1.3,d);
+  return max(l.x,l.y)*clamp(1.4-max(fw.x,fw.y)*3.5,0.,1.);}
+float keep(vec2 q){vec2 fw=fwidth(q);return clamp(1.6-max(fw.x,fw.y)*2.5,0.,1.);}`;
+const PAT = {
+  timber: 'vec2 q=vec2(xz.x/1.6,xz.y/.12);float row=floor(q.y);q.x+=h2(vec2(row,7.))*3.;float k=keep(q.yy);a*=mix(1.,.90+.18*h2(vec2(floor(q.x),row)),k*top);a*=1.-.05*k*top*vn(vec2(xz.x*5.,xz.y*90.));a*=1.-.38*top*joints(q,.012);',
+  tile: 'vec2 q=xz/.6;a*=mix(1.,.95+.09*h2(floor(q)),keep(q)*top);a*=1.-.30*top*joints(q,.008);',
+  paving: 'vec2 q=vec2(xz.x/.8,xz.y/.4);q.x+=.5*mod(floor(q.y),2.);a*=mix(1.,.90+.18*h2(floor(q)),keep(q)*top);a*=1.-.07*vn(xz*9.);a*=1.-.35*top*joints(q,.014);',
+  grass: 'float g=fbm(xz*.9);float f=vn(xz*14.);a*=.74+.42*g+.12*f*keep(xz*14.);a=mix(a,a*vec3(1.10,1.04,.72),.35*vn(xz*.35+11.));',
+  plaster: 'a*=.965+.07*vn(wall*6.+xz*6.);',
+  concrete: 'a*=.93+.12*fbm(wall*2.2+xz*2.2);a*=1.-.04*vn(xz*40.)*keep(xz*40.);',
+  stone: 'vec2 q=mix(vec2(wall.x/.5,wall.y/.25),vec2(xz.x/.5,xz.y/.3),top);q.x+=.5*mod(floor(q.y),2.);a*=mix(1.,.82+.32*h2(floor(q)),keep(q));a*=1.-.10*vn(wall*11.);a*=1.-.30*joints(q,.03);',
+  ground: 'a*=.86+.26*fbm(xz*.7+vWp.y*.9);a*=1.-.06*vn(xz*12.)*keep(xz*12.);',
+  earth: 'a*=.86+.26*fbm(xz*.7+vWp.y*.9);a*=1.-.06*vn(xz*12.)*keep(xz*12.);',
+  asphalt: 'a*=.90+.16*vn(xz*30.)*keep(xz*30.)+.06*fbm(xz*.6);',
+  leaf: 'a*=.78+.44*vn(vWp.xz*5.+vWp.y*6.);',
+  deck: 'vec2 q=vec2(xz.x/.14,xz.y/2.4);a*=mix(1.,.90+.18*h2(vec2(floor(q.x),3.)),keep(q.xx)*top);a*=1.-.45*top*joints(vec2(q.x,.5),.03);',
+};
+const KIND = {'': {r: .8}, timber: {r: .5}, tile: {r: .45}, paving: {r: .88}, grass: {r: 1}, plaster: {r: .93}, concrete: {r: .86}, stone: {r: .95}, ground: {r: 1},
+  earth: {r: 1}, asphalt: {r: .92}, leaf: {r: .9, smooth: true}, metal: {r: .38, metal: .5}, deck: {r: .7}, window: {r: .1, metal: .88, env: 1.25},
+  glass: {r: .06, env: 2}, skin: {r: .75, smooth: true}, cloth: {r: .95, smooth: true}, mark: {basic: true}, plate: {basic: true}};
+const matCache = {};
+function material(kind, clear) {
+  const key = kind + (clear ? '|c' : '');
+  if (matCache[key]) return matCache[key];
+  const o = KIND[kind] || KIND[''], common = {vertexColors: true, side: THREE.DoubleSide, transparent: !!clear, depthWrite: !clear,
+    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1};
+  let m;
+  if (o.basic) m = new THREE.MeshBasicMaterial(common);
+  else {
+    m = new THREE.MeshStandardMaterial({...common, roughness: o.r, metalness: o.metal || 0, envMapIntensity: o.env || 1});
+    const code = PAT[kind];
+    if (code) {
+      m.onBeforeCompile = sh => {
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;' + PATLIB)
+          .replace('#include <color_fragment>', '#include <color_fragment>\n{vec3 a=diffuseColor.rgb;vec3 wn=normalize(cross(dFdx(vWp),dFdy(vWp)));float top=step(.7,abs(wn.y));' +
+            'vec2 xz=vWp.xz;vec2 wall=vec2(vWp.x+vWp.z,vWp.y);' + code + 'diffuseColor.rgb=a;}');
+      };
+      m.customProgramCacheKey = () => 'pat-' + kind;
+    }
+  }
+  return (matCache[key] = m);
+}
+
+// ---- geometry: per group and surface, one buffer of solid triangles and one of see-through triangles; lines per group and width
+const unpack = s => { const bin = atob(s), n = bin.length, u = new Uint8Array(n); for (let i = 0; i < n; i++) u[i] = bin.charCodeAt(i); return new Int16Array(u.buffer); };
+const ramp = (stops, t) => { t = Math.min(1, Math.max(0, t)) * (stops.length - 1); const i = Math.min(stops.length - 2, Math.floor(t)), f = t - i;
+  return [0, 1, 2].map(k => stops[i][k] + (stops[i + 1][k] - stops[i][k]) * f); };
+const RAMPS = M.ramps || {};
+function smoothNormals(pos) {   // round things (tree crowns, heads): one normal for all corners that share a place
+  const n = pos.length / 3, nor = new Float32Array(pos.length), acc = new Map(), keys = new Array(n);
+  for (let i = 0; i < n; i += 3) { const a = i * 3, ux = pos[a + 3] - pos[a], uy = pos[a + 4] - pos[a + 1], uz = pos[a + 5] - pos[a + 2],
+    vx = pos[a + 6] - pos[a], vy = pos[a + 7] - pos[a + 1], vz = pos[a + 8] - pos[a + 2], nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    for (let k = 0; k < 3; k++) { const q = (i + k) * 3, key = Math.round(pos[q] * 100) + ',' + Math.round(pos[q + 1] * 100) + ',' + Math.round(pos[q + 2] * 100);
+      keys[i + k] = key; let s = acc.get(key); if (!s) acc.set(key, s = [0, 0, 0]); s[0] += nx; s[1] += ny; s[2] += nz; } }
+  for (let i = 0; i < n; i++) { const s = acc.get(keys[i]), l = Math.hypot(s[0], s[1], s[2]) || 1; nor[i * 3] = s[0] / l; nor[i * 3 + 1] = s[1] / l; nor[i * 3 + 2] = s[2] / l; }
+  return nor;
+}
+const G = {};   // group -> the objects that draw it
+const groupOf = g => G[g] || (G[g] = []);
+const solidMeshes = [], lineMats = [];
+let triCount = 0;
+{
+  const buckets = new Map();
+  for (const b of M.tris) { const c = b.c, clear = Array.isArray(c) && c.length > 3 && c[3] < 1, key = b.g + '|' + (b.m || '') + '|' + (clear ? 1 : 0);
+    let k = buckets.get(key); if (!k) buckets.set(key, k = {g: b.g, m: b.m || '', clear, items: [], n: 0});
+    const p = unpack(b.p); k.items.push([p, c]); k.n += p.length / 3; }
+  for (const k of buckets.values()) {
+    const nc = k.clear ? 4 : 3, pos = new Float32Array(k.n * 3), col = new Float32Array(k.n * nc); let o = 0;
+    for (const [p, c] of k.items) { const n = p.length / 3, rmp = typeof c === 'string' ? RAMPS[c] : null;
+      const fixed = rmp ? null : [lin(c[0]), lin(c[1]), lin(c[2]), c.length > 3 ? c[3] : 1];
+      for (let i = 0; i < n; i++) { const a = (o + i) * 3; pos[a] = p[i * 3] / 100; pos[a + 1] = p[i * 3 + 1] / 100; pos[a + 2] = p[i * 3 + 2] / 100;
+        let q = (o + i) * nc;
+        if (rmp) { const c3 = ramp(rmp.stops, (pos[a + 1] - rmp.lo) / (rmp.hi - rmp.lo)); col[q] = lin(c3[0]); col[q + 1] = lin(c3[1]); col[q + 2] = lin(c3[2]); if (nc > 3) col[q + 3] = 1; }
+        else { col[q] = fixed[0]; col[q + 1] = fixed[1]; col[q + 2] = fixed[2]; if (nc > 3) col[q + 3] = fixed[3]; } }
+      o += n; }
+    const geo = new THREE.BufferGeometry(), kind = KIND[k.m] || KIND[''];
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, nc));
+    if (kind.smooth) geo.setAttribute('normal', new THREE.BufferAttribute(smoothNormals(pos), 3)); else geo.computeVertexNormals();
+    geo.computeBoundingSphere(); geo.computeBoundingBox();
+    const mesh = new THREE.Mesh(geo, material(k.m, k.clear));
+    mesh.castShadow = !k.clear && !kind.basic; mesh.receiveShadow = !kind.basic; mesh.visible = false; mesh.matrixAutoUpdate = false;
+    if (k.clear) mesh.renderOrder = 10;
+    scene.add(mesh); groupOf(k.g).push(mesh); if (!k.clear && !kind.basic) solidMeshes.push(mesh); triCount += k.n / 3;
+  }
+  const lb = new Map();
+  for (const b of M.lines) { const a = b.c.length > 3 ? b.c[3] : 1, w = b.w || 1, key = b.g + '|' + w + '|' + a;
+    let k = lb.get(key); if (!k) lb.set(key, k = {g: b.g, w, a, items: [], n: 0}); const p = unpack(b.p); k.items.push([p, b.c]); k.n += p.length / 3; }
+  for (const k of lb.values()) {
+    const pos = new Float32Array(k.n * 3), col = new Float32Array(k.n * 3); let o = 0;
+    for (const [p, c] of k.items) { const n = p.length / 3, r = lin(c[0]), g2 = lin(c[1]), b2 = lin(c[2]);
+      for (let i = 0; i < n; i++) { const a = (o + i) * 3; pos[a] = p[i * 3] / 100; pos[a + 1] = p[i * 3 + 1] / 100; pos[a + 2] = p[i * 3 + 2] / 100; col[a] = r; col[a + 1] = g2; col[a + 2] = b2; }
+      o += n; }
+    const geo = new LineSegmentsGeometry(); geo.setPositions(pos); geo.setColors(col);
+    const mat = new LineMaterial({vertexColors: true, linewidth: k.w, transparent: k.a < 1, opacity: k.a, depthWrite: k.a >= 1});
+    mat.userData.w = k.w; lineMats.push(mat);
+    const ln = new LineSegments2(geo, mat); ln.visible = false; ln.matrixAutoUpdate = false; ln.frustumCulled = false; if (k.a < 1) ln.renderOrder = 5;
+    scene.add(ln); groupOf(k.g).push(ln);
+  }
+  M.tris = M.lines = null;
+}
+tm('geometry');
+
+// ---- the picture is drawn in three steps: the lit scene (4 samples a pixel), the soft shade in corners (ambient occlusion,
+// from the depth picture at half size), then both together, tone-mapped, to the screen
+const fsVS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
+const AOFS = `varying vec2 vUv;uniform sampler2D dt;uniform vec4 pj;uniform vec2 nf;uniform float radius;
+float lz(float d){return 2.*nf.x*nf.y/(nf.y+nf.x-(d*2.-1.)*(nf.y-nf.x));}
+vec2 sz;
+vec3 P(vec2 q){q=(floor(q*sz)+.5)/sz;float z=lz(texture2D(dt,q).r);return vec3(((q*2.-1.)+pj.zw)*pj.xy*z,-z);}   // the place of one depth sample, exactly
+void main(){sz=vec2(textureSize(dt,0));float d=texture2D(dt,(floor(vUv*sz)+.5)/sz).r;if(d>=1.){gl_FragColor=vec4(1.);return;}
+  vec2 px=1./sz;vec3 p=P(vUv);
+  vec3 r=P(vUv+vec2(px.x,0.))-p,l=p-P(vUv-vec2(px.x,0.)),u=P(vUv+vec2(0.,px.y))-p,b=p-P(vUv-vec2(0.,px.y));
+  vec3 dx=abs(r.z)<abs(l.z)?r:l,dy=abs(u.z)<abs(b.z)?u:b;vec3 n=normalize(cross(dx,dy));if(n.z<0.)n=-n;
+  float z=-p.z,R=min(radius,.16*z*pj.y),k=R/radius,rad=R/(z*pj.y)*.5;   // close to the eye the shade is looked for in a smaller circle
+  float ang=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  float s=0.;const int N=12;
+  for(int i=0;i<N;i++){float t=(float(i)+.5)/float(N);float a=ang+t*6.2832*3.7;
+    vec2 q=vUv+vec2(cos(a)*pj.y/pj.x,sin(a))*rad*sqrt(t);
+    vec3 v=P(q)-p;float vv=dot(v,v);s+=max(0.,dot(v,n)-.012*z-.02*k)/(vv+.004*k*k)*smoothstep(R*R*2.2,R*R*.8,vv);}
+  gl_FragColor=vec4(vec3(clamp(1.-s*R*1.55/float(N),0.,1.)),1.);}`;
+const BLURFS = `varying vec2 vUv;uniform sampler2D at;uniform sampler2D dt;uniform vec2 nf;
+float lz(float d){return 2.*nf.x*nf.y/(nf.y+nf.x-(d*2.-1.)*(nf.y-nf.x));}
+void main(){vec2 px=1./vec2(textureSize(at,0));float z0=lz(texture2D(dt,vUv).r);float s=0.,w=0.;
+  for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){vec2 q=vUv+vec2(float(i),float(j))*px;float z=lz(texture2D(dt,q).r);
+    float k=1./(1.+abs(z-z0)*144./z0);s+=texture2D(at,q).r*k;w+=k;}
+  gl_FragColor=vec4(vec3(s/w),1.);}`;
+const OUTFS = `varying vec2 vUv;uniform sampler2D ct;uniform sampler2D at;uniform float aoK;uniform float ex;
+vec3 neutral(vec3 c){float sc=.76,ds=.15;float x=min(c.r,min(c.g,c.b));float off=x<.08?x-6.25*x*x:.04;c-=off;float pk=max(c.r,max(c.g,c.b));if(pk<sc)return c;
+  float d=1.-sc;float np=1.-d*d/(pk+d-sc);c*=np/pk;float g=1.-1./(ds*(pk-np)+1.);return mix(c,vec3(np),g);}
+vec3 srgb(vec3 c){return mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(vec3(.0031308),c));}
+void main(){vec3 c=texture2D(ct,vUv).rgb*ex;float ao=mix(1.,texture2D(at,vUv).r,aoK);
+  c*=mix(vec3(.74,.79,.90)*ao,vec3(1.),ao);   // shaded corners go a little cool, like light from the sky
+  gl_FragColor=vec4(srgb(clamp(neutral(c),0.,1.)),1.);}`;
+const post = {scene: new THREE.Scene(), cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)};
+post.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), null); post.quad.frustumCulled = false; post.scene.add(post.quad);
+const pass = (fs, uniforms) => new THREE.ShaderMaterial({vertexShader: fsVS, fragmentShader: fs, uniforms, depthTest: false, depthWrite: false, toneMapped: false});
+const U = {pj: {value: new THREE.Vector4()}, nf: {value: new THREE.Vector2()}};
+let rt = null, rtA = null, rtB = null, mAO, mBlur, mOut;
+try {
+  rt = new THREE.WebGLRenderTarget(4, 4, {samples: 4, type: THREE.HalfFloatType, depthTexture: new THREE.DepthTexture(4, 4), generateMipmaps: false});
+  rt.depthTexture.minFilter = rt.depthTexture.magFilter = THREE.NearestFilter;
+  const half = () => new THREE.WebGLRenderTarget(2, 2, {depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter});
+  rtA = half(); rtB = half();
+  mAO = pass(AOFS, {dt: {value: rt.depthTexture}, pj: U.pj, nf: U.nf, radius: {value: .7}});
+  mBlur = pass(BLURFS, {at: {value: rtA.texture}, dt: {value: rt.depthTexture}, nf: U.nf});
+  mOut = pass(OUTFS, {ct: {value: rt.texture}, at: {value: rtB.texture}, aoK: {value: +(args.ao || 1)}, ex: {value: +(args.exp || 1)}});
+} catch (e) { console.error(e); rt = null; }
+
+// ---- camera and controls
+const controls = new OrbitControls(camera, canvas);
+Object.assign(controls, {enableDamping: true, dampingFactor: .14, screenSpacePanning: true, zoomToCursor: true, minDistance: .4, maxDistance: 190,
+  maxPolarAngle: Math.PI / 2 + .087, rotateSpeed: .7});
+let dirty = true, shadowDirty = true, tween = null, W = 1, H = 1, PR = 1;
+controls.addEventListener('change', () => { dirty = true; });
+controls.addEventListener('start', () => { tween = null; });
+const v3 = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+function place(k) {   // where a named view puts the camera
+  const v = VIEWS[k], m = MODES[state.mode];
+  if (v.eye) { const e = v3(v.eye.e), d = v3(v.eye.t).sub(e).normalize(); return {pos: e, tgt: e.clone().addScaledVector(d, 2), fov: v.eye.fov || 66, eye: true, shift: v.eye.shift || 0}; }
+  const fk = state.mode === 'structure' ? state.floor : m.focus, fo = ((k === 'floor' || v.sup) && fk && M.focus) ? M.focus[fk] : null;
+  const wide = Math.max(1, 1.25 * H / W);
+  let tg = (fo ? fo.t : (v.target || TARGET0)).slice(), dist = (fo ? fo.d : v.dist) * wide;
+  if (v.core && M.core) tg = [M.core[0], (m.focus && M.focus ? M.focus[m.focus].t[1] + .8 : M.core[1]), M.core[2]];
+  if (v.sup && fo) { dist = fo.d * .88 * wide; tg[1] -= 1.8; tg[0] += 1.5; }
+  if (m.legend && k === 'top') { tg[0] += 6.5; dist *= 1.16; }   // room for the legend on the right
+  if (m.zoom) dist /= m.zoom;
+  if (args.zoom) dist /= parseFloat(args.zoom);
+  const y = v.yaw * Math.PI / 180, p = v.pitch * Math.PI / 180, t = v3(tg);
+  return {pos: new THREE.Vector3(t.x + dist * Math.cos(p) * Math.sin(y), t.y + dist * Math.sin(p), t.z + dist * Math.cos(p) * Math.cos(y)), tgt: t, fov: 30, eye: false};
+}
+let shift = 0;   // standing views: how far the horizon is moved up (+) or down (-) in the picture; a level camera keeps upright things upright
+function frustum() { const a = Math.abs(shift); if (a) camera.setViewOffset(W, H * (1 + a), 0, shift > 0 ? H * a : 0, W, H); else if (camera.view) camera.clearViewOffset(); camera.updateProjectionMatrix(); }
+function fly(p, jump) {
+  controls.maxPolarAngle = p.eye ? Math.PI - .15 : Math.PI / 2 + .087; controls.minDistance = p.eye ? .3 : 2;
+  shift = p.shift || 0; frustum();
+  if (jump) { camera.position.copy(p.pos); controls.target.copy(p.tgt); camera.fov = p.fov; camera.updateProjectionMatrix(); controls.update(); tween = null; }
+  else tween = {t0: performance.now(), pos0: camera.position.clone(), tgt0: controls.target.clone(), fov0: camera.fov, to: p};
+  dirty = true;
+}
+
+// ---- names
+const labelBox = $('labels');
+const labelEls = M.labels.map(l => { const d = document.createElement('div'); d.className = 'lb ' + l.k; d.textContent = l.t;
+  if (l.s) { const i = document.createElement('i'); i.textContent = l.s; d.appendChild(i); } d.style.display = 'none'; labelBox.appendChild(d); return d; });
+// names never pile up: the more important name stays, the other hides until you come closer
+const RANK = {lvl: 0, s: 0, hi: 0, sup: 0, car: 1, h: 2, st: 1, dig: 2, fill: 2, room: 3, terr: 4, note: 4, 'room small': 6, c: 9};
+let labelSize = null, labelOrder = null;
+function measureLabels() {
+  for (const el of labelEls) { el.style.display = 'block'; el.style.transform = 'translate(-9999px,-9999px)'; }
+  labelSize = labelEls.map(el => [el.offsetWidth || 60, el.offsetHeight || 16]);
+  for (const el of labelEls) el.style.display = 'none';
+  labelOrder = M.labels.map((l, i) => i).sort((a, b) => (RANK[M.labels[a].k] ?? 5) - (RANK[M.labels[b].k] ?? 5) || (M.labels[b].r || 0) - (M.labels[a].r || 0) || labelSize[b][0] - labelSize[a][0]);
+}
+const shown = new Uint8Array(M.labels.length), pv = new THREE.Matrix4(), placed = [];
+function placeLabels() {
+  const m = MODES[state.mode], lab = typeof m.labels === 'function' ? m.labels() : m.labels, on = state.names && !state.stand && !(VIEWS[state.view] && VIEWS[state.view].eye);
+  pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); const e = pv.elements; placed.length = 0;
+  for (const i of labelOrder) { const l = M.labels[i], el = labelEls[i]; let show = on && lab.includes(l.g), sx = 0, sy = 0;
+    if (show) { const p = l.p, w = e[3] * p[0] + e[7] * p[1] + e[11] * p[2] + e[15];
+      if (w <= 0) show = false;
+      else { sx = ((e[0] * p[0] + e[4] * p[1] + e[8] * p[2] + e[12]) / w + 1) / 2 * W; sy = (1 - (e[1] * p[0] + e[5] * p[1] + e[9] * p[2] + e[13]) / w) / 2 * H;
+        const hw = labelSize[i][0] / 2 + 2, hh = labelSize[i][1] / 2 + 1;
+        if (sx < 0 || sx > W || sy < 0 || sy > H) show = false;
+        else { sx = Math.min(W - hw - 2, Math.max(hw + 2, sx)); sy = Math.min(H - hh - 2, Math.max(hh + 2, sy)); }   // a name stays whole at the edge of the picture
+        if (show && l.k !== 'c') { for (let q = 0; q < placed.length; q += 4) if (Math.abs(placed[q] - sx) < placed[q + 2] + hw && Math.abs(placed[q + 1] - sy) < placed[q + 3] + hh) { show = false; break; }
+          if (show) placed.push(sx, sy, hw, hh); } } }
+    if (show) { el.style.transform = 'translate(' + (sx - labelSize[i][0] / 2).toFixed(1) + 'px,' + (sy - labelSize[i][1] / 2).toFixed(1) + 'px)'; if (!shown[i]) { el.style.display = 'block'; shown[i] = 1; } }
+    else if (shown[i]) { el.style.display = 'none'; shown[i] = 0; } }
+}
+
+// ---- drawing
+const needle = $('needle'), cx = new THREE.Vector3(), cy = new THREE.Vector3(), cz = new THREE.Vector3();
+let frames = 0;
+function render() {
+  const d = camera.position.distanceTo(controls.target), eye = camera.fov > 45;
+  camera.near = eye ? .06 : Math.max(.3, d * .02); camera.far = eye ? 400 : 700; camera.updateProjectionMatrix();
+  dome.position.copy(camera.position); dome.scale.setScalar(camera.far * .5); dome.updateMatrixWorld();
+  if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; }
+  renderer.info.reset();
+  if (rt) {
+    renderer.setRenderTarget(rt); renderer.render(scene, camera);
+    const pe = camera.projectionMatrix.elements; U.pj.value.set(1 / pe[0], 1 / pe[5], pe[8], pe[9]); U.nf.value.set(camera.near, camera.far);
+    post.quad.material = mAO; renderer.setRenderTarget(rtA); renderer.render(post.scene, post.cam);
+    post.quad.material = mBlur; renderer.setRenderTarget(rtB); renderer.render(post.scene, post.cam);
+    post.quad.material = mOut; renderer.setRenderTarget(null); renderer.render(post.scene, post.cam);
+  } else { renderer.setRenderTarget(null); renderer.render(scene, camera); }
+  frames++;
+  placeLabels();
+  camera.matrixWorld.extractBasis(cx, cy, cz);   // compass: grid north as seen from this camera
+  needle.setAttribute('transform', 'rotate(' + (Math.atan2(cx.x * M.north[0] + cx.z * M.north[1], cy.x * M.north[0] + cy.z * M.north[1]) * 180 / Math.PI).toFixed(1) + ')');
+}
+function resize() {
+  W = Math.max(2, wrap.clientWidth); H = Math.max(2, wrap.clientHeight);
+  PR = SHOT ? +(args.px || 2) : Math.min(2, window.devicePixelRatio || 1); PR = Math.min(PR, Math.sqrt(9e6 / (W * H)));
+  renderer.setPixelRatio(PR); renderer.setSize(W, H, false);
+  const w = Math.max(2, Math.round(W * PR)), h = Math.max(2, Math.round(H * PR));
+  if (rt) { rt.setSize(w, h); rtA.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1)); rtB.setSize(Math.max(1, w >> 1), Math.max(1, h >> 1)); }
+  for (const m of lineMats) { m.resolution.set(w, h); m.linewidth = m.userData.w * PR; }
+  camera.aspect = W / H; frustum(); dirty = true;
+}
+new ResizeObserver(resize).observe(wrap);
+
+// ---- controls on the page
+function apply() {   // show what the mode, the floor and the view ask for
+  const m = MODES[state.mode], v = VIEWS[state.view] || {};
+  let show = typeof m.show === 'function' ? m.show() : m.show;
+  const swap = v.eye && v.eye.swap; if (swap) show = show.map(g => swap[g] || g);
+  const set = new Set(show);
+  for (const g in G) { const on = set.has(g); for (const o of G[g]) o.visible = on; }
+  shadowDirty = true; dirty = true;
+  document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.k === state.mode));
+  document.querySelectorAll('#floors button').forEach(b => b.classList.toggle('on', b.dataset.k === state.floor));
+  document.querySelectorAll('#views button').forEach(b => b.classList.toggle('on', b.dataset.k === state.view));
+  $('floors').style.display = state.mode === 'structure' ? 'flex' : 'none';
+  $('capt').textContent = m.name + (state.mode === 'structure' ? ': ' + FLOORS[state.floor].toLowerCase() : '');
+  $('capd').textContent = typeof m.text === 'function' ? m.text() : m.text;
+  const lg = $('legend'), L = m.legend && M.legend ? (m.legend === 'structure' ? M.legend.structure[state.floor] : M.legend[m.legend]) : null;
+  lg.style.display = L ? 'block' : 'none'; lg.style.top = SHOT ? '' : ($('modes').offsetHeight + $('floors').offsetHeight + 34) + 'px';
+  if (L) { lg.textContent = ''; const t = document.createElement('b'); t.textContent = L.title; lg.appendChild(t);
+    for (const [c, text, line] of L.rows) { const r = document.createElement('div'); r.className = 'row'; const ch = document.createElement('span'); ch.className = 'chip' + (line ? ' line' : '');
+      ch.style[line ? 'borderTopColor' : 'background'] = c; const s = document.createElement('span'); s.textContent = text; r.append(ch, s); lg.appendChild(r); }
+    if (L.note) { const p = document.createElement('p'); p.textContent = L.note; lg.appendChild(p); } }
+}
+function viewButtons() {
+  const el = $('views'); el.textContent = ''; el.insertAdjacentHTML('beforeend', '<b>LOOK FROM</b>');
+  for (const k of MODES[state.mode].views) { if (!VIEWS[k]) continue; const b = document.createElement('button'); b.textContent = VIEWS[k].name; b.dataset.k = k; b.onclick = () => setView(k); el.appendChild(b); }
+  el.insertAdjacentHTML('beforeend', '<b>SHOW</b><label><input type="checkbox" id="names"' + (state.names ? ' checked' : '') + '> Names</label>');
+  $('names').onchange = e => { state.names = e.target.checked; dirty = true; };
+}
+function unstand() { state.stand = null; $('stand').style.display = 'none'; }
+function setMode(k, view, jump) { state.mode = k; unstand(); viewButtons(); setView(view && MODES[k].views.includes(view) ? view : MODES[k].view, jump); }
+function setView(k, jump) { if (state.mode === 'structure' && !VIEWS[k].sup && k !== 'top') k = 'sup'; state.view = k; unstand(); apply(); fly(place(k), jump); }
+function setFloor(k) { state.floor = k; apply(); fly(place(VIEWS[state.view].sup || state.view === 'top' ? state.view : 'sup')); }
+for (const k in MODES) { const b = document.createElement('button'); b.textContent = MODES[k].name; b.dataset.k = k; b.onclick = () => setMode(k); $('modes').appendChild(b); }
+{ const f = $('floors'), s = document.createElement('span'); s.textContent = 'Choose a floor:'; f.appendChild(s);
+  for (const k in FLOORS) { const b = document.createElement('button'); b.textContent = FLOORS[k]; b.dataset.k = k; b.onclick = () => setFloor(k); f.appendChild(b); } }
+
+// double-click: stand at that place, eyes 1.6 m above it, looking the way the camera looked
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
+canvas.addEventListener('dblclick', ev => {
+  const r = canvas.getBoundingClientRect(); ptr.set((ev.clientX - r.left) / r.width * 2 - 1, 1 - (ev.clientY - r.top) / r.height * 2);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(solidMeshes.filter(o => o.visible), false).find(h => h.face && Math.abs(h.face.normal.y) > .6);
+  if (!hit) return;
+  const dir = new THREE.Vector3(); camera.getWorldDirection(dir); dir.y = 0; if (dir.lengthSq() < 1e-4) dir.set(1, 0, 0); dir.normalize();
+  const e = hit.point.clone(); e.y += 1.6;
+  state.stand = e; $('stand').style.display = 'flex';
+  fly({pos: e, tgt: e.clone().addScaledVector(dir, 2).setY(e.y - .25), fov: 66, eye: true});
+});
+$('unstand').onclick = () => setView(MODES[state.mode].view);
+window.addEventListener('keydown', ev => {
+  const eye = camera.fov > 45, k = ev.key;
+  if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-'].includes(k)) return;
+  ev.preventDefault(); tween = null;
+  const off = camera.position.clone().sub(controls.target), sph = new THREE.Spherical().setFromVector3(off);
+  if (eye && (k === 'ArrowUp' || k === 'ArrowDown')) {   // walk
+    const d = controls.target.clone().sub(camera.position).setY(0).normalize().multiplyScalar(k === 'ArrowUp' ? .5 : -.5); camera.position.add(d); controls.target.add(d);
+  } else if (eye && (k === 'ArrowLeft' || k === 'ArrowRight')) {   // turn the head
+    const t = controls.target.clone().sub(camera.position).applyAxisAngle(new THREE.Vector3(0, 1, 0), k === 'ArrowLeft' ? .14 : -.14); controls.target.copy(camera.position).add(t);
+  } else {
+    if (k === 'ArrowLeft') sph.theta -= .14; if (k === 'ArrowRight') sph.theta += .14;
+    if (k === 'ArrowUp') sph.phi = Math.max(.01, sph.phi - .09); if (k === 'ArrowDown') sph.phi = Math.min(controls.maxPolarAngle, sph.phi + .09);
+    if (k === '+' || k === '=') sph.radius *= .85; if (k === '-') sph.radius /= .85;
+    camera.position.copy(controls.target).add(off.setFromSpherical(sph));
+  }
+  controls.update(); dirty = true;
+});
+
+// ---- start: #mode=house&view=se&floor=main&names=0&shot=1&zoom=1.5
+resize(); measureLabels();
+setMode(MODES[args.mode] ? args.mode : 'house', VIEWS[args.view] ? args.view : null, true);
+$('wait').style.display = 'none';
+const ease = t => t * t * (3 - 2 * t);
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (tween) { const k = Math.min(1, (now - tween.t0) / 750), s = ease(Math.max(0, k)), p = tween.to;
+    camera.position.lerpVectors(tween.pos0, p.pos, s); controls.target.lerpVectors(tween.tgt0, p.tgt, s); camera.fov = tween.fov0 + (p.fov - tween.fov0) * s;
+    camera.updateProjectionMatrix(); if (k >= 1) tween = null; dirty = true; }
+  controls.update();
+  if (dirty) { dirty = false; render(); }
+}
+tm('setup');
+render(); tm('frame1'); render(); { const q = new Uint8Array(4); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, q); } tm('frame2');   // the first frame compiles the materials; the second is the picture
+const info = {ready: true, loadMs: Math.round(performance.now() - T0), steps: TM, triangles: Math.round(triCount), calls: renderer.info.render.calls,
+  gpu: (() => { const x = gl.getExtension('WEBGL_debug_renderer_info'); return x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''; })(), three: THREE.REVISION, post: !!rt};
+window.__viewer = info;
+if (args.bench) {   // #bench=1: turn the model once round and time every frame, drawing as fast as the machine can
+  const n = 240, px1 = new Uint8Array(4), off = camera.position.clone().sub(controls.target), sph = new THREE.Spherical().setFromVector3(off), t0 = performance.now(); let worst = 0, last = t0;
+  for (let i = 0; i < n; i++) { sph.theta += Math.PI * 2 / n; camera.position.copy(controls.target).add(off.setFromSpherical(sph)); camera.lookAt(controls.target); camera.updateMatrixWorld();
+    render(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px1); const t = performance.now(); worst = Math.max(worst, t - last); last = t; }
+  const ms = (performance.now() - t0) / n; info.bench = {frames: n, msPerFrame: +ms.toFixed(2), fps: Math.round(1000 / ms), worstMs: +worst.toFixed(1), pixels: [renderer.domElement.width, renderer.domElement.height]};
+  let c = 0; const r0 = performance.now(); const spin = t => { c++; sph.theta += .01; camera.position.copy(controls.target).add(off.setFromSpherical(sph)); controls.update(); render();
+    if (t - r0 < 3000) requestAnimationFrame(spin); else { info.bench.rafFps = Math.round(c * 1000 / (performance.now() - r0)); info.bench.done = true; document.title = 'bench ' + JSON.stringify(info); } };
+  requestAnimationFrame(spin);
+} else requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

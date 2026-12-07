@@ -1,0 +1,23 @@
+# Which target of ../targets.yaml each room and outdoor surface of C13 answers to (design-study skill, step 4).
+# Written on 2026-12-06 by C14's author, so that C13 can be the study C14 is judged against.
+garage: garage
+office: office
+plant: plant
+kitchen: kitchen
+dining: dining
+living: living
+master: master
+ens: master-ensuite
+dress: master-dressing
+wc-m: guest-wc
+guest: grandparents
+gens: grandparents-ensuite
+boys: boys
+girls: girls
+lounge: lounge
+laundry: laundry
+store-u: household-store
+store-s: household-store
+lav: bathroom-lower
+court-w: arrival-court
+t-south: terrace-south

@@ -1,9 +1,9 @@
 # Design targets for my-house: the owner's limits, as one typed list (ADR 0036).
 #
 # Written by agent:claude-code on 2026-12-05 from OWNER_DESIGN_RULES.md and the owner's
-# statements. EVERY LINE IS THE AGENT'S until the owner confirms it: an `inference` (read from
+# statements. EVERY LINE IS THE AGENT'S until the owner confirms it (one limit line is the owner's since 2026-12-07: the floor area, at most 450 m², stmt-072): an `inference` (read from
 # a rule or statement) or an `assumption` (a planning figure or a site figure not yet
-# confirmed). No line is marked `status: preference`. Each `source` names the rule or
+# confirmed). One limit line is marked `status: preference` (the floor area, stmt-072), and three growth allowances at the foot of the file are. Each `source` names the rule or
 # statement it was read from. Where a number is the agent's reading of "about", the note says so.
 #
 # Check it:   .venv/bin/house-ai validate design_targets projects/my-house/design/targets.yaml
@@ -16,16 +16,34 @@
 #   2. Is "about 430 m²" met at 440, and "about 110-120 m²" of lawn at 110?
 # The owner answered both in chat on 2026-12-05: the agent's readings stand (tracker DEC-17).
 # The answer is not yet a recorded statement, so the lines stay the agent's.
+#
+# Updated by agent:claude-code on 2026-12-06 from the owner's statements of 2026-12-05 (stmt-040 to stmt-055), before C14 was drawn:
+# the pantry, the road-level WC + shower and the main floor's WC / shower / wudu / lobby cluster were taken out. The owner took out the
+# shower (stmt-040). The wudu room with its lobby, the pantry and the road-level WC + shower went out on the agent's reading of the
+# owner's "yes" (stmt-043) as "all three"; that reading was wrong for the wudu room and the pantry (stmt-063, stmt-064, 2026-12-07),
+# and the owner confirmed it for the road-level WC alone (stmt-065). The guest WC at the front door came in, and the grandparents' room is the guest room (stmt-050). The guest room's dressing room has no line: the owner has not named it. The
+# three lines that were taken out stay in the list as `required: false`, so that the rooms of the older studies still answer to a
+# line; a new study draws none of them. Every changed line is the agent's `inference` and names its statement.
+#
+# Updated by agent:claude-code on 2026-12-07 from the owner's answers of that day (stmt-059 to stmt-066), before C15 was drawn:
+# the building stays on 230 m² of ground (stmt-060, a new site limit); the main floor gets a wudu room again, separate from the
+# toilet (stmt-063, a new line), and the walk-in pantry again (stmt-064, required again); the road-level WC stays out (stmt-065);
+# the guest room is the 16.6 m² rectangle and the room behind the lift is the household's store, reached from a lobby (stmt-061).
+# Every changed line is the agent's `inference` and names its statement. One growth allowance for C15 stands at the foot of the
+# file: floor area up to 450 m², the figure the agent put in the question the owner answered with stmt-064. It was the only entry
+# marked `status: preference` until the owner accepted 20 rooms for C15 on 2026-12-07 (stmt-068, asked on its own), which is the second, and 329 m³ of digging (stmt-070, asked on its own), which is the third. On the same day the owner accepted the floor area asked on its own (stmt-071: 449.9 m²), and the entry cites that statement. An allowance for the number of rooms (21) stood here during C15's first review round and was taken
+# out after it (audit A-01): stmt-064 holds no number of rooms, so the judge shows the room count as grown until the owner accepts it.
+#
+# 2026-12-07, stmt-074: the owner said that the sizes for the whole house and the number of rooms "are not really hard boundaries", that the
+# house may grow west into the hill by digging, and that it must not go much towards the east. No number in this file was changed for it: the
+# judge still marks a study over a figure, and the agent then shows the reason and asks the owner the number (OWNER_DESIGN_RULES.md rule 4.7).
 schema_version: 0.1.0
 project_id: my-house
 notes: >-
-  Not in this list because the owner gave no number: building cover (rule 4.7 says a house
-  covering about half the field fails, with no accepted figure), digging volume (rule 4.4: no
+  Not in this list because the owner gave no number: digging volume (rule 4.4: no
   fixed limit), circulation share. Not in this list because the judge cannot measure it: rule
   4.7's "excavation stays at most about 4.5 m" deep (a study export holds no depth of dig). Level keys are the ones the studies use: road, main, lower.
-  stmt-030 and stmt-031 (2026-12-05) are cited as sources; they are recorded in the project
-  record of the main checkout and reach this branch when that work is committed. Until then
-  the four lines that cite them cannot be checked against the owner's words on this branch.
+  stmt-030 to stmt-066 are in the project record (`house-ai statement list projects/my-house`).
 
 parcel_area_m2:
   value: 600.0
@@ -48,15 +66,22 @@ wall_take:
 
 site_limits:
   - quantity: gross_floor_area_m2
-    max: 440.0
+    max: 450.0
     basis:
-      source: "stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big'"
-      note: "440 is the agent's reading of 'about 430' (10 m² of slack; reading 2, DEC-17). C12, which is not on this branch, then measured 468 m² and its author found no way to 430 under rules 1.5, 3.3 and 6.5; the owner's decision on that is open (C12 HANDOFF.md, decision 1)."
+      source: "stmt-072 (2026-12-07): 'b', the owner's answer to the question asked on its own: keep 440 m² (A), make it 450 m², the house the owner has accepted with the wudu room and the pantry in it (B), or another number (C)"
+      status: preference
+      confirmed_by: stmt-072
+      note: "The owner's own limit since 2026-12-07. Until then it was 440, the agent's reading of 'about 430' (stmt-031; reading 2, DEC-17): C12 measured 468 m², C13 445 m² (accepted at 446, stmt-044), C14 440.4 m², C15 449.9 m² (accepted, stmt-071). Every stored study older than C15 was judged against 440 in its own time; the replay now judges them against 450."
   - quantity: lawn_m2
     min: 110.0
     basis:
       source: "stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden"
-      note: "110 is the low end of 'about 110-120', with no slack (reading 2, DEC-17). Lawn as the judge counts it: grass on the ground with nothing built over it. C12, which is not on this branch, measured 105 m² by its own count; the owner's decision is open."
+      note: "110 is the low end of 'about 110-120', with no slack (reading 2, DEC-17). Lawn as the judge counts it: grass on the ground with nothing built over it. C12 and C13 measured 105 m² by their own count; the owner kept the garden walls and that lawn for C13 (stmt-045) and asked for a bigger lawn on 2026-12-06 (stmt-056), so the limit stays."
+  - quantity: building_cover_m2
+    max: 230.0
+    basis:
+      source: "stmt-060 (2026-12-07): the owner chose 'stay at 230 m² and only rearrange the garden' over a building on at most 200 or 180 m²; stmt-058: the building should take less of the ground"
+      note: "C14 measured 229.76 m² (38% of the field). The 230 is the figure the agent put in the question; rooms under the garage add no cover."
 
 spaces:
   # ---- road level
@@ -64,15 +89,15 @@ spaces:
      basis: {source: "rule 5.5 and 6.3 (stmt-018): oversized garage, about 55-60 m², workbench inside", note: "The rule does not say clear floor or grid lines. Grid lines is the agent's reading (reading 1, DEC-17); on clear floor C11's garage is 53.0 m² and would FAIL."}}
   - {id: office, name: "Quiet office", level: road, planning_area_m2: {value: 9.84, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
      basis: {source: "rule 5.5 (stmt-018); rule 6.7 road level"}}
-  - {id: wc-road, name: "WC and shower by the office", level: road, planning_area_m2: {value: 2.61, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
-     basis: {source: "rule 5.5 (stmt-018): office + WC/shower; rule 6.7"}}
+  - {id: wc-road, name: "WC and shower by the office (taken out, stmt-043, stmt-065)", level: road, required: false, planning_area_m2: {value: 2.61, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
+     basis: {source: "rule 5.5 (stmt-018): office + WC/shower; rule 6.7; taken out on 2026-12-05 on the agent's reading of the owner's 'yes' (stmt-042, stmt-043, rule 6.13); the owner chose to leave it out on 2026-12-07 (stmt-065)", note: "Not required since C13; on the owner's own word since stmt-065: a new study draws none."}}
   - {id: plant, name: "Plant room", level: road, planning_area_m2: {value: 6.8, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
      basis: {source: "rule 6.7: a replaceable plant room on the road level"}}
   # ---- main floor
   - {id: kitchen, name: Kitchen, level: main, min_area_m2: 15.0, max_area_m2: 17.0,
      basis: {source: "rule 1.5 (stmt-029): kitchen around 15-17 m²"}}
   - {id: pantry, name: "Walk-in pantry", level: main, min_area_m2: 4.0, max_area_m2: 5.0,
-     basis: {source: "rule 1.5 (stmt-029): pantry 4-5 m²; rule 6.7"}}
+     basis: {source: "rule 1.5 (stmt-029): pantry 4-5 m²; rule 6.7; stmt-063 and stmt-064 (2026-12-07): the owner missed it in C14 and chose to bring it back", note: "Not required between stmt-043 and stmt-064: C13 and C14 draw none, on the agent's reading of the owner's 'yes' (stmt-043), which was wrong for this room."}}
   - {id: dining, name: "Dining for 8", level: main, min_rectangle_m: [2.8, 4.0], planning_area_m2: {value: 12.44, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
      basis: {source: "rule 1.5 (stmt-029): 8 people sit with chairs pulled out, table about 2.2 x 1.0 m with 0.9 m clear all round", note: "2.8 x 4.0 m is the table plus 0.9 m on every side."}}
   - {id: living, name: "Living room", level: main, min_area_m2: 32.0, max_area_m2: 37.0, min_rectangle_m: [5.0, 5.0],
@@ -83,11 +108,15 @@ spaces:
      basis: {source: "rule 6.1 (brief): the master bedroom has its own bathroom"}}
   - {id: master-dressing, name: "Master dressing", level: main, planning_area_m2: {value: 3.51, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
      basis: {source: "rule 2.5 (stmt-021): the walk-in closet opens from inside the bedroom"}}
-  - {id: wet-cluster, name: "WC, shower, wudu and lobby cluster", level: main, max_count: 4, planning_area_m2: {value: 11.48, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json); four compartments together", status: assumption}},
-     basis: {source: "rule 6.7 (stmt-029): the 4-part screened WC / shower / wudu / lobby cluster on the main floor"}}
+  - {id: guest-wc, name: "Guest WC at the front door", level: main, planning_area_m2: {value: 3.5, basis: {source: "as drawn in C13, clear floor (987_2026-12-05_claude-c13/README.md)", status: assumption}},
+     basis: {source: "rule 6.9 (stmt-032): every toilet has a window to the outside; stmt-039, stmt-040: 'I think the WC is perfect there'"}}
+  - {id: wet-cluster, name: "WC, shower, wudu and lobby cluster of C11 (not drawn since C13)", level: main, required: false, max_count: 4, planning_area_m2: {value: 11.48, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json); four compartments together", status: assumption}},
+     basis: {source: "rule 6.7 (stmt-029): the 4-part screened WC / shower / wudu / lobby cluster on the main floor; the owner took the shower out (stmt-040); the agent took the wudu room and its lobby out on its reading of the owner's 'yes' (stmt-043), and the owner said on 2026-12-07 'There is no wudu room ... that is important' (stmt-063: it has its own line, wudu); the lobby stays out (stmt-042); the WC moved to the front door (rule 6.9)", note: "Not required since C13: a new study draws none of the four as this cluster. The wording was corrected on 2026-12-07 after C15's fix-round audit (F-10): it had given the agent's reading of stmt-043 as the owner's act."}}
+  - {id: wudu, name: "Wudu room, separate from the toilet", level: main, planning_area_m2: {value: 3.0, basis: {source: "the agent's planning size for a compact wudu room without a lobby: the owner gave no size", status: assumption}},
+     basis: {source: "stmt-063 (2026-12-07): 'There is no wudu room ... that is important. It could be near the toilet but should be separate'; rule 6.1; rule 6.9: a room with running water has a window to the outside", note: "Its own room: a tap inside a room with a WC pan does not answer this line. No lobby of its own (stmt-040: 'Could have the lobby, could not have lobby'; stmt-042)."}}
   # ---- lower floor
-  - {id: grandparents, name: "Grandparents' room", level: lower, area_basis: grid, min_area_m2: 21.0, max_area_m2: 23.0,
-     basis: {source: "stmt-031: grandparents' room about 22 m²; rule 6.7: a grandparents' suite", note: "21-23 m² to the grid lines is the agent's reading of 'about 22' (reading 1, DEC-17)."}}
+  - {id: grandparents, name: "Guest room (the grandparents' room)", level: lower, area_basis: grid, min_area_m2: 16.0, max_area_m2: 23.0,
+     basis: {source: "stmt-061 (2026-12-07): the owner chose a lobby off the hall with one door to the guest room and one to the store, the guest room 'stated as the 16.6 m² that can be furnished'; stmt-031: about 22 m²; stmt-049, stmt-050: it is the guest room, kept with its ensuite", note: "The lower limit was 21 m² (the agent's reading of 'about 22') until stmt-061; 16 m² is the agent's reading of '16.6', so that the room is not drawn smaller than C14's rectangle of 5.2 x 3.2 m. The upper limit is unchanged. C13 and C14 draw the room at 19.97 m² with its entrance corner."}}
   - {id: grandparents-ensuite, name: "Grandparents' seated-shower ensuite", level: lower, planning_area_m2: {value: 5.49, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
      basis: {source: "rule 6.7 (stmt-029)"}}
   - {id: boys, name: "Boys' room", level: lower, area_basis: grid, min_area_m2: 20.0, max_area_m2: 20.7, min_rectangle_m: [4.3, 4.8],
@@ -99,7 +128,7 @@ spaces:
   - {id: laundry, name: Laundry, level: lower, min_area_m2: 4.0, max_area_m2: 6.0,
      basis: {source: "rule 6.7 (stmt-028): compact laundry about 4-6 m², never 12-14 m²"}}
   - {id: household-store, name: "Household store beside the core", level: lower, planning_area_m2: {value: 5.12, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json)", status: assumption}},
-     basis: {source: "rule 6.7: a separate household store beside the core; rule 6.3: no stores in odd places"}}
+     basis: {source: "rule 6.7: a separate household store beside the core; rule 6.3: no stores in odd places; stmt-061 (2026-12-07): the room behind the lift is the household's store, reached from a lobby off the hall", note: "The planning size is C11's; the owner gave none."}}
   - {id: bathroom-lower, name: "Shared bathroom, lower floor", level: lower, max_count: 3, planning_area_m2: {value: 6.99, basis: {source: "as drawn in C11, clear floor (replay/exports/c11.json); three compartments together", status: assumption}},
      basis: {source: "rule 6.1 (brief): the other bedrooms share bathrooms, ideally one per floor", note: "Up to 3 compartments (shower, WC, basins) is the agent's reading."}}
   # ---- outdoor (no size from the owner; planning sizes only, for the land sums)
@@ -118,3 +147,30 @@ assumptions:
   unusable_land_m2:
     value: 52.4
     basis: {source: "the site record's setback envelope (site v3, an inference: reviews/CONFIRM-SITE.md): 547.57 m² of the 600.0 m² parcel lies inside the 1 m setbacks, so 52.4 m² does not; rule 4.7 keeps house, terraces and paths out of the setbacks", note: "Whether lawn may lie in the setbacks is not stated; the sheet counts them as neither building nor lawn.", status: assumption}
+
+# Growth the owner allowed for one study (ADR 0036). Each cites the owner's recorded answer.
+growth_allowances:
+  - study_id: c15
+    quantity: room_count
+    limit: 20.0
+    basis:
+      source: "stmt-068 (2026-12-07): 'I accept 20', the owner's answer to the question asked on its own: C15 has 20 rooms where C14 had 19 (the wudu room and the pantry came in, the store under the stair went out); do you accept 20 rooms?"
+      status: preference
+      confirmed_by: stmt-068
+      note: "For C15 only, against C14's 19 rooms. The owner's own number, asked alone (design-study skill: one limit at a time). The digging (329 m³) and the floor area (449.9 m²) are separate questions and are not answered by stmt-068."
+  - study_id: c15
+    quantity: cut_m3
+    limit: 329.0
+    basis:
+      source: "stmt-070 (2026-12-07): 'of course I accept even more', the owner's answer to the question asked on its own: C15 needs 329 m³ of digging where C14 needed 320; do you accept 329 m³?"
+      status: preference
+      confirmed_by: stmt-070
+      note: "For C15 only, against C14's 320 m³. The limit is the number asked, 329. 'Even more' names no number, so no higher limit is written: a later study that digs more is asked again (rule 4.4: no fixed digging limit, but digging must stay reasonable)."
+  - study_id: c15
+    quantity: gross_floor_area_m2
+    limit: 449.9
+    basis:
+      source: "stmt-071 (2026-12-07): 'yes I accept 449.9', the owner's answer to the question asked on its own: C15 has 449.9 m² of floor where C14 had 440.4 (the wudu room 4.0 m², the pantry 5.5 m²); do you accept 449.9 m²?"
+      status: preference
+      confirmed_by: stmt-071
+      note: "For C15 only, against C14's 440.39 m²; C15 is drawn at 449.89 m². The site limit of 440 m² above is unchanged and C15 is shown as over it. Until 2026-12-07 this entry read 450 and cited stmt-064, a figure inside the agent's question about the pantry (audits A-02, F-10); the owner has now been asked the number on its own."

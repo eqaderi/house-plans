@@ -1,0 +1,3573 @@
+{
+  "option": "C15",
+  "rules": [
+    {
+      "id": "geom.overlap.road",
+      "status": "pass",
+      "evidence": "overlapping rooms: none",
+      "group": "geom"
+    },
+    {
+      "id": "2.3.voids.road",
+      "status": "pass",
+      "evidence": "enclosed leftover holes in the plate: 0",
+      "group": "rule"
+    },
+    {
+      "id": "geom.overlap.main",
+      "status": "pass",
+      "evidence": "overlapping rooms: none",
+      "group": "geom"
+    },
+    {
+      "id": "2.3.voids.main",
+      "status": "pass",
+      "evidence": "enclosed leftover holes in the plate: 0",
+      "group": "rule"
+    },
+    {
+      "id": "geom.overlap.lower",
+      "status": "pass",
+      "evidence": "overlapping rooms: none",
+      "group": "geom"
+    },
+    {
+      "id": "2.3.voids.lower",
+      "status": "pass",
+      "evidence": "enclosed leftover holes in the plate: 0",
+      "group": "rule"
+    },
+    {
+      "id": "2.7 every space can be reached if it is meant to be, and has a stated use (stmt-069)",
+      "status": "pass",
+      "evidence": "32 rooms, halls, stairs and lifts: each is joined to its floor's stair by doors or openings (cut off: none). 32 outdoor surfaces: each one that people are meant to use is reached from a door of the house over surfaces that meet at one height (no way in: none); the roofs and the open slats (green-r, pergola, roof-wc) have no way in and are not meant to. Reached from a room only, not from outdoors: balc-e, balc-m, deck-r. Without a stated use in the table on this page: none. This test measures the way in. Whether a use is good enough is in the next row, and is my judgement",
+      "group": "rule"
+    },
+    {
+      "id": "2.7b spaces whose reason is weak, and ground that is left over (stmt-069)",
+      "status": "open",
+      "evidence": "Weak or open, by my own judgement, each with its reason and cost in the table “Every space”: court-w, deck-r, green-r, lawn, loggia, pergola, roof-wc, t-low. Measured: 97 m² of the field (16%) is no floor and no drawn surface, and no drawn way leads onto it: north, beside the garage and the house 21 m² (about 1.0 m wide, 22 m long); north, beside the lawns 6 m² (about 0.6 m wide, 11 m long); south, along the stairs 38 m² (about 1.1 m wide, 33 m long); west, at the road 3 m² (about 0.1 m wide, 20 m long); east, below the garden wall 25 m² (about 1.6 m wide, 16 m long). The strips come from the 1 m kept free along the boundaries (rule 4.7) and from the garden's walls. What they are for is yours to say",
+      "group": "rule"
+    },
+    {
+      "id": "2.3b no floor is walled in without a door (review D-03)",
+      "status": "pass",
+      "evidence": "each floor's plate less its walls, with the door openings cut: pieces of 0.5 m² or more that no door or opening joins to the hall: none. Service shafts are left out. The space under the lower stair's upper flight is open to the stair: an alcove with a bench, and low cupboards behind it",
+      "group": "rule"
+    },
+    {
+      "id": "1.1 kitchen → south terrace",
+      "status": "pass",
+      "evidence": "kitchen south wall is the façade; 2.0 m slider onto South Terrace",
+      "group": "rule"
+    },
+    {
+      "id": "1.2 kitchen on prime frontage",
+      "status": "pass",
+      "evidence": "kitchen spans u 4.4–9.4 on the SSE façade (bearing 158°)",
+      "group": "rule"
+    },
+    {
+      "id": "1.3 semi-open kitchen",
+      "status": "pass",
+      "evidence": "2 doorless openings [('hall', 1.1), ('dining', 1.1)]; full-height walls otherwise; hood ducted up riser SH-K",
+      "group": "rule"
+    },
+    {
+      "id": "1.4 snacks in the kitchen for 3-4",
+      "status": "pass",
+      "evidence": "3 stools at the island",
+      "group": "rule"
+    },
+    {
+      "id": "1.5 kitchen 15-17 m², pantry 4-5 m², dining seats 8",
+      "status": "pass",
+      "evidence": "kitchen 15.6 m² clear; walk-in pantry 4.4 m² clear (stmt-064), its door 2.24 m from the kitchen's opening, across the hall; dining clear 3.08 × 4.04 m: 2.2 × 1.0 m table with 0.9 m all round (2.8 × 4.0 m) fits = True; 8 chairs drawn",
+      "group": "rule"
+    },
+    {
+      "id": "2.1 every main room off a hall",
+      "status": "pass",
+      "evidence": "reachable without crossing another main room: {'dining': True, 'kitchen': True, 'living': True, 'master': True, 'boys': True, 'girls': True, 'guest': True, 'lounge': True}",
+      "group": "rule"
+    },
+    {
+      "id": "2.2 no long corridors",
+      "status": "manual",
+      "evidence": "main family hall 10.6 m long, 2.2 m deep in the west and 1.45 m in front of the dining; open 2.6 m to the stair, 2.2 m to the entry, 1.6 m to the dining, 1.2 m to the living. The kitchen, dining and living open off it, so it reads as a hall, not a double-loaded corridor. Lower hall 4.4 × 3.65 m, square. You accepted the main hall (stmt-052)",
+      "group": "rule"
+    },
+    {
+      "id": "2.4 no unnecessary doors (safety doors allowed)",
+      "status": "pass",
+      "evidence": "safety doors: [('garage', 'lobby-r', 'fire'), ('lobby-r', 'stair-r', 'screen')]; other doors are bedrooms, baths, stores, plant and the lockable door to the shared lower bathroom (§4c)",
+      "group": "rule"
+    },
+    {
+      "id": "2.5 master not through the closet",
+      "status": "pass",
+      "evidence": "bedroom door from ['hall']; dressing and ensuite each open from inside the bedroom (['dress', 'ens'])",
+      "group": "rule"
+    },
+    {
+      "id": "2.6 clear front doors",
+      "status": "pass",
+      "evidence": "road: 1.0 m door on the west façade facing the forecourt, straight into the 9.4 m hall that ends on the lit core lobby; main: 1.0 m door under the covered porch, facing the arrival court, into the entry, then the hall (one turn) to the stair",
+      "group": "rule"
+    },
+    {
+      "id": "3.3 living ~34 m², ≥5.0 m wide",
+      "status": "pass",
+      "evidence": "living 33.9 m² clear, 5.19 × 6.55 m; 5.0 m square fits = True",
+      "group": "rule"
+    },
+    {
+      "id": "3.1 cozy corner, north closed",
+      "status": "manual",
+      "evidence": "L-sofa in the NE corner against the 200 mm masonry wall (v 6.2); clerestory only above it",
+      "group": "rule"
+    },
+    {
+      "id": "3.2 living has its own hall entry, with a clear way in",
+      "status": "pass",
+      "evidence": "1.2 m opening from the hall; the bookcase screen stands 1.00 m inside it (C14: 0.70 m; the test asks for 0.90 m)",
+      "group": "rule"
+    },
+    {
+      "id": "4.2 lower floors reach at least as far east",
+      "status": "pass",
+      "evidence": "east edges road/main/lower u = [12.6, 18.0, 18.0]",
+      "group": "rule"
+    },
+    {
+      "id": "4.7 / 8.7 garden: lawn on real ground, open to the sky, between the wall faces (target: about 110–120 m²)",
+      "status": "pass",
+      "evidence": "Grass 115 m² between the faces of the garden walls (C14: 99 m² the same way); to the walls' centre lines, as C14's page counted, 120 m² (Upper Lawn 28, Main Lawn 92; C14 107). The largest clear rectangle of the main lawn is 4.25 × 7.50 m (C14: 3.25 × 6.25 m). The lawn stair, its platform and their walls are off the lawn, and the balcony's corner no longer hangs over it. Counted: grass on the ground with nothing built over it; slabs, paving, stairs, roofs, planting beds and grass under a balcony are not counted. 7 m² of it lies 0.5–1.0 m from the north boundary. The east garden wall's outer face stands on the line of the 1 m strip you keep free (stmt-059); the garden walls are the ones you chose to keep (stmt-045)",
+      "group": "rule"
+    },
+    {
+      "id": "4.7c the field, piece by piece (reported; stmt-058, stmt-059: outdoor area, grass or paving)",
+      "status": "manual",
+      "evidence": "Reported, not a test: the pieces add up to the field by construction. Seen from above, C14 → C15, m²: building 230 → 230; lawn, to the walls' centre lines 107 → 120; planting beds 0 → 1; terraces and courts on the ground 108 → 105; paths and stair landings 24 → 15; outdoor stairs 25 → 27; strips outside the garden walls and at the road 106 → 101. Ground outdoors that you can be on, open to the sky and between the wall faces (lawn, beds, courts and terraces on the ground): 174 → 188 m²; of that the forecourt, where the cars turn, is 31 m² (its whole area is 36 m²). Another 18 m² of terrace and porch on the ground lie under a balcony or a roof. The building stands on 230 m² (38% of the field), as you chose (stmt-060); with every paved or slab surface, at any level, 380 m² (63%; C14 394 m²)",
+      "group": "rule"
+    },
+    {
+      "id": "4.7d every tree stands clear of the garden walls (review D-14)",
+      "status": "pass",
+      "evidence": "tree at (27.0, 2.9): 2.14 m to the nearest wall's face; tree at (22.7, 10.6): 2.22 m to the nearest wall's face; tree at (20.6, 14.9): 1.98 m to the nearest wall's face. The test asks for 1.9 m, which is my figure; a reviewer of C12 asked for 2 m, and the tree in the lawn's south tail cannot have it, because the tail is 4.6 m wide. All stand on the main lawn, in 0.7 to 1.2 m of filled soil behind retaining walls (the lawn's level less the natural ground at each trunk): a gardener and the engineer choose the kinds",
+      "group": "rule"
+    },
+    {
+      "id": "4.1b winter morning sun on the north bedrooms (reported; your choice)",
+      "status": "manual",
+      "evidence": "The recess of C13 puts the living room's side wall 1.4 m proud, south of the two north bedrooms' east glass. Hours of sun on the glass on 21 December, flat horizon, simple geometry (C14 → C15): master garden door 0.6 → 0.6 h; master east window 1.9 → 1.9 h; grandparents garden door 1.2 → 1.2 h; grandparents east window 2.0 → 2.0 h. Nothing here changed from C14. You chose to keep the 1.4 m recess (stmt-046); a 0.7 m recess would give the garden doors about 2 h",
+      "group": "rule"
+    },
+    {
+      "id": "4.7b house size (your limit: at most 450 m², stmt-072)",
+      "status": "pass",
+      "evidence": "gross floor 450 m² (road 124, main 163, lower 163); C14 was 440 m². You set the limit at 450 m² on 7 December (stmt-072), after accepting this house's 449.9 m² (stmt-071); until then it was 440 m², my reading of the “about 430” I had proposed, which was too low. The 9.5 m² more than C14 are the wudu room (4.0 m² on the grid, stmt-063) and the pantry (5.5 m², stmt-064); you chose the pantry knowing the house would be about 450 m². On the south front the kitchen (5.0 m, rule 1.5), the dining table for 8 (3.2 m) and the living room (5.4 m, rule 3.3) stand in a row, 13.6 m; the entry with the front door facing the court (rule 2.6) takes 2.4 m more, which is my layout, not a rule of yours. Rule 4.2 puts the lower floor under them. Halls 75.8 m², stair and lift 60.7 m² (C14: 72.4 and 54.9): 30% of the floor; the halls grew by the guest room's lobby (stmt-061), and the stair now counts the open alcove under its upper flight, which was a store. I found no cut there that keeps your stair core and the road-level entrance",
+      "group": "rule"
+    },
+    {
+      "id": "4.3 terraces on the main floor, south and east",
+      "status": "pass",
+      "evidence": "55 m² of main-floor terraces: {'South Terrace': 35.4, 'East Balcony': 11.3, 'Master Balcony': 8.5}; on the ['E', 'S'] sides; no north terrace or balcony",
+      "group": "rule"
+    },
+    {
+      "id": "4.4 digging ≤ ~4.5 m",
+      "status": "pass",
+      "evidence": "deepest building cut to formation 4.22 m (formation 0.60 m under the floor, C11-GEO-04)",
+      "group": "rule"
+    },
+    {
+      "id": "4.9 / §7.1 every slab stands on something",
+      "status": "pass",
+      "evidence": "Lower Floor floor 163 m² (ground 150, wall 4, span 8, cantilever 0, NONE 0.0); Lounge Porch 10 m² (ground 0, wall 4, span 6, cantilever 0, NONE 0.0); Garden Terrace 10 m² (ground 0, wall 3, span 7, cantilever 0, NONE 0.0); Main Floor floor 163 m² (ground 23, wall 53, span 86, cantilever 0, NONE 0.0); South Terrace 35 m² (ground 0, wall 12, span 21, cantilever 3, NONE 0.0); East Balcony 11 m² (ground 0, wall 4, span 7, cantilever 0, NONE 0.0); Master Balcony 8 m² (ground 0, wall 2, span 6, cantilever 0, NONE 0.0); Road Level floor 124 m² (ground 0, wall 41, span 82, cantilever 0, NONE 0.0); Roof Terrace 37 m² (ground 0, wall 7, span 30, cantilever 0, NONE 0.0); Green Roof 36 m² (ground 0, wall 9, span 27, cantilever 0, NONE 0.0); flat roof over the guest WC 3 m² (ground 0, wall 2, span 1, cantilever 0, NONE 0.0); Entrance Porch 4 m² (ground 0, wall 2, span 2, cantilever 0, NONE 0.0); suspended slab, paved like the forecourt 19 m² (ground 0, wall 6, span 12, cantilever 1, NONE 0.0); Road-level roof 124 m² (ground 0, wall 29, span 94, cantilever 0, NONE 0.0)",
+      "group": "new"
+    },
+    {
+      "id": "§7.2 wall over wall",
+      "status": "pass",
+      "evidence": "bearing walls of the main and road storeys landing mid-span: 0 m; offsets 0.10–0.50 m: 0 m ",
+      "group": "new"
+    },
+    {
+      "id": "§7.2b columns founded, beam ends supported",
+      "status": "pass",
+      "evidence": "17 columns, 30 beams; problems: none",
+      "group": "new"
+    },
+    {
+      "id": "§7.2c lower walls reach sound ground",
+      "status": "pass",
+      "evidence": "lower outer wall points where the ground falls below the formation without a foundation wall under them: none",
+      "group": "new"
+    },
+    {
+      "id": "4.11 / §7.23 every outdoor connection is possible",
+      "status": "pass",
+      "evidence": "fore → court-w: fore → fore-deck → rs-head → rs-f1 → rs-l1 → rs-f2 → court-w; court-w → walk-s: court-w → cs-f1 → cs-l1 → cs-f2 → cs-l2 → cs-f3 → walk-s; fore → lawn: fore → fore-deck → rs-head → rs-f1 → rs-l1 → rs-f2 → court-w → cs-f1 → cs-l1 → cs-f2 → cs-l2 → cs-f3 → walk-s → gs-f1 → gs-l1 → gs-f2 → lawn; loggia → lawn: loggia → ps-f1 → gs-l1 → gs-f2 → lawn; court-w → t-low: court-w → cs-f1 → cs-l1 → cs-f2 → cs-l2 → cs-f3 → walk-s → gs-f1 → gs-l1 → ps-f1 → loggia → t-low; t-low → lawn: t-low → loggia → ps-f1 → gs-l1 → gs-f2 → lawn; t-south → court-w: t-south → court-w",
+      "group": "new"
+    },
+    {
+      "id": "4.11b from the road to the main lawn in the open, across no sitting place (stmt-059)",
+      "status": "FAIL",
+      "evidence": "road → lawn: fore → fore-deck → rs-head → rs-f1 → rs-l1 → rs-f2 → court-w → cs-f1 → cs-l1 → cs-f2 → cs-l2 → cs-f3 → walk-s → gs-f1 → gs-l1 → gs-f2 → lawn; 64 steps in 7 flights; it crosses none of loggia, t-low, pad-g, t-south, balc-e, balc-m, deck-r. Width, measured between the faces of the walls the plans draw at 19 places down each flight: the narrowest flight on this way is 0.97 m (gs-f2, the garden stair's second flight beside the porch, whose front wall stands 0.15 m into the stair's band). From the lounge: loggia → ps-f1 → gs-l1 → gs-f2 → lawn, 16 steps; its narrowest flight is 0.89 m (ps-f1, the porch steps). The test asks for 1.0 m between the wall faces on both ways (the author's figure: two people pass sideways); a handrail takes more. Wider steps need the porch's or the stair's outline to move, which a fix round may not do. C14's way led through the loggia past its table, through a 1.85 m gap and over the garden terrace",
+      "group": "new"
+    },
+    {
+      "id": "§7.3 one set of supports in plans, sections and 3D",
+      "status": "pass",
+      "evidence": "85 columns and retaining/site walls; missing in plans none, in 3D none; sections draw 74 of them and nothing invented (none); ground steps ≥0.3 m without a wall: none; outdoor flights not cut by a section: none",
+      "group": "new"
+    },
+    {
+      "id": "§7.4 fill under ground-bearing slabs ≤ 1.0 m",
+      "status": "pass",
+      "evidence": "deepest fill under each ground-bearing slab: [('Lower Floor + Garden', 0.9), ('Main Floor', 0.16), ('Main Floor', 0.34)]; suspended parts: lounge east, the lounge's porch, garden terrace, the forecourt's south part; deepest cut to formation 4.22 m (limit ~4.5)",
+      "group": "new"
+    },
+    {
+      "id": "4.11 / §7.5 outdoor stairs easy to use",
+      "status": "FAIL",
+      "evidence": "rs-f1: 12 × 164 mm / 320 mm, 2R+G 0.648, run 3.52 m (needs 3.52), 1.34 m between the drawn wall faces (1.40 m on the grid); rs-f2: 12 × 158 mm / 320 mm, 2R+G 0.637, run 3.52 m (needs 3.52), 1.40 m between the drawn wall faces (1.40 m on the grid); cs-f1: 8 × 151 mm / 340 mm, 2R+G 0.642, run 2.38 m (needs 2.38), 1.12 m between the drawn wall faces (1.27 m on the grid); cs-f2: 8 × 151 mm / 340 mm, 2R+G 0.642, run 2.38 m (needs 2.38), 1.12 m between the drawn wall faces (1.27 m on the grid); cs-f3: 8 × 151 mm / 340 mm, 2R+G 0.642, run 2.38 m (needs 2.38), 1.27 m between the drawn wall faces (1.27 m on the grid); gs-f1: 8 × 149 mm / 320 mm, 2R+G 0.617, run 2.24 m (needs 2.24), 1.12 m between the drawn wall faces (1.27 m on the grid); gs-f2: 8 × 149 mm / 320 mm, 2R+G 0.617, run 2.24 m (needs 2.24), 0.97 m between the drawn wall faces (1.27 m on the grid); ps-f1: 8 × 149 mm / 320 mm, 2R+G 0.617, run 2.24 m (needs 2.24), 0.89 m between the drawn wall faces (1.24 m on the grid). Landings ≥1.2 m at top and bottom of every flight; handrails both sides. New in C15: the garden stair (gs) and the porch steps (ps); the lawn stair is gone. Widths are measured between the faces of the walls the plans draw (fix-round audit F-05), and the stair table must say the same. Problems: ['gs-f2 is 0.97 m between the wall faces, under the 1.0 m this test asks for', 'ps-f1 is 0.89 m between the wall faces, under the 1.0 m this test asks for']",
+      "group": "new"
+    },
+    {
+      "id": "5.2 / §7.6 one stair, same flights on every floor",
+      "status": "pass",
+      "evidence": "lower-up-1: 12 × 150.0 mm, 11 treads of 309 mm, 1670.00 → 1671.80; lower-up-2: 12 × 150.0 mm, 11 treads of 309 mm, 1671.80 → 1673.60; main-up-1: 12 × 162.5 mm, 11 treads of 309 mm, 1673.60 → 1675.55; main-up-2: 12 × 162.5 mm, 11 treads of 309 mm, 1675.55 → 1677.50. The flights join end to end from 1670.00 to 1677.50: True; each fits its lane: True; east flights climb north, west flights climb south: True. 2 × rise + tread 0.609–0.634 m (0.60–0.66). Flight 1.20 m on the grid; wall to balustrade 1.00–1.07 m, between handrails 0.90–0.97 m (the narrow one is the west flight beside the lower floor's 0.40 m wall; 5 cm rails assumed). Landings 1.40 m on the grid, 1.275 m clear. Headroom {'lower→main': 3.32, 'main→road': 3.62} by formula (a storey less a 0.28 m waist), not measured on a section. Treads drawn on the plans {'road': 24, 'main': 24, 'lower': 12}, as calculated {'road': 24, 'main': 24, 'lower': 12}. Same box u 6.8–9.4, v 1.1–7.3 on all floors. C15: the lowest flight starts 0.62 m further south and its first 2 steps are 2.3 m wide. The auditor's note (A-09): the first four tests compare the calculation with itself; what can fail here are the floor levels, the box, the treads drawn and the widths",
+      "group": "new"
+    },
+    {
+      "id": "5.4b the lift's car fits its shaft, and the people drawn fit the car",
+      "status": "pass",
+      "evidence": "car 1.10 × 1.40 m in a shaft 1.80 × 1.89 m clear; 4 people of 0.52 × 0.32 m (shoulders × chest; my size) inside the car: True; none overlapping: True. They stand 1 cm from the car's walls and 4 cm apart: close, not roomy. The 630 kg rating and its 8 people are typical figures, not measured",
+      "group": "new"
+    },
+    {
+      "id": "5.3b the lower stair opens onto the hall, clearly wider than one flight",
+      "status": "pass",
+      "evidence": "opening 2.15 m on the grid lines, 1.95 m between the wall faces, without a door (the test asks for 1.5 flights, 1.80 m, between the faces); the landing at its foot is 2.60 m wide, the full stair box. The flight itself has no window: its wall is in the hill",
+      "group": "new"
+    },
+    {
+      "id": "5.3c the lower stair's first step is seen from the hall and from the lounge's opening",
+      "status": "pass",
+      "evidence": "sight lines from points 0.25 m apart to 20 points on the first riser, stopped by the plan's walls and tall cupboards: some of the riser is seen from 86% of the hall's floor (a reviewer measured 58% on C14); from the lounge's opening between 0% and 70% of it, depending on where you stand in the opening (C14: 0%). The test asks for 75% of the hall and, from the best place in the opening, a quarter of the riser",
+      "group": "new"
+    },
+    {
+      "id": "4.3b the east balcony ends at the corner; no walkway over the garden steps (stmt-059)",
+      "status": "pass",
+      "evidence": "the east balcony and the south terrace share 0.00 m of edge (C14: 1.20 m); the balcony ends at v 13.0, the house's corner; the opening with the slats over the garden steps is whole again, 8.8 m² (C14: 5.7 m²)",
+      "group": "new"
+    },
+    {
+      "id": "4.11c the road stair's wall on the court side follows the steps (stmt-059)",
+      "status": "pass",
+      "evidence": "11 runs of the wall, top above the steps beside it: 0.01 to 0.60 m (C14: up to 3.85 m). An open 1.1 m railing stands on it. The test asks for at most 0.9 m of wall above any step, and never a top below the steps it holds. The two other walls are measured and not tested, because they hold ground (fix-round audit F-12): the wall on the road side stands 0.83 to 2.80 m above the first flight's steps; the wall on the south side 0.65 to 1.39 m above the second flight's steps and 0.65 to 1.95 m above the corner landing. Each carries a railing",
+      "group": "new"
+    },
+    {
+      "id": "4.10b the forecourt is one paved surface (stmt-059)",
+      "status": "pass",
+      "evidence": "the forecourt's southern 19 m² are a slab on piers, because the ground falls away there; it is paved like the rest of the forecourt, not a timber deck",
+      "group": "new"
+    },
+    {
+      "id": "§7.7 guard at every drop ≥0.6 m, 0.6 m clear in front",
+      "status": "pass",
+      "evidence": "242 m of 1.1 m guards on every edge with a drop of 0.6 m or more (max drop 7.5 m); drops without a guard: none; furniture within 0.6 m of a guard: none; openings only at stair heads and gates",
+      "group": "new"
+    },
+    {
+      "id": "4.11d no rail, wall or furniture closes a way between two outdoor places (stmt-059)",
+      "status": "FAIL",
+      "evidence": "24 joints between outdoor surfaces at one height. The test asks that each keeps at least 0.9 m free of the plans' guard lines, of the house's wall, of every wall that rises 0.3 m or more above it, of every wall its floor's plan draws solid, and of furniture standing within 0.45 m: closed ['gs-l1 → ps-f1: 0.88 m free (0.36 of 1.24 m behind a guard, a wall or furniture)']; the narrowest free passage is 0.88 m (gs-l1 → ps-f1). Walls are tested on the joint's line and 0.1 m before and after it; a railing counts 0.12 m to each side of its line, so a figure here can be a centimetre or two under the width between the wall faces in the stair table. Planting beds and green roofs are not ways. Walls that a plan draws solid across the middle of a joint (more than 0.25 m from its ends, where the walls beside the way stand), read from the list the plans are drawn from: none. A wall whose top people walk across is drawn dashed, like a wall under the floor. The 3D model's own rails, tested against the same joints, and its own walls, plinths and columns, tested for standing on an outdoor surface where people walk (read from the model's triangles): none",
+      "group": "new"
+    },
+    {
+      "id": "§7.8 terraces over rooms set down",
+      "status": "pass",
+      "evidence": "terraces over heated rooms with the structural slab set down: [('t-south', 29.7, 0.25), ('deck-r', 36.7, 0.25), ('green-r', 36.1, 0.25), ('roof-wc', 3.4, 0.25), ('loggia', 10.4, 0.2), ('t-low', 10.1, 0.2)] (0.40 build-up − 0.15 floor = 0.25 m); every door onto them has a 150 mm slot channel and a ≤20 mm threshold",
+      "group": "new"
+    },
+    {
+      "id": "§7.9 water: falls, 2 outlets + overflow, never towards a door",
+      "status": "pass",
+      "evidence": "20 outdoor surfaces, each with a fall, ≥2 outlets and an overflow; problems: none. Court outlet: channel + DN150 outfall. Garage floor falls 1 % to the shutters into a trench drain and interceptor.",
+      "group": "new"
+    },
+    {
+      "id": "§7.9b forecourt crest above the road edge",
+      "status": "open",
+      "evidence": "Forecourt 1677.47 at the shutters falls to a channel at the boundary, but the road crown and gutter are not surveyed (F6). Confirm with a road survey before fixing the levels (Q6).",
+      "group": "new"
+    },
+    {
+      "id": "§7.10 clear routes, doors, lift landings",
+      "status": "pass",
+      "evidence": "45 doors and openings checked with their swings; blocked none; narrow none; indoor sliding doors without a wall to slide along (audit F-01): none; garage aisle u 5.54–6.74 × v 1.25–8.84 clear of cars and furniture: True ; 1.5 m circle at each lift door (level, wall m², furniture m²): [('road', 0.0, 0.0), ('main', 0.0, 0.0), ('lower', 0.0, 0.0)]; doorways narrowed by risers, columns or thick walls: none; furniture standing in a column: none",
+      "group": "new"
+    },
+    {
+      "id": "4.8 / §7.11 2 m of open ground below every bedroom window",
+      "status": "pass",
+      "evidence": "highest finished ground or slab 0.3–2.0 m in front of each bedroom window or door, against the floor (sill +0.90): master (15.1, 1.1): -2.65; master (16.6, 2.0): -3.62; master (16.6, 3.9): -0.02; guest (16.6, 1.7): -0.02; guest (16.6, 3.2): -0.02; boys (9.8, 15.8): +0.40; girls (13.1, 15.8): -0.02",
+      "group": "new"
+    },
+    {
+      "id": "§7.12 no window faces a void, a plinth or a wall within 2 m",
+      "status": "pass",
+      "evidence": "21 windows checked, each against its own sill height; problems: none",
+      "group": "new"
+    },
+    {
+      "id": "4.7 / §7.13 everything inside the envelope, walls included",
+      "status": "pass",
+      "evidence": "plates with their 0.25 m outer wall, terraces, stairs, platforms and site walls: outside nothing",
+      "group": "new"
+    },
+    {
+      "id": "§7.14 real walls and right sizes",
+      "status": "pass",
+      "evidence": "exterior walls 0.40 m (0.45 m against earth), core 0.25 m RC, lift 0.20 m RC, partitions 0.12 m, acoustic 0.20 m, all deducted. Living 5.19 m clear wide; kitchen 15.6 m²; pantry 4.4 m²; laundry 4.8 m² with a separate store ['gwalk']; dining fits 2.8 × 4.0 m",
+      "group": "new"
+    },
+    {
+      "id": "§7.15 services: risers, hood duct, no WC or tank over the kitchen",
+      "status": "pass",
+      "evidence": "every wet room within 4.5 m of a riser (all); hob under riser SH-K, which rises through the road plant room to 1.0 m above the roof; wet rooms over the kitchen: none; the place for a water tank is in the garage, over the main hall, not over the kitchen: True",
+      "group": "new"
+    },
+    {
+      "id": "§7.16 safety doors present; new doors justified",
+      "status": "pass",
+      "evidence": "garage fire door and the glazed stair screen are drawn. Doors that C14 did not have: ['lower:lobby-g→guest', 'main:hall→wudu'] (the pantry, the wudu room, and the guest room's door, which moved to the lobby)",
+      "group": "new"
+    },
+    {
+      "id": "§7.17 no straight view of a WC pan from a hall or the kitchen",
+      "status": "pass",
+      "evidence": "4 pans ray-tested from every hall and kitchen opening (doors open); hits: none",
+      "group": "new"
+    },
+    {
+      "id": "7.6 / §7.18 qibla and north on every plan; mats on the qibla",
+      "status": "pass",
+      "evidence": "every plan shows grid north, true north (grid + 0.78°) and the qibla 204.6° true (inferred from the owner-supplied point; CRS unconfirmed). 2 mats, off the qibla by [0.0, 0.0]°",
+      "group": "new"
+    },
+    {
+      "id": "§7.19 lift shaft, pit and overrun",
+      "status": "pass",
+      "evidence": "clear shaft 1.80 × 1.89 m on every floor, for a standard car of about 1.1 × 1.4 m (630 kg, a wheelchair and one helper; typical figures, supplier to confirm). You asked for a standard lift (stmt-054); a stretcher or a sofa no longer fits; pit floor 1668.80 (1.2 m, tanked, gravity drain); overrun 0.8 m behind the roof louvre; 0.9 m automatic doors on the south face",
+      "group": "new"
+    },
+    {
+      "id": "§7.20 text matches the geometry",
+      "status": "pass",
+      "evidence": "28 numbers in the notes recomputed; wrong: none. No 0110-r2 defect is marked fixed without a measured test.",
+      "group": "new"
+    },
+    {
+      "id": "§7.21 owner levels unchanged",
+      "status": "pass",
+      "evidence": "road 1677.50, main 1673.60, lower 1670.00; lawn 1667.60 (Q4 default)",
+      "group": "new"
+    },
+    {
+      "id": "§7.22 storeys per façade and coverage (reported)",
+      "status": "manual",
+      "evidence": "storeys seen above the finished ground: {'west (road)': 1, 'south': 3, 'east': 2, 'north': 2}; building cover 230 m² (38% of 600 m²), slab terraces and roofs 175 m², courts 62 m²; permit rules unknown (F5)",
+      "group": "new"
+    },
+    {
+      "id": "5.5 garage 55–60 m², closable, 2 cars",
+      "status": "pass",
+      "evidence": "garage 57.1 m² on the grid (52.8 m² clear inside 0.40 m walls, less the 0.4 m² riser box); two 3.35 m insulated shutters; reverse in, LC300 in bay 2; workbench and bikes on the back wall",
+      "group": "rule"
+    },
+    {
+      "id": "5.1 garage → lift indoors",
+      "status": "pass",
+      "evidence": "garage → fire door → core lobby → lift, all indoors (walk measured in check 8.8)",
+      "group": "rule"
+    },
+    {
+      "id": "5.3 stair at the heart",
+      "status": "manual",
+      "evidence": "the stair opens 2.6 m onto the hall on the road and main floors, 2.15 m on the lower; glazed screen only at road level",
+      "group": "rule"
+    },
+    {
+      "id": "5.4 step-free",
+      "status": "manual",
+      "evidence": "lift to all 3 floors; thresholds ≤20 mm with slot channels; step-free outdoor rooms: south terrace, garden terrace, the lounge's porch, the guest room's terrace and the upper lawn (measured in check 4.12). The main lawn is reached by steps only, as in every design since C12",
+      "group": "rule"
+    },
+    {
+      "id": "6.5 master on the main floor + 3 lower bedrooms",
+      "status": "pass",
+      "evidence": "main ['Master Bedroom'] on the north side; lower ['Guest Room', 'Boys', 'Girls']",
+      "group": "rule"
+    },
+    {
+      "id": "6.1 master ensuite; shared baths",
+      "status": "pass",
+      "evidence": "ensuite off the bedroom; one family bathroom on the lower floor; the guest room's seated ensuite; main guest WC at the entry; no second shower on the main floor (stmt-040); a wudu room on the main floor (stmt-063); no WC at road level (stmt-065)",
+      "group": "rule"
+    },
+    {
+      "id": "6.1b a wudu room of its own, separate from the toilet (stmt-063)",
+      "status": "pass",
+      "evidence": "the wudu room is 1.79 × 1.70 m inside (3.0 m²), entered from the hall by its own door, 2.3 m from the front door (door to door); no WC pan is in the list of pans for it; the guest WC's door is 3.5 m away, off the entry",
+      "group": "rule"
+    },
+    {
+      "id": "6.1c the wudu room's washing places are not seen from the hall when its door stands open (review D-04)",
+      "status": "pass",
+      "evidence": "2 seats drawn, each facing a tap on the south wall over a trough; with the door open, some part of a seat is seen from 4% of 347 points on the hall's and the entry's floor (the first draw of C15: from the middle of the hall, more than half the room). The door is hinged on its south jamb, so the open leaf stands between the hall and the seats. The test asks for the seats only (at most 5% of the points). It does not ask for the rest of the room: through the open door 50% of the room's floor is seen from the middle of the hall and 75% from somewhere in the hall or the entry; that is where one stands and dries. Each seat's front edge is 0.45 m from the tap wall and 0.10 m from the trough; the least room beside a seat is 0.27 m (fix-round audit F-08)",
+      "group": "rule"
+    },
+    {
+      "id": "6.9c the wudu room's window looks into the covered porch",
+      "status": "open",
+      "evidence": "its window stands in the back wall of the porch at the front door; over the porch lies porch-r (3.9 m up). The porch is open to the arrival court on its south side only. Check 6.9 passes it, because that check knows only the floors of the house as roofs. Your decision 3",
+      "group": "rule"
+    },
+    {
+      "id": "6.9 every toilet, shower, basin and the wudu room has a window to the outside",
+      "status": "pass",
+      "evidence": "Main-floor guest WC: 0.80 m window in the south wall, sill +1.6 m, highest ground or paving within 2 m +0.00 m; Wudu room (two low taps, no WC): 0.70 m window in the south wall, sill +1.6 m, highest ground or paving within 2 m +0.00 m (it looks into the covered porch at the front door: open air, open to the arrival court on its south side, with the road-level porch 3.9 m above it as a roof); Master ensuite (WC + shower): 0.60 m window in the north wall, sill +1.6 m, highest ground or paving within 2 m -1.01 m; Lower-floor family bathroom (WC + shower + basins): 0.60 m window in the south wall, sill +1.9 m, highest ground or paving within 2 m +1.35 m and 0.60 m window in the south wall, sill +2.2 m, highest ground or paving within 2 m +1.70 m; Grandparents' ensuite (WC + shower): 0.65 m window in the east wall, sill +1.6 m, highest ground or paving within 2 m -0.02 m. Heights are against the room's own floor. Outside means open air over the ground or a terrace, never a shaft, a room or the void under the garage",
+      "group": "rule"
+    },
+    {
+      "id": "6.9b the other rooms with a tap (kitchen, tea bar, laundry)",
+      "status": "pass",
+      "evidence": "Kitchen: 1.20 m window in the south wall, sill +0.9 m, highest ground or paving within 2 m +0.30 m; Garden lounge (tea bar): 1.80 m window in the east wall, sill +0.9 m, highest ground or paving within 2 m -0.02 m; Laundry: no window, a fan to the outside, as you chose (stmt-041). The laundry (washing machine and sink) is inside the hill: its walls are the hall, the stair, the earth on the west and the family bathroom. The only outside wall of that wing is the 1.9 m the family bathroom needs. You said “every place with water running” (stmt-040); asked about the laundry, you chose to leave it where it is with a fan (stmt-041)",
+      "group": "rule"
+    },
+    {
+      "id": "6.10 a water tank at garage level, where it can be fixed, swapped and maintained",
+      "status": "pass",
+      "evidence": "tank 1.15 × 0.70 m in the garage, 0.86 m of free floor in front of it (the parked car is the nearest thing), 0.05 m from the riser with the rising main, and a 3.35 m shutter straight to the road. Tanks on the floors below: 0. Whether the house needs a tank is unknown (water main, F4): this is the place for one, about one day of water for eight people. An unheated garage needs frost protection for it, and the pump stays, because the tank is only 3.9 m above the main floor's taps",
+      "group": "rule"
+    },
+    {
+      "id": "6.7 owner's 4.3 × 4.8 m children's rooms",
+      "status": "pass",
+      "evidence": "boys and girls 4.3 × 4.8 m on the grid, clear (4.14, 4.59) and (4.05, 4.59) inside real walls; 2 beds, 2 desks and a wardrobe wall each",
+      "group": "rule"
+    },
+    {
+      "id": "6.7c in every bedroom a clear way from the door to the window (review D-10)",
+      "status": "pass",
+      "evidence": "the floor left free by the furniture, tested for a way 0.60 m wide from the door to the garden door, or to a window where the room has none: Master Bedroom yes; Guest Room yes; Boys yes; Girls yes. C14's boys' room had 0.50 m between a bed and the wardrobe",
+      "group": "rule"
+    },
+    {
+      "id": "6.3 compact laundry, stores in sensible places",
+      "status": "pass",
+      "evidence": "laundry 4.8 m² (stmt-028) beside the hall; the household store 6.9 m² behind the lift, reached from the lobby off the hall (stmt-061: not through a bedroom); a tall cupboard in the hall's west bay (0.85 m) and linen cupboards in the family bathroom. C14's 4.0 m² store under the stair is gone: its door would open onto the stair's wide first steps, and the space is an open alcove with a bench and low cupboards",
+      "group": "rule"
+    },
+    {
+      "id": "6.6 tea/snack bar downstairs",
+      "status": "pass",
+      "evidence": "tea bar counter with sink, fridge and kettle in the garden lounge",
+      "group": "rule"
+    },
+    {
+      "id": "6.4 bedrooms away from living areas",
+      "status": "manual",
+      "evidence": "200 mm dense walls between the lounge and the bedrooms; the guest room's ensuite and the lobby lie between its beds and the lounge's TV wall",
+      "group": "rule"
+    },
+    {
+      "id": "6.7b owner's 0109-r5 parts kept",
+      "status": "manual",
+      "evidence": "central stair + lift core with REST 1.40; 4.3 × 4.8 m children's rooms side by side; the seated ensuite; lounge with tea bar; compact laundry + separate store; road: 2 bays, lockers, workbench, plant room, office. Back on your word: the wudu room (stmt-063) and the walk-in pantry (stmt-064). Out on your word: the main floor's shower (stmt-040), the wudu room's lobby (stmt-042) and the road-level WC + shower (stmt-065); the cluster's WC stands at the front door",
+      "group": "rule"
+    },
+    {
+      "id": "7.4 standard, comfortable sizes",
+      "status": "manual",
+      "evidence": "Master Bedroom 20; Kitchen 16; Dining · 8 12; Living 34; Guest Room 14; Boys 19; Girls 18; Garden Lounge + Tea Bar 23 m² clear",
+      "group": "rule"
+    },
+    {
+      "id": "4.1 south and east for day rooms",
+      "status": "manual",
+      "evidence": "kitchen, dining, living, children, lounge and the terraces face SSE or ENE; services, stores and the stair in the buried NW",
+      "group": "rule"
+    },
+    {
+      "id": "4.10 owner's full arrival court",
+      "status": "manual",
+      "evidence": "court 40.6 m² open + 4.2 m² covered porch, unchanged from C14; stair at the far west against the road",
+      "group": "rule"
+    },
+    {
+      "id": "doors.clear.road",
+      "status": "pass",
+      "evidence": "11 doors and openings checked with their swings; blocked: none",
+      "group": "rule"
+    },
+    {
+      "id": "doors.clear.main",
+      "status": "pass",
+      "evidence": "20 doors and openings checked with their swings; blocked: none",
+      "group": "rule"
+    },
+    {
+      "id": "doors.clear.lower",
+      "status": "pass",
+      "evidence": "14 doors and openings checked with their swings; blocked: none",
+      "group": "rule"
+    },
+    {
+      "id": "daylight.rooms.main",
+      "status": "pass",
+      "evidence": "windows and glazed outside doors per room: {'Master Bedroom': 3, 'Kitchen': 2, 'Dining · 8': 2, 'Living': 4}",
+      "group": "rule"
+    },
+    {
+      "id": "daylight.rooms.lower",
+      "status": "pass",
+      "evidence": "windows and glazed outside doors per room: {'Guest Room': 2, 'Boys': 1, 'Girls': 1, 'Garden Lounge + Tea Bar': 3}",
+      "group": "rule"
+    },
+    {
+      "id": "daylight.rooms.road",
+      "status": "pass",
+      "evidence": "windows and glazed outside doors per room: {'Quiet Office': 2}",
+      "group": "rule"
+    },
+    {
+      "id": "8.6 every room inside its size limit",
+      "status": "pass",
+      "evidence": "40 rooms checked on the grid lines. Rooms with a size from you: Garage · 2 Cars + Workbench 56.7 of 60.0; Master Bedroom 22.4 of 23.0; Kitchen 17.1 of 17.5; Living 36.7 of 37.0; Guest Room 16.6 of 23.0; Laundry 6.2 of 6.5; Boys 20.6 of 20.6; Girls 20.6 of 20.6. Every other room is no larger than in C14, except: wudu (the wudu room, new: you asked for it (stmt-063)); pantry (the walk-in pantry, back on your word (stmt-064); 4–5 m² clear (rule 1.5)); lobby-g (the lobby, 3.3 m²: the guest room's old entrance corner (stmt-061)); stair-l (the lower stair, 10.4 → 16.1 m²: the open alcove under its upper flight counts with the stair; it was C14's store under the stair (5.8 m²)). Over the limit: none. The limits with a rule number are yours; where you gave none, the limit is the room's size in C14. This check tests the largest size only; the judge tests the smallest too",
+      "group": "quality"
+    },
+    {
+      "id": "8.8 daily-life walk-throughs (the limits are mine)",
+      "status": "pass",
+      "evidence": "Groceries: car boot → lift → kitchen island: 12.6 m (limit 20), 1 door(s), plus the lift ride; all indoors; A guest: front door → living room: 14.2 m (limit 22), 0 door(s), crosses no private room and not the kitchen; At night: boys' bed → WC: 9.0 m (limit 12), 2 door(s); At night: girls' bed → WC: 10.4 m (limit 12), 2 door(s); At night: master bed → own WC: 4.1 m (limit 8), 1 door(s); At night: grandparents' bed → own WC: 2.9 m (limit 8), 1 door(s); C14 2.5 m; Washing: laundry → drying line (lawn-up): 16.2 m (limit 30), 1 door(s), one floor, no stair and no lift; C14 19.2 m; Grandparents: bed → their own terrace and the grass: 2.7 m (limit 8), 0 door(s), threshold 20 mm, no step; C14 2.9 m; Grandparents: bed → lift: 6.0 m (limit 10), 1 door(s); C14 5.4 m; Tea at night: boys' room → tea bar: 10.0 m (limit 14), 1 door(s), no stair; Dinner outside: kitchen island → terrace table: 4.5 m (limit 8), 1 door(s); Cooking: kitchen island → pantry shelves: 5.2 m (limit 8), 1 door(s), across the hall; Before prayer: wudu room → prayer place in the living room: 16.8 m (limit 20), 1 door(s), no stair; A guest: front door → wudu room: 4.5 m (limit 8), 1 door(s), the guest WC is off the entry, on the way; Bedding: household store → boys' room: 11.2 m (limit 14), 2 door(s), through the lobby, not through the guest room; Children from the arrival court to the main lawn: 19.9 m (limit 40), 0 door(s), 40 steps down, in the open, across no sitting place; From the lounge to the main lawn: 9.1 m (limit 20), 0 door(s), 16 steps down, by the porch. Measured from the middle of the room, door to door in straight lines; outdoors from the middle of one surface to the middle of the next, as far as the lawn's edge. Where C14's walk was different it is given. Furniture in the way of a door is checked in §7.10",
+      "group": "quality"
+    },
+    {
+      "id": "8.9 editor's pass: nothing grew without your word",
+      "status": "open",
+      "evidence": "Rooms added: lobby-g (stmt-061), pantry (stmt-064), wudu (stmt-063); rooms taken out: ['Store Under The Stair']. Floor area 440.4 → 449.9 m²; built and paved ground 394 → 380 m²; digging 320 → 329 m³. Grew among these: ['floor area', 'digging']: for the wudu room and the pantry you asked for (stmt-063, stmt-064). You saw a figure for the floor (about 450 m²); for the digging you saw only 'a little digging', so the judge marks it until you accept the number. Garden and site walls of 1 m or more, 93.1 → 91.5 m; fill 138 → 142 m³, of which 115 m³ under the two lawns. New outdoor surfaces: Garden Stair · 8 + 8 Steps 3 m² (stair); Gs-L1 3 m² (landing); Gs-F2 3 m² (stair); 8 Steps 3 m² (stair)",
+      "group": "quality"
+    },
+    {
+      "id": "8.10 every outdoor sitting place fits a table (2.0 × 2.0 m clear of walls and columns)",
+      "status": "pass",
+      "evidence": "Roof Terrace 35 m²; South Terrace 33 m²; East Balcony 10 m²; Master Balcony 7 m²; Guest Terrace 7 m². Too shallow: none. Guard rails are not deducted",
+      "group": "quality"
+    },
+    {
+      "id": "4.12 terraces and upper lawn without a step",
+      "status": "pass",
+      "evidence": "pad-g → lawn-up: pad-g → lawn-up; t-low → lawn-up: t-low → lawn-up; loggia → lawn-up: loggia → t-low → lawn-up; loggia → t-low, on paving only: loggia → t-low. All at 1669.98, the lower floor at 1670.00, and check 4.11d finds no furniture in these ways; the main lawn is 16 easy steps below, by the porch steps and the garden stair. Between the guest room's terrace and the garden terrace a wheelchair goes indoors, through the hall and the lounge, on one level, as in C14",
+      "group": "quality"
+    },
+    {
+      "id": "7.1 labels never overlap",
+      "status": "pass",
+      "evidence": "label collisions per plan: {'road': [], 'main': [], 'lower': []}",
+      "group": "rule"
+    }
+  ],
+  "label_collisions": {
+    "road": [],
+    "main": [],
+    "lower": []
+  },
+  "wet_windows": [
+    5,
+    5
+  ],
+  "earthworks": {
+    "rows": [
+      {
+        "zone": "Lower Floor + Garden dig (formation 1669.40)",
+        "kind": "pit",
+        "area_m2": 150.7,
+        "cut_m3": 270.5,
+        "fill_m3": 0.0,
+        "max_cut_m": 4.22,
+        "max_fill_m": 0.0
+      },
+      {
+        "zone": "Main Floor dig (formation 1673.00)",
+        "kind": "pit",
+        "area_m2": 5.5,
+        "cut_m3": 1.8,
+        "fill_m3": 0.0,
+        "max_cut_m": 0.88,
+        "max_fill_m": 0.0
+      },
+      {
+        "zone": "Main Floor dig (formation 1673.00)",
+        "kind": "pit",
+        "area_m2": 18.8,
+        "cut_m3": 14.5,
+        "fill_m3": 0.0,
+        "max_cut_m": 2.31,
+        "max_fill_m": 0.0
+      },
+      {
+        "zone": "Forecourt (finished 1677.47)",
+        "kind": "court",
+        "area_m2": 17.1,
+        "cut_m3": 0.0,
+        "fill_m3": 12.6,
+        "max_cut_m": 0,
+        "max_fill_m": 1.63
+      },
+      {
+        "zone": "Porch (finished 1673.60)",
+        "kind": "court",
+        "area_m2": 4.2,
+        "cut_m3": 2.7,
+        "fill_m3": 0.0,
+        "max_cut_m": 1.18,
+        "max_fill_m": 0
+      },
+      {
+        "zone": "Arrival Court (finished 1673.60)",
+        "kind": "court",
+        "area_m2": 40.6,
+        "cut_m3": 32.2,
+        "fill_m3": 7.4,
+        "max_cut_m": 2.77,
+        "max_fill_m": 1.55
+      },
+      {
+        "zone": " (finished 1675.50)",
+        "kind": "landing",
+        "area_m2": 3.9,
+        "cut_m3": 5.4,
+        "fill_m3": 0.0,
+        "max_cut_m": 1.9,
+        "max_fill_m": 0
+      },
+      {
+        "zone": "Guest Terrace (finished 1669.98)",
+        "kind": "paved",
+        "area_m2": 8.5,
+        "cut_m3": 0.0,
+        "fill_m3": 6.0,
+        "max_cut_m": 0,
+        "max_fill_m": 1.32
+      },
+      {
+        "zone": "Upper Lawn (finished 1669.98)",
+        "kind": "lawn",
+        "area_m2": 28.2,
+        "cut_m3": 0.0,
+        "fill_m3": 39.5,
+        "max_cut_m": 0.06,
+        "max_fill_m": 2.57
+      },
+      {
+        "zone": " (finished 1669.98)",
+        "kind": "lawn",
+        "area_m2": 2.0,
+        "cut_m3": 0.0,
+        "fill_m3": 2.6,
+        "max_cut_m": 0,
+        "max_fill_m": 1.6
+      },
+      {
+        "zone": " (finished 1668.79)",
+        "kind": "landing",
+        "area_m2": 3.4,
+        "cut_m3": 0.0,
+        "fill_m3": 1.6,
+        "max_cut_m": 0.08,
+        "max_fill_m": 1.03
+      },
+      {
+        "zone": "Main Lawn (finished 1667.60)",
+        "kind": "lawn",
+        "area_m2": 92.7,
+        "cut_m3": 2.2,
+        "fill_m3": 72.8,
+        "max_cut_m": 0.73,
+        "max_fill_m": 2.18
+      }
+    ],
+    "total_cut_m3": 329.0,
+    "total_fill_m3": 142.0,
+    "method": "house_ai.geospatial.earthworks.integrate on the stored survey TIN (inferred surface); building formation 0.60 m below FFL (slab, gravel gas layer, insulation; GEO-04); suspended slabs stand over a crawl void dug to the same level; excludes footings, batters, bulking, drainage layers."
+  },
+  "support": [
+    {
+      "id": "lower-plate",
+      "name": "Lower Floor floor",
+      "level": "lower",
+      "z": 1670.0,
+      "area": 163.1,
+      "ground": 149.7,
+      "wall": 4.4,
+      "span": 8.0,
+      "cantilever": 0.0,
+      "unsupported": 0.0,
+      "unsupported_where": []
+    },
+    {
+      "id": "loggia",
+      "name": "Lounge Porch",
+      "level": "lower",
+      "z": 1669.98,
+      "area": 10.4,
+      "ground": 0.0,
+      "wall": 3.8,
+      "span": 5.9,
+      "cantilever": 0.0,
+      "unsupported": 0.0,
+      "unsupported_where": []
+    },
+    {
+      "id": "t-low",
+      "name": "Garden Terrace",
+      "level": "lower",
+      "z": 1669.98,
+      "area": 10.1,
+      "ground": 0.0,
+      "wall": 2.8,
+      "span": 7.3,
+      "cantilever": 0.0,
+      "unsupported": 0.0,
+      "unsupported_where": []
+    },
+    {
+      "id": "main-plate",
+      "name": "Main Floor floor",
+      "level": "main",
+      "z": 1673.6,
+      "area": 163.0,
+      "ground": 23.3,
+      "wall": 52.9,
+      "span": 85.9,
+      "cantilever": 0.0,
+      "unsupported": 0.0,
+      "unsupported_where": []
+    },
+    {
+      "id": "t-south",
+      "name": "South Terrace",
+      "level": "main",
+      "z": 1673.58,
+      "area": 35.4,
+      "ground": 0.0,
+      "wall": 11.5,
+      "span": 20.8,
+      "cantilever": 2.9,
+      "unsupported": 0.0,
+      "unsupported_where": []
+    },
+    {
+      "id": "balc-e",
+      "name": "East Balcony",
+      "level": "main",
+      "z": 1673.58,
+      "area": 11.3,
+      "ground": 0.0,
+      "wall": 4.3,
+      "span": 7.0,
+      "cantilever": 0.0,
+      "unsupported": 0.0,
+      "unsupported_where": []
+    },
+    {
+      "id": "balc-m",
+      "name": "Master Balcony",
+      "level": "main",
+      "z": 1673.58,
+      "area": 8.5,
+      "ground": 0.0,
+      "wall": 2.1,
+      "span": 5.8,
+      "cantilever": 0.0,
+      "unsupported": 0.0,
+      "unsupported_where": []
+    },
+    {
+      "id": "road-plate",
+      "name": "Road Level floor",
+      "level": "road",
+      "z": 1677.5,
+      "area": 123.8,
+      "ground": 0.0,
+      "wall": 41.1,
+      "span": 81.8,
+      "cantilever": 0.0,
+      "unsupported": 0.0,
+      "unsupported_where": []
+    },
+    {
+      "id": "deck-r",
+      "name": "Roof Terrace",
+      "level": "road",
+      "z": 1677.48,
+      "area": 36.7,
+      "ground": 0.0,
+      "wall": 6.8,
+      "span": 29.7,
+      "cantilever": 0.0,
+      "unsupported": 0.0,
+      "unsupported_where": []
+    },
+    {
+      "id": "green-r",
+      "name": "Green Roof",
+      "level": "road",
+      "z": 1677.48,
+      "area": 36.1,
+      "ground": 0.0,
+      "wall": 8.7,
+      "span": 27.0,
+      "cantilever": 0.0,
+      "unsupported": 0.0,
+      "unsupported_where": []
+    },
+    {
+      "id": "roof-wc",
+      "name": "flat roof over the guest WC",
+      "level": "road",
+      "z": 1677.48,
+      "area": 3.4,
+      "ground": 0.0,
+      "wall": 2.0,
+      "span": 1.3,
+      "cantilever": 0.0,
+      "unsupported": 0.0,
+      "unsupported_where": []
+    },
+    {
+      "id": "porch-r",
+      "name": "Entrance Porch",
+      "level": "road",
+      "z": 1677.47,
+      "area": 4.2,
+      "ground": 0.0,
+      "wall": 1.8,
+      "span": 2.2,
+      "cantilever": 0.0,
+      "unsupported": 0.0,
+      "unsupported_where": []
+    },
+    {
+      "id": "fore-deck",
+      "name": "suspended slab, paved like the forecourt",
+      "level": "road",
+      "z": 1677.47,
+      "area": 19.4,
+      "ground": 0.0,
+      "wall": 6.4,
+      "span": 11.6,
+      "cantilever": 0.6,
+      "unsupported": 0.0,
+      "unsupported_where": []
+    },
+    {
+      "id": "roof",
+      "name": "Road-level roof",
+      "level": "roof",
+      "z": 1680.8,
+      "area": 123.8,
+      "ground": 0.0,
+      "wall": 28.6,
+      "span": 94.3,
+      "cantilever": 0.0,
+      "unsupported": 0.0,
+      "unsupported_where": []
+    }
+  ],
+  "wall_over_wall": {
+    "rows": [],
+    "mid_span_total_m": 0,
+    "offset_total_m": 0
+  },
+  "site_walls": [
+    {
+      "id": "SW-1",
+      "from": [
+        -4.2,
+        8.6
+      ],
+      "to": [
+        -1.65,
+        8.6
+      ],
+      "top": 1677.47,
+      "bottom": 1675.96,
+      "height": 1.51
+    },
+    {
+      "id": "SW-2",
+      "from": [
+        -1.65,
+        8.6
+      ],
+      "to": [
+        -0.2,
+        5.6
+      ],
+      "top": 1677.47,
+      "bottom": 1675.81,
+      "height": 1.66
+    },
+    {
+      "id": "MW-0F",
+      "from": [
+        0.0,
+        5.6
+      ],
+      "to": [
+        0.0,
+        1.1
+      ],
+      "top": 1677.47,
+      "bottom": 1675.91,
+      "height": 1.56
+    },
+    {
+      "id": "RC-0",
+      "from": [
+        0.0,
+        9.5
+      ],
+      "to": [
+        0.0,
+        11.6
+      ],
+      "top": 1674.75,
+      "bottom": 1673.6,
+      "height": 1.15
+    },
+    {
+      "id": "RW-W3i",
+      "from": [
+        -6.08,
+        15.37
+      ],
+      "to": [
+        -3.48,
+        15.37
+      ],
+      "top": 1676.22,
+      "bottom": 1673.6,
+      "height": 2.62
+    },
+    {
+      "id": "RW-W4c",
+      "from": [
+        -2.98,
+        17.12
+      ],
+      "to": [
+        -1.43,
+        17.12
+      ],
+      "top": 1674.34,
+      "bottom": 1673.6,
+      "height": 0.74
+    },
+    {
+      "id": "SW-7",
+      "from": [
+        0.16,
+        16.0
+      ],
+      "to": [
+        1.82,
+        16.0
+      ],
+      "top": 1673.6,
+      "bottom": 1672.61,
+      "height": 0.99
+    },
+    {
+      "id": "SW-8",
+      "from": [
+        1.82,
+        16.0
+      ],
+      "to": [
+        3.49,
+        16.0
+      ],
+      "top": 1673.6,
+      "bottom": 1672.39,
+      "height": 1.21
+    },
+    {
+      "id": "SW-9",
+      "from": [
+        3.49,
+        16.0
+      ],
+      "to": [
+        4.6,
+        16.0
+      ],
+      "top": 1673.6,
+      "bottom": 1671.97,
+      "height": 1.63
+    },
+    {
+      "id": "RW-W1",
+      "from": [
+        -0.01,
+        11.6
+      ],
+      "to": [
+        -4.01,
+        11.6
+      ],
+      "top": 1676.19,
+      "bottom": 1673.6,
+      "height": 2.59
+    },
+    {
+      "id": "RW-W3b",
+      "from": [
+        -4.02,
+        11.6
+      ],
+      "to": [
+        -6.08,
+        15.37
+      ],
+      "top": 1676.39,
+      "bottom": 1673.6,
+      "height": 2.79
+    },
+    {
+      "id": "RW-W3a",
+      "from": [
+        -4.86,
+        12.42
+      ],
+      "to": [
+        -4.41,
+        11.6
+      ],
+      "top": 1677.47,
+      "bottom": 1676.49,
+      "height": 0.98
+    },
+    {
+      "id": "SW-13",
+      "from": [
+        -4.42,
+        11.6
+      ],
+      "to": [
+        -6.01,
+        11.6
+      ],
+      "top": 1677.47,
+      "bottom": 1676.67,
+      "height": 0.8
+    },
+    {
+      "id": "RW-W3e",
+      "from": [
+        -6.55,
+        15.51
+      ],
+      "to": [
+        -5.82,
+        14.18
+      ],
+      "top": 1676.54,
+      "bottom": 1675.64,
+      "height": 0.9
+    },
+    {
+      "id": "RW-W3a",
+      "from": [
+        -5.34,
+        13.3
+      ],
+      "to": [
+        -4.86,
+        12.42
+      ],
+      "top": 1677.33,
+      "bottom": 1676.5,
+      "height": 0.83
+    },
+    {
+      "id": "RW-W2",
+      "from": [
+        -6.33,
+        12.19
+      ],
+      "to": [
+        -7.78,
+        14.83
+      ],
+      "top": 1677.4,
+      "bottom": 1675.64,
+      "height": 1.76
+    },
+    {
+      "id": "RW-W4a2",
+      "from": [
+        -9.03,
+        17.12
+      ],
+      "to": [
+        -6.5,
+        17.12
+      ],
+      "top": 1677.25,
+      "bottom": 1675.5,
+      "height": 1.75
+    },
+    {
+      "id": "RW-W2",
+      "from": [
+        -7.78,
+        14.84
+      ],
+      "to": [
+        -9.03,
+        17.12
+      ],
+      "top": 1677.42,
+      "bottom": 1675.5,
+      "height": 1.92
+    },
+    {
+      "id": "RW-W4b2",
+      "from": [
+        -6.5,
+        17.12
+      ],
+      "to": [
+        -2.98,
+        17.12
+      ],
+      "top": 1675.97,
+      "bottom": 1673.74,
+      "height": 2.23
+    },
+    {
+      "id": "RW-W3i",
+      "from": [
+        -3.48,
+        15.72
+      ],
+      "to": [
+        -6.5,
+        15.72
+      ],
+      "top": 1676.37,
+      "bottom": 1674.01,
+      "height": 2.36
+    },
+    {
+      "id": "FW-8.3T",
+      "from": [
+        18.95,
+        8.3
+      ],
+      "to": [
+        20.48,
+        8.3
+      ],
+      "top": 1669.98,
+      "bottom": 1667.96,
+      "height": 2.02
+    },
+    {
+      "id": "FW-8.3L",
+      "from": [
+        20.48,
+        8.3
+      ],
+      "to": [
+        22.0,
+        8.3
+      ],
+      "top": 1669.98,
+      "bottom": 1667.6,
+      "height": 2.38
+    },
+    {
+      "id": "GW-22",
+      "from": [
+        22.0,
+        8.3
+      ],
+      "to": [
+        22.0,
+        0.5
+      ],
+      "top": 1669.98,
+      "bottom": 1667.6,
+      "height": 2.38
+    },
+    {
+      "id": "SW-24",
+      "from": [
+        22.0,
+        0.5
+      ],
+      "to": [
+        17.88,
+        0.5
+      ],
+      "top": 1669.98,
+      "bottom": 1668.42,
+      "height": 1.56
+    },
+    {
+      "id": "FW-8.3T",
+      "from": [
+        18.0,
+        8.3
+      ],
+      "to": [
+        18.95,
+        8.3
+      ],
+      "top": 1669.98,
+      "bottom": 1668.53,
+      "height": 1.45
+    },
+    {
+      "id": "SW-26",
+      "from": [
+        10.77,
+        17.27
+      ],
+      "to": [
+        11.8,
+        17.27
+      ],
+      "top": 1669.98,
+      "bottom": 1669.49,
+      "height": 0.49
+    },
+    {
+      "id": "SW-27",
+      "from": [
+        10.26,
+        16.0
+      ],
+      "to": [
+        9.74,
+        16.0
+      ],
+      "top": 1670.26,
+      "bottom": 1669.98,
+      "height": 0.28
+    },
+    {
+      "id": "FW-15.75",
+      "from": [
+        11.8,
+        16.0
+      ],
+      "to": [
+        11.28,
+        16.0
+      ],
+      "top": 1669.98,
+      "bottom": 1669.72,
+      "height": 0.26
+    },
+    {
+      "id": "FW-15.75",
+      "from": [
+        12.36,
+        16.0
+      ],
+      "to": [
+        11.8,
+        16.0
+      ],
+      "top": 1669.83,
+      "bottom": 1669.54,
+      "height": 0.29
+    },
+    {
+      "id": "SW-30",
+      "from": [
+        11.8,
+        17.27
+      ],
+      "to": [
+        13.48,
+        17.27
+      ],
+      "top": 1669.83,
+      "bottom": 1668.93,
+      "height": 0.9
+    },
+    {
+      "id": "SW-31",
+      "from": [
+        15.66,
+        16.0
+      ],
+      "to": [
+        15.12,
+        16.0
+      ],
+      "top": 1668.79,
+      "bottom": 1668.43,
+      "height": 0.36
+    },
+    {
+      "id": "SW-32",
+      "from": [
+        14.58,
+        17.27
+      ],
+      "to": [
+        16.74,
+        17.27
+      ],
+      "top": 1668.79,
+      "bottom": 1667.84,
+      "height": 0.95
+    },
+    {
+      "id": "SW-33",
+      "from": [
+        18.42,
+        16.0
+      ],
+      "to": [
+        16.74,
+        16.0
+      ],
+      "top": 1668.64,
+      "bottom": 1667.51,
+      "height": 1.13
+    },
+    {
+      "id": "SW-34",
+      "from": [
+        16.74,
+        17.27
+      ],
+      "to": [
+        18.98,
+        17.27
+      ],
+      "top": 1668.64,
+      "bottom": 1667.1,
+      "height": 1.54
+    },
+    {
+      "id": "FW-PSE",
+      "from": [
+        16.64,
+        16.0
+      ],
+      "to": [
+        16.64,
+        13.76
+      ],
+      "top": 1669.83,
+      "bottom": 1668.03,
+      "height": 1.8
+    },
+    {
+      "id": "FW-PSN",
+      "from": [
+        16.64,
+        13.76
+      ],
+      "to": [
+        15.4,
+        13.76
+      ],
+      "top": 1669.95,
+      "bottom": 1668.49,
+      "height": 1.46
+    },
+    {
+      "id": "FW-18P",
+      "from": [
+        18.25,
+        12.8
+      ],
+      "to": [
+        18.25,
+        13.87
+      ],
+      "top": 1667.94,
+      "bottom": 1667.6,
+      "height": 0.34
+    },
+    {
+      "id": "FW-20.25",
+      "from": [
+        20.45,
+        8.3
+      ],
+      "to": [
+        20.45,
+        8.86
+      ],
+      "top": 1667.87,
+      "bottom": 1667.6,
+      "height": 0.27
+    },
+    {
+      "id": "FW-20.25",
+      "from": [
+        20.45,
+        12.24
+      ],
+      "to": [
+        20.45,
+        12.8
+      ],
+      "top": 1667.6,
+      "bottom": 1667.27,
+      "height": 0.33
+    },
+    {
+      "id": "SW-40",
+      "from": [
+        18.98,
+        17.27
+      ],
+      "to": [
+        21.58,
+        17.27
+      ],
+      "top": 1667.6,
+      "bottom": 1666.22,
+      "height": 1.38
+    },
+    {
+      "id": "GW-E",
+      "from": [
+        21.58,
+        17.27
+      ],
+      "to": [
+        30.76,
+        0.5
+      ],
+      "top": 1667.6,
+      "bottom": 1665.42,
+      "height": 2.18
+    },
+    {
+      "id": "FW-12.8T",
+      "from": [
+        18.8,
+        12.8
+      ],
+      "to": [
+        18.25,
+        12.8
+      ],
+      "top": 1667.88,
+      "bottom": 1667.6,
+      "height": 0.28
+    },
+    {
+      "id": "FW-20.25",
+      "from": [
+        20.45,
+        12.8
+      ],
+      "to": [
+        19.9,
+        12.8
+      ],
+      "top": 1667.6,
+      "bottom": 1667.31,
+      "height": 0.29
+    },
+    {
+      "id": "SW-44",
+      "from": [
+        23.55,
+        0.5
+      ],
+      "to": [
+        22.0,
+        0.5
+      ],
+      "top": 1668.25,
+      "bottom": 1667.6,
+      "height": 0.65
+    },
+    {
+      "id": "SW-45",
+      "from": [
+        30.75,
+        0.5
+      ],
+      "to": [
+        25.09,
+        0.5
+      ],
+      "top": 1667.6,
+      "bottom": 1665.51,
+      "height": 2.09
+    },
+    {
+      "id": "SW-46",
+      "from": [
+        5.86,
+        16.0
+      ],
+      "to": [
+        4.67,
+        16.0
+      ],
+      "top": 1671.94,
+      "bottom": 1671.34,
+      "height": 0.6
+    },
+    {
+      "id": "SW-47",
+      "from": [
+        6.61,
+        16.0
+      ],
+      "to": [
+        5.86,
+        16.0
+      ],
+      "top": 1671.52,
+      "bottom": 1671.19,
+      "height": 0.33
+    },
+    {
+      "id": "SW-48",
+      "from": [
+        9.74,
+        16.0
+      ],
+      "to": [
+        9.14,
+        16.0
+      ],
+      "top": 1670.45,
+      "bottom": 1670.13,
+      "height": 0.32
+    }
+  ],
+  "elements": [
+    {
+      "id": "LW-6.2",
+      "kind": "wall",
+      "z_bot": 1670.0,
+      "z_top": 1673.6,
+      "t": 0.2,
+      "note": "under the master/living wall"
+    },
+    {
+      "id": "LB-18E",
+      "kind": "beam",
+      "z_bot": 1673.1,
+      "z_top": 1673.6,
+      "t": 0.3,
+      "note": "lintel beam over the lounge's east openings"
+    },
+    {
+      "id": "LB-16.6E",
+      "kind": "beam",
+      "z_bot": 1673.1,
+      "z_top": 1673.6,
+      "t": 0.3,
+      "note": "lintel beam over the grandparents' east openings"
+    },
+    {
+      "id": "FW-18L",
+      "kind": "wall",
+      "z_bot": 1667.5,
+      "z_top": 1670.0,
+      "t": 0.4,
+      "note": "foundation wall under the lounge's east wall, stepped to sound ground (STR-N02)"
+    },
+    {
+      "id": "FW-6.2N",
+      "kind": "wall",
+      "z_bot": 1668.2,
+      "z_top": 1670.0,
+      "t": 0.4,
+      "note": "foundation wall under the lounge's north return (C12)"
+    },
+    {
+      "id": "FW-16.6",
+      "kind": "wall",
+      "z_bot": 1668.6,
+      "z_top": 1670.0,
+      "t": 0.4,
+      "note": "foundation wall under the grandparents' east wall (C12)"
+    },
+    {
+      "id": "FW-15.75",
+      "kind": "wall",
+      "z_bot": 1667.8,
+      "z_top": 1670.0,
+      "t": 0.4,
+      "note": "foundation wall under the girls' south wall (STR-N02)"
+    },
+    {
+      "id": "FW-10.95",
+      "kind": "wall",
+      "z_bot": 1667.5,
+      "z_top": 1670.0,
+      "t": 0.4,
+      "note": "foundation wall under the lounge's south wall over the falling ground"
+    },
+    {
+      "id": "LB-15.75",
+      "kind": "beam",
+      "z_bot": 1673.1,
+      "z_top": 1673.6,
+      "t": 0.3,
+      "note": "lintel beam over the children's windows, carries the terrace lip"
+    },
+    {
+      "id": "LW-12.6",
+      "kind": "wall",
+      "z_bot": 1670.0,
+      "z_top": 1673.6,
+      "t": 0.2,
+      "note": "hall/lounge, under main u 12.6"
+    },
+    {
+      "id": "LW-11.4",
+      "kind": "wall",
+      "z_bot": 1670.0,
+      "z_top": 1673.6,
+      "t": 0.2,
+      "note": "dressing/bedroom, lift side"
+    },
+    {
+      "id": "LW-10.95",
+      "kind": "wall",
+      "z_bot": 1670.0,
+      "z_top": 1673.6,
+      "t": 0.2,
+      "note": "bedrooms' north wall, lounge south wall"
+    },
+    {
+      "id": "LW-11.1",
+      "kind": "wall",
+      "z_bot": 1670.0,
+      "z_top": 1673.6,
+      "t": 0.2,
+      "note": "boys/girls"
+    },
+    {
+      "id": "LW-15.4",
+      "kind": "wall",
+      "z_bot": 1668.0,
+      "z_top": 1673.6,
+      "t": 0.25,
+      "note": "girls/loggia, founded below the falling ground"
+    },
+    {
+      "id": "LW-6.8P",
+      "kind": "wall",
+      "z_bot": 1670.0,
+      "z_top": 1673.6,
+      "t": 0.2,
+      "note": "pier at the laundry's south wall, under column C-6.8/9.5"
+    },
+    {
+      "id": "LW-6.8",
+      "kind": "wall",
+      "z_bot": 1670.0,
+      "z_top": 1673.6,
+      "t": 0.2,
+      "note": "family bathroom/boys, under the kitchen"
+    },
+    {
+      "id": "LB-6.8",
+      "kind": "beam",
+      "z_bot": 1673.1499999999999,
+      "z_top": 1673.6,
+      "t": 0.3,
+      "note": "over the laundry and the family bathroom's neck, on the pier LW-6.8P (C13)"
+    },
+    {
+      "id": "LW-7.3",
+      "kind": "wall",
+      "z_bot": 1670.0,
+      "z_top": 1673.6,
+      "t": 0.2,
+      "note": "under the main hall's north wall; C14: ends at the laundry's east wall"
+    },
+    {
+      "id": "LB-7.3",
+      "kind": "beam",
+      "z_bot": 1673.1499999999999,
+      "z_top": 1673.6,
+      "t": 0.3,
+      "note": "over the stair's 2.15 m opening to the hall, from the laundry wall to the lift shaft (C14)"
+    },
+    {
+      "id": "LW-7.0",
+      "kind": "wall",
+      "z_bot": 1670.0,
+      "z_top": 1673.6,
+      "t": 0.2,
+      "note": "laundry/hall (C14)"
+    },
+    {
+      "id": "LW-8.2",
+      "kind": "wall",
+      "z_bot": 1670.0,
+      "z_top": 1673.6,
+      "t": 0.2,
+      "note": "family bathroom/hall; C14: only south of the hall's west bay"
+    },
+    {
+      "id": "LB-13.0",
+      "kind": "beam",
+      "z_bot": 1673.05,
+      "z_top": 1673.6,
+      "t": 0.4,
+      "note": "300 x 550 beam under the south façade"
+    },
+    {
+      "id": "LB-18",
+      "kind": "beam",
+      "z_bot": 1673.05,
+      "z_top": 1673.6,
+      "t": 0.4,
+      "note": "over the opening between the porch and the garden terrace, from column C-18/10.95 to column C-18/13"
+    },
+    {
+      "id": "LB-16.0",
+      "kind": "beam",
+      "z_bot": 1673.05,
+      "z_top": 1673.6,
+      "t": 0.3,
+      "note": "front of the lounge's porch, carries the terrace"
+    },
+    {
+      "id": "LB-9.5",
+      "kind": "beam",
+      "z_bot": 1673.1499999999999,
+      "z_top": 1673.6,
+      "t": 0.3,
+      "note": "under the main hall/kitchen wall"
+    },
+    {
+      "id": "FW-18P",
+      "kind": "retaining",
+      "z_bot": 1666.6,
+      "z_top": 1670.0,
+      "t": 0.3,
+      "note": "east foundation wall of the lounge's porch: holds the porch 2.4 m above the main lawn, railing on it (C15; the wall RC-18L above the floor is gone)"
+    },
+    {
+      "id": "MW-2.0",
+      "kind": "wall",
+      "z_bot": 1673.6,
+      "z_top": 1677.5,
+      "t": 0.3,
+      "note": "hall/entry west wall against the hill under the garage, carries the garage"
+    },
+    {
+      "id": "GF-N",
+      "kind": "wall",
+      "z_bot": 1673.0,
+      "z_top": 1677.5,
+      "t": 0.4,
+      "note": "garage north foundation wall on the undug hill, footing stepped 1676.2 to 1673.0 (C12)"
+    },
+    {
+      "id": "MW-7.3",
+      "kind": "wall",
+      "z_bot": 1673.6,
+      "z_top": 1677.5,
+      "t": 0.2,
+      "note": "hall north wall, against the hill under the garage; carries the garage"
+    },
+    {
+      "id": "GB-4.3",
+      "kind": "beam",
+      "z_bot": 1676.9,
+      "z_top": 1677.5,
+      "t": 0.3,
+      "note": "beam under the garage slab, from the road-side foundation wall to the stair's wall (C12 review; longer in C13)"
+    },
+    {
+      "id": "GP-4.3",
+      "kind": "column",
+      "z_bot": 1673.4,
+      "z_top": 1676.9,
+      "t": 0.35,
+      "note": "pier on the hill under the middle of beam GB-4.3 (C13)"
+    },
+    {
+      "id": "MW-7.5W",
+      "kind": "retaining",
+      "z_bot": 1673.0,
+      "z_top": 1677.5,
+      "t": 0.45,
+      "note": "wudu room north wall: holds 0.8 to 1.8 m of the hill under the garage, tanked and drained; carries the garage slab (C15)"
+    },
+    {
+      "id": "MW-0W",
+      "kind": "retaining",
+      "z_bot": 1673.0,
+      "z_top": 1677.47,
+      "t": 0.45,
+      "note": "wudu room west wall under the garage's front: holds 1.2 to 1.8 m of ground, tanked and drained (C15)"
+    },
+    {
+      "id": "MW-9.5",
+      "kind": "wall",
+      "z_bot": 1673.0,
+      "z_top": 1677.5,
+      "t": 0.3,
+      "note": "wudu room / porch wall, with the wudu room's window (C15; it held the undug hill in C14)"
+    },
+    {
+      "id": "MW-4.8P",
+      "kind": "wall",
+      "z_bot": 1673.0,
+      "z_top": 1677.5,
+      "t": 0.2,
+      "note": "pantry north wall, on the natural ground; carries the garage slab (C15)"
+    },
+    {
+      "id": "MW-4.6P",
+      "kind": "wall",
+      "z_bot": 1673.0,
+      "z_top": 1677.5,
+      "t": 0.2,
+      "note": "pantry west wall, on the natural ground; carries the garage slab (C15)"
+    },
+    {
+      "id": "MB-9.5",
+      "kind": "beam",
+      "z_bot": 1676.9,
+      "z_top": 1677.5,
+      "t": 0.3,
+      "note": "carries the garage/hall wall"
+    },
+    {
+      "id": "MB-6.8",
+      "kind": "beam",
+      "z_bot": 1676.9,
+      "z_top": 1677.5,
+      "t": 0.3,
+      "note": "carries the garage/lobby wall (C11-STR-05)"
+    },
+    {
+      "id": "MB-11.6",
+      "kind": "beam",
+      "z_bot": 1676.9,
+      "z_top": 1677.5,
+      "t": 0.3,
+      "note": "porch front, carries the entrance porch's slab and the roof's edge over it"
+    },
+    {
+      "id": "MB-12.6",
+      "kind": "beam",
+      "z_bot": 1676.9,
+      "z_top": 1677.5,
+      "t": 0.3,
+      "note": "over the living openings, carries the office and the deck"
+    },
+    {
+      "id": "MB-9.4",
+      "kind": "beam",
+      "z_bot": 1676.9,
+      "z_top": 1677.5,
+      "t": 0.3,
+      "note": "kitchen/dining, carries the office west wall"
+    },
+    {
+      "id": "MB-7.3E",
+      "kind": "beam",
+      "z_bot": 1677.0,
+      "z_top": 1677.5,
+      "t": 0.25,
+      "note": "carries the lobby's south wall over the hall recess"
+    },
+    {
+      "id": "MB-18",
+      "kind": "beam",
+      "z_bot": 1677.0,
+      "z_top": 1677.5,
+      "t": 0.3,
+      "note": "lintel beam over the living room's east openings, carries the roof terrace edge"
+    },
+    {
+      "id": "MB-16.6",
+      "kind": "beam",
+      "z_bot": 1677.0,
+      "z_top": 1677.5,
+      "t": 0.3,
+      "note": "lintel beam over the master's east openings, carries the green roof edge"
+    },
+    {
+      "id": "MB-1.1N",
+      "kind": "beam",
+      "z_bot": 1677.0,
+      "z_top": 1677.5,
+      "t": 0.3,
+      "note": "lintel beam over the master's north window"
+    },
+    {
+      "id": "MB-13.0",
+      "kind": "beam",
+      "z_bot": 1676.85,
+      "z_top": 1677.5,
+      "t": 0.4,
+      "note": "400 x 650 beam over the south glazing at road-slab level (fix round, STR-N01)"
+    },
+    {
+      "id": "MW-4.4",
+      "kind": "wall",
+      "z_bot": 1673.6,
+      "z_top": 1677.5,
+      "t": 0.2,
+      "note": "entry and guest WC/kitchen wall, carries the plant room's west wall (C13)"
+    },
+    {
+      "id": "MB-11.6S",
+      "kind": "beam",
+      "z_bot": 1676.9,
+      "z_top": 1677.5,
+      "t": 0.3,
+      "note": "over the guest WC, carries the road hall's south wall (C13, stmt-043)"
+    },
+    {
+      "id": "MB-1.1S",
+      "kind": "beam",
+      "z_bot": 1675.2,
+      "z_top": 1676.5,
+      "t": 0.25,
+      "note": "the stair's north wall between its two windows: a 1.3 m deep RC band at the upper half-landing, tying the two piers (C13, stmt-040)"
+    },
+    {
+      "id": "MW-6.2",
+      "kind": "wall",
+      "z_bot": 1673.6,
+      "z_top": 1677.5,
+      "t": 0.2,
+      "note": "master/living masonry"
+    },
+    {
+      "id": "MW-11.4",
+      "kind": "wall",
+      "z_bot": 1673.6,
+      "z_top": 1677.5,
+      "t": 0.2,
+      "note": "ensuite/dressing"
+    },
+    {
+      "id": "MW-SE",
+      "kind": "wall",
+      "z_bot": 1673.6,
+      "z_top": 1677.5,
+      "t": 0.3,
+      "note": "solid SE L-wall (C11-STR-06)"
+    },
+    {
+      "id": "RC-0",
+      "kind": "retaining",
+      "z_bot": 1672.6999999999998,
+      "z_top": 1677.5,
+      "t": 0.35,
+      "note": "porch west wall, holds 0.8-1.0 m of ground"
+    },
+    {
+      "id": "RW-9.5",
+      "kind": "wall",
+      "z_bot": 1677.5,
+      "z_top": 1680.8,
+      "t": 0.2,
+      "note": "garage/hall fire wall"
+    },
+    {
+      "id": "RW-6.8",
+      "kind": "wall",
+      "z_bot": 1677.5,
+      "z_top": 1680.8,
+      "t": 0.2,
+      "note": "garage/lobby fire wall, on beam MB-6.8"
+    },
+    {
+      "id": "RB-5.05",
+      "kind": "beam",
+      "z_bot": 1680.2,
+      "z_top": 1680.8,
+      "t": 0.3,
+      "note": "garage roof beam on the shutter pier (C11-STR-10)"
+    },
+    {
+      "id": "RB-11.6",
+      "kind": "beam",
+      "z_bot": 1680.2,
+      "z_top": 1680.8,
+      "t": 0.25,
+      "note": "lintel over the entrance hall's south window, carries the roof (C13, stmt-043)"
+    },
+    {
+      "id": "RB-1.1S",
+      "kind": "beam",
+      "z_bot": 1680.1,
+      "z_top": 1680.8,
+      "t": 0.25,
+      "note": "lintel over the stair's tall north window, carries the roof (C13, stmt-040)"
+    },
+    {
+      "id": "RB-9.4S",
+      "kind": "beam",
+      "z_bot": 1680.0,
+      "z_top": 1680.8,
+      "t": 0.25,
+      "note": "lintel over the stair's east window, carries the roof (C13, stmt-040)"
+    },
+    {
+      "id": "RW-12.6",
+      "kind": "wall",
+      "z_bot": 1677.5,
+      "z_top": 1680.8,
+      "t": 0.4,
+      "note": "office/lobby east wall"
+    },
+    {
+      "id": "RW-9.4",
+      "kind": "wall",
+      "z_bot": 1677.5,
+      "z_top": 1680.8,
+      "t": 0.2,
+      "note": "office west wall"
+    },
+    {
+      "id": "C-4.6/13",
+      "kind": "column",
+      "z_bot": 1668.6,
+      "z_top": 1680.8,
+      "t": 0.35,
+      "note": "continuous RC column, footing to road roof"
+    },
+    {
+      "id": "C-6.8/13",
+      "kind": "column",
+      "z_bot": 1668.6,
+      "z_top": 1680.8,
+      "t": 0.35,
+      "note": "continuous RC column, footing to road roof"
+    },
+    {
+      "id": "C-11.1/13",
+      "kind": "column",
+      "z_bot": 1668.6,
+      "z_top": 1680.8,
+      "t": 0.35,
+      "note": "continuous RC column, footing to road roof"
+    },
+    {
+      "id": "C-15.4/13",
+      "kind": "column",
+      "z_bot": 1666.6,
+      "z_top": 1677.5,
+      "t": 0.35,
+      "note": "continuous RC column, footing to roof terrace"
+    },
+    {
+      "id": "C-18/13",
+      "kind": "column",
+      "z_bot": 1666.6,
+      "z_top": 1677.5,
+      "t": 0.35,
+      "note": "continuous RC column, footing to roof terrace"
+    },
+    {
+      "id": "C-6.8/9.5",
+      "kind": "column",
+      "z_bot": 1673.6,
+      "z_top": 1677.5,
+      "t": 0.3,
+      "note": "main storey only, standing on the lower pier LW-6.8P"
+    },
+    {
+      "id": "C-18/10.95",
+      "kind": "column",
+      "z_bot": 1667.5,
+      "z_top": 1677.5,
+      "t": 0.35,
+      "note": "SE corner over the loggia opening (STR-N03)"
+    },
+    {
+      "id": "C-18/15.85",
+      "kind": "column",
+      "z_bot": 1666.6,
+      "z_top": 1673.6,
+      "t": 0.3,
+      "note": "post at the porch's south-east corner: carries the front beam LB-16.0 and the frame of the slats (C15, in place of the wall RC-18L)"
+    },
+    {
+      "id": "C-B/8.45",
+      "kind": "column",
+      "z_bot": 1669.98,
+      "z_top": 1673.6,
+      "t": 0.3,
+      "note": "balcony column, stands on the terrace wall FW-20.25"
+    },
+    {
+      "id": "C-B/12.65",
+      "kind": "column",
+      "z_bot": 1669.98,
+      "z_top": 1673.6,
+      "t": 0.3,
+      "note": "balcony column, stands on the terrace wall FW-20.25"
+    },
+    {
+      "id": "C-M/2.75",
+      "kind": "column",
+      "z_bot": 1668.0,
+      "z_top": 1673.6,
+      "t": 0.3,
+      "note": "master balcony column, footing below the natural ground"
+    },
+    {
+      "id": "C-M/6.05",
+      "kind": "column",
+      "z_bot": 1668.0,
+      "z_top": 1673.6,
+      "t": 0.3,
+      "note": "master balcony column, footing below the natural ground"
+    },
+    {
+      "id": "BB-M",
+      "kind": "beam",
+      "z_bot": 1673.1499999999999,
+      "z_top": 1673.6,
+      "t": 0.3,
+      "note": "master balcony edge beam"
+    },
+    {
+      "id": "FW-20.25",
+      "kind": "retaining",
+      "z_bot": 1666.5,
+      "z_top": 1669.98,
+      "t": 0.3,
+      "note": "garden terrace east wall, carries two balcony columns (C11-GEO-03)"
+    },
+    {
+      "id": "FW-8.3T",
+      "kind": "retaining",
+      "z_bot": 1667.2,
+      "z_top": 1669.98,
+      "t": 0.3,
+      "note": "garden terrace north wall: the upper lawn's fill on one side, the cistern on the other"
+    },
+    {
+      "id": "FW-12.8T",
+      "kind": "retaining",
+      "z_bot": 1666.6,
+      "z_top": 1669.98,
+      "t": 0.3,
+      "note": "garden terrace south wall; the cistern lies under the terrace (floor 1667.7, about 9 m³, 0.6 m hatch in the paving). C15: no garden store, no door from the lawn"
+    },
+    {
+      "id": "FW-PSE",
+      "kind": "wall",
+      "z_bot": 1667.6,
+      "z_top": 1670.0,
+      "t": 0.2,
+      "note": "foundation wall beside the porch steps, under the edge of the porch slab; a railing on it (C15)"
+    },
+    {
+      "id": "FW-PSN",
+      "kind": "wall",
+      "z_bot": 1667.8,
+      "z_top": 1670.0,
+      "t": 0.2,
+      "note": "foundation wall under the head of the porch steps: its top is the porch's floor (C15)"
+    },
+    {
+      "id": "FW-8.3L",
+      "kind": "retaining",
+      "z_bot": 1666.6,
+      "z_top": 1669.98,
+      "t": 0.25,
+      "note": "south wall of the upper lawn, 2.4 m seen from the main lawn"
+    },
+    {
+      "id": "GW-22",
+      "kind": "retaining",
+      "z_bot": 1666.6,
+      "z_top": 1669.98,
+      "t": 0.3,
+      "note": "garden wall between the upper lawn and the main lawn, 2.4 m seen from below, drained; the lawn stair runs along its east face (C12)"
+    },
+    {
+      "id": "GW-E",
+      "kind": "retaining",
+      "z_bot": 1664.9,
+      "z_top": 1667.6,
+      "t": 0.3,
+      "note": "east garden wall holding the main lawn, 1.6-2.1 m seen from below, founded below the natural ground, drained (C12)"
+    },
+    {
+      "id": "FW-16.0",
+      "kind": "wall",
+      "z_bot": 1667.4,
+      "z_top": 1670.0,
+      "t": 0.3,
+      "note": "front foundation wall of the lounge's porch, east of the porch steps"
+    },
+    {
+      "id": "FW-13.4",
+      "kind": "wall",
+      "z_bot": 1667.6,
+      "z_top": 1670.0,
+      "t": 0.2,
+      "note": "porch slab mid support"
+    },
+    {
+      "id": "FW-15.4",
+      "kind": "wall",
+      "z_bot": 1668.6,
+      "z_top": 1670.0,
+      "t": 0.2,
+      "note": "ground beam under the lounge slab"
+    },
+    {
+      "id": "RW-W1",
+      "kind": "retaining",
+      "z_bot": 1673.0,
+      "z_top": 1677.47,
+      "t": 0.4,
+      "note": "W1: forecourt edge over the court, carries the forecourt deck"
+    },
+    {
+      "id": "RW-W2",
+      "kind": "retaining",
+      "z_bot": 1673.0,
+      "z_top": 1678.3,
+      "t": 0.35,
+      "note": "W2: road-edge wall with a 0.7 m RC vehicle parapet + rail; one drained RC U-trough with W3 and the flights on a common base at 1673.0 (fix round, GEO-03)"
+    },
+    {
+      "id": "RW-W3a",
+      "kind": "retaining",
+      "z_bot": 1673.0,
+      "z_top": 1677.59,
+      "t": 0.35,
+      "note": "W3: court side of the road stair, top following the steps, open railing on it (C15, stmt-059)"
+    },
+    {
+      "id": "RW-W3b",
+      "kind": "retaining",
+      "z_bot": 1673.0,
+      "z_top": 1677.26,
+      "t": 0.35,
+      "note": "W3: court side of the road stair, top following the steps, open railing on it (C15, stmt-059)"
+    },
+    {
+      "id": "RW-W3c",
+      "kind": "retaining",
+      "z_bot": 1673.0,
+      "z_top": 1676.93,
+      "t": 0.35,
+      "note": "W3: court side of the road stair, top following the steps, open railing on it (C15, stmt-059)"
+    },
+    {
+      "id": "RW-W3d",
+      "kind": "retaining",
+      "z_bot": 1673.0,
+      "z_top": 1676.61,
+      "t": 0.35,
+      "note": "W3: court side of the road stair, top following the steps, open railing on it (C15, stmt-059)"
+    },
+    {
+      "id": "RW-W3e",
+      "kind": "retaining",
+      "z_bot": 1673.0,
+      "z_top": 1676.28,
+      "t": 0.35,
+      "note": "W3: court side of the road stair, top following the steps, open railing on it (C15, stmt-059)"
+    },
+    {
+      "id": "RW-W3f",
+      "kind": "retaining",
+      "z_bot": 1673.0,
+      "z_top": 1675.95,
+      "t": 0.35,
+      "note": "W3: court side of the road stair, top following the steps, open railing on it (C15, stmt-059)"
+    },
+    {
+      "id": "RW-W3g",
+      "kind": "retaining",
+      "z_bot": 1673.0,
+      "z_top": 1675.62,
+      "t": 0.35,
+      "note": "W3: north side of the road stair's second flight, top following the steps, open railing on it (C15, stmt-059)"
+    },
+    {
+      "id": "RW-W3h",
+      "kind": "retaining",
+      "z_bot": 1673.0,
+      "z_top": 1675.3,
+      "t": 0.35,
+      "note": "W3: north side of the road stair's second flight, top following the steps, open railing on it (C15, stmt-059)"
+    },
+    {
+      "id": "RW-W3i",
+      "kind": "retaining",
+      "z_bot": 1673.0,
+      "z_top": 1674.99,
+      "t": 0.35,
+      "note": "W3: north side of the road stair's second flight, top following the steps, open railing on it (C15, stmt-059)"
+    },
+    {
+      "id": "RW-W3j",
+      "kind": "retaining",
+      "z_bot": 1673.0,
+      "z_top": 1674.67,
+      "t": 0.35,
+      "note": "W3: north side of the road stair's second flight, top following the steps, open railing on it (C15, stmt-059)"
+    },
+    {
+      "id": "RW-W3k",
+      "kind": "retaining",
+      "z_bot": 1673.0,
+      "z_top": 1674.35,
+      "t": 0.35,
+      "note": "W3: north side of the road stair's second flight, top following the steps, open railing on it (C15, stmt-059)"
+    },
+    {
+      "id": "RW-W4a",
+      "kind": "retaining",
+      "z_bot": 1674.9,
+      "z_top": 1677.45,
+      "t": 0.3,
+      "note": "W4: south wall of the corner landing, top 0.1 m above the bank it holds, railing on top"
+    },
+    {
+      "id": "RW-W4a2",
+      "kind": "retaining",
+      "z_bot": 1674.9,
+      "z_top": 1677.0,
+      "t": 0.3,
+      "note": "W4: south wall of the corner landing, top 0.1 m above the bank it holds, railing on top"
+    },
+    {
+      "id": "RW-W4a3",
+      "kind": "retaining",
+      "z_bot": 1674.9,
+      "z_top": 1676.6,
+      "t": 0.3,
+      "note": "W4: south wall of the corner landing, top 0.1 m above the bank it holds, railing on top"
+    },
+    {
+      "id": "RW-W4b",
+      "kind": "retaining",
+      "z_bot": 1673.0,
+      "z_top": 1676.15,
+      "t": 0.3,
+      "note": "W4: south wall of the second flight, top 0.1 m above the bank it holds, railing on top"
+    },
+    {
+      "id": "RW-W4b2",
+      "kind": "retaining",
+      "z_bot": 1673.0,
+      "z_top": 1675.55,
+      "t": 0.3,
+      "note": "W4: south wall of the second flight, top 0.1 m above the bank it holds, railing on top"
+    },
+    {
+      "id": "RW-W4b3",
+      "kind": "retaining",
+      "z_bot": 1673.0,
+      "z_top": 1675.0,
+      "t": 0.3,
+      "note": "W4: south wall of the second flight, top 0.1 m above the bank it holds, railing on top"
+    },
+    {
+      "id": "RW-W4c",
+      "kind": "retaining",
+      "z_bot": 1673.0,
+      "z_top": 1674.7,
+      "t": 0.3,
+      "note": "W4: south edge of the court"
+    },
+    {
+      "id": "LIFT-PIT",
+      "kind": "retaining",
+      "z_bot": 1668.8,
+      "z_top": 1670.0,
+      "t": 0.25,
+      "note": "tanked lift pit 1.2 m, gravity drain east (C11-WAT-05)"
+    },
+    {
+      "id": "LIFT-OVR",
+      "kind": "wall",
+      "z_bot": 1680.8,
+      "z_top": 1681.6,
+      "t": 0.2,
+      "note": "lift overrun upstand 0.8 m behind the roof louvre (C11-CIR-02)"
+    },
+    {
+      "id": "PB-F",
+      "kind": "beam",
+      "z_bot": 1676.6,
+      "z_top": 1677.47,
+      "t": 0.3,
+      "note": "forecourt deck pier line (C11-GEO-02)"
+    },
+    {
+      "id": "PB-8.6",
+      "kind": "beam",
+      "z_bot": 1676.6,
+      "z_top": 1677.47,
+      "t": 0.3,
+      "note": "forecourt deck beam on v 8.6"
+    },
+    {
+      "id": "PB-W",
+      "kind": "beam",
+      "z_bot": 1676.6,
+      "z_top": 1677.47,
+      "t": 0.3,
+      "note": "forecourt deck beam 0.5 m inside the road boundary"
+    },
+    {
+      "id": "MW-0F",
+      "kind": "wall",
+      "z_bot": 1674.0,
+      "z_top": 1677.47,
+      "t": 0.45,
+      "note": "garage west foundation wall below the shutters, on the undug hill, footing stepped (C12); C15: south of v 7.5 it is the wudu room's wall MW-0W"
+    },
+    {
+      "id": "PW-W",
+      "kind": "retaining",
+      "z_bot": 1666.0,
+      "z_top": 1673.6,
+      "t": 0.45,
+      "note": "secant Ø450 piles on the west side of the stair pit, 0.2 m drained cavity to the house wall u 6.8; C12's return (C13, stmt-055)"
+    },
+    {
+      "id": "PW-WP",
+      "kind": "retaining",
+      "z_bot": 1666.0,
+      "z_top": 1673.0,
+      "t": 0.45,
+      "note": "the same pile run under the pantry: cap under the pantry's slab (C15)"
+    },
+    {
+      "id": "PW-L7",
+      "kind": "retaining",
+      "z_bot": 1666.0,
+      "z_top": 1673.0,
+      "t": 0.45,
+      "note": "secant Ø450 piles north of the lower service wing, 0.2 m drained cavity to the house wall v 7.3 (C13, stmt-055); C15: cap under the pantry's slab"
+    },
+    {
+      "id": "PW-L4",
+      "kind": "retaining",
+      "z_bot": 1666.0,
+      "z_top": 1673.0,
+      "t": 0.45,
+      "note": "secant Ø450 piles west of the lower service wing, 0.2 m drained cavity to the house wall u 4.6; cap under the main floor's slab and the court (C13, stmt-055)"
+    },
+    {
+      "id": "PW-N4",
+      "kind": "retaining",
+      "z_bot": 1664.5,
+      "z_top": 1671.8,
+      "t": 0.45,
+      "note": "secant Ø450 piles, toe 1664.5"
+    },
+    {
+      "id": "PW-N5",
+      "kind": "retaining",
+      "z_bot": 1667.0,
+      "z_top": 1670.2,
+      "t": 0.45,
+      "note": "secant Ø450 piles, toe 1667.0"
+    },
+    {
+      "id": "P-F1",
+      "kind": "column",
+      "z_bot": 1674.0,
+      "z_top": 1677.47,
+      "t": 0.4,
+      "note": "forecourt deck pier"
+    },
+    {
+      "id": "P-F2",
+      "kind": "column",
+      "z_bot": 1674.0,
+      "z_top": 1677.47,
+      "t": 0.4,
+      "note": "forecourt deck pier"
+    },
+    {
+      "id": "P-F3",
+      "kind": "column",
+      "z_bot": 1674.0,
+      "z_top": 1677.47,
+      "t": 0.4,
+      "note": "forecourt deck pier"
+    },
+    {
+      "id": "P-F4",
+      "kind": "column",
+      "z_bot": 1674.0,
+      "z_top": 1677.47,
+      "t": 0.4,
+      "note": "forecourt deck pier"
+    }
+  ],
+  "claims": [
+    [
+      "living clear width (note: 5.2)",
+      5.2,
+      5.19,
+      0.05
+    ],
+    [
+      "living clear depth (note: 6.5)",
+      6.5,
+      6.55,
+      0.06
+    ],
+    [
+      "garage door → lift door walk (note: 4.4 m)",
+      4.4,
+      4.4,
+      0.15
+    ],
+    [
+      "court stair risers (note: 24 × 15.1 cm)",
+      24,
+      24,
+      0
+    ],
+    [
+      "garden stair risers (note: 8 + 8)",
+      16,
+      16,
+      0
+    ],
+    [
+      "garden stair landing length (note: 2.7 m)",
+      2.7,
+      2.7,
+      0.01
+    ],
+    [
+      "lower stair foot pulled out (note: 0.62 m)",
+      0.62,
+      0.62,
+      0.01
+    ],
+    [
+      "household store clear m² (note: 6.9)",
+      6.9,
+      6.9,
+      0.05
+    ],
+    [
+      "wudu room's door to the front door (note: 2.3 m)",
+      2.3,
+      2.32,
+      0.05
+    ],
+    [
+      "pantry door west of the kitchen's opening (note: 0.4 m)",
+      0.4,
+      0.4,
+      0.01
+    ],
+    [
+      "alcove under the stair (note: 1.9 m long)",
+      1.9,
+      1.92,
+      0.03
+    ],
+    [
+      "alcove bench to the balustrade (note: 0.55 m)",
+      0.55,
+      0.55,
+      0.005
+    ],
+    [
+      "low cupboards under the stair, width (note: 0.83 m)",
+      0.83,
+      0.83,
+      0.005
+    ],
+    [
+      "low cupboards under the stair, depth (note: 2.6 m)",
+      2.6,
+      2.6,
+      0.005
+    ],
+    [
+      "wudu seat's front edge to the tap wall (note: 0.45 m)",
+      0.45,
+      0.45,
+      0.005
+    ],
+    [
+      "wudu seat's front edge to the trough (note: 0.10 m)",
+      0.1,
+      0.1,
+      0.005
+    ],
+    [
+      "wudu room's door to the guest WC's door (note: 3.5 m)",
+      3.5,
+      3.5,
+      0.05
+    ],
+    [
+      "garden stair between its walls, upper flight (note: 1.12 m)",
+      1.12,
+      1.12,
+      0.005
+    ],
+    [
+      "garden stair between its walls, lower flight (note: 0.97 m)",
+      0.97,
+      0.97,
+      0.005
+    ],
+    [
+      "porch steps between their walls (note: 0.89 m)",
+      0.89,
+      0.89,
+      0.005
+    ],
+    [
+      "guest room on the grid m² (note: 16.6)",
+      16.6,
+      16.6,
+      0.05
+    ],
+    [
+      "pantry door to kitchen opening across the hall (note: 2.2 m)",
+      2.2,
+      2.2,
+      0.01
+    ],
+    [
+      "laundry clear m² (note: about 5)",
+      5.0,
+      4.8,
+      0.5
+    ],
+    [
+      "open ground in front of the children's windows (note: 2.4 m)",
+      2.4,
+      2.42,
+      0.05
+    ],
+    [
+      "space between the guest room's beds (note: 1.1 m)",
+      1.1,
+      1.1,
+      0.01
+    ],
+    [
+      "plant room on the grid (note: 5.0 × 1.7 m)",
+      8.5,
+      8.5,
+      0.01
+    ],
+    [
+      "master balcony starts south of the north wall (note: 1.5 m)",
+      1.5,
+      1.5,
+      0.01
+    ],
+    [
+      "stools at the island (note: 3)",
+      3,
+      3,
+      0
+    ]
+  ],
+  "facades": {
+    "west (road)": 1,
+    "south": 3,
+    "east": 2,
+    "north": 2
+  },
+  "guards_m": 242.0,
+  "land": {
+    "this": {
+      "cover": 229.76000043150003,
+      "hard": 380.3903356161764,
+      "lawn": 120.47557490006211,
+      "lawns": {
+        "Upper Lawn": 28.200000000000003,
+        "Main Lawn": 92.27557490006211
+      },
+      "bank": 1.4699999999999989,
+      "wall_m2": 5.008956985468603,
+      "north_strip": 6.884815833550373,
+      "places": 104.85790605207453,
+      "paths": 14.520101580517176,
+      "stairs": 27.397327552000004,
+      "left": 100.99851065761857,
+      "rects": {
+        "Upper Lawn": [
+          2.75,
+          7.25,
+          19.9
+        ],
+        "Main Lawn": [
+          4.25,
+          7.5,
+          31.9
+        ]
+      },
+      "open_sky": 187.98022797257593,
+      "under_cover": 17.893220792532475,
+      "forecourt": 36.48193075331651,
+      "forecourt_open": 31.268904804458643
+    },
+    "prev": {
+      "cover": 229.76000043150003,
+      "hard": 393.59773561617646,
+      "lawn": 106.79354990006213,
+      "lawns": {
+        "Upper Lawn": 28.200000000000003,
+        "Bed-L": 1.994999999999999,
+        "Main Lawn": 76.59854990006212
+      },
+      "bank": 0,
+      "wall_m2": 8.145152781687163,
+      "north_strip": 6.884815833550373,
+      "places": 107.63550605207453,
+      "paths": 24.266101580517187,
+      "stairs": 25.426127552000004,
+      "left": 106.12313565761838,
+      "rects": {
+        "Upper Lawn": [
+          2.75,
+          7.25,
+          19.9
+        ],
+        "Bed-L": [
+          0.75,
+          1.75,
+          1.3
+        ],
+        "Main Lawn": [
+          3.25,
+          6.25,
+          20.3
+        ]
+      },
+      "open_sky": 174.34354245162007,
+      "under_cover": 24.83999978416533,
+      "forecourt": 36.48193075331651,
+      "forecourt_open": 32.91775898516753
+    }
+  },
+  "gross": {
+    "this": 449.9,
+    "prev": 440.4
+  },
+  "walkthroughs": [
+    {
+      "what": "Groceries: car boot → lift → kitchen island",
+      "metres": 12.6,
+      "limit": 20.0,
+      "rooms": [
+        "Garage · 2 Cars + Workbench",
+        "Core Lobby",
+        "Family Hall",
+        "Kitchen"
+      ],
+      "doors": 1,
+      "ok": true,
+      "note": "plus the lift ride; all indoors"
+    },
+    {
+      "what": "A guest: front door → living room",
+      "metres": 14.2,
+      "limit": 22.0,
+      "rooms": [
+        "Entry",
+        "Family Hall",
+        "Living"
+      ],
+      "doors": 0,
+      "ok": true,
+      "note": "crosses no private room and not the kitchen"
+    },
+    {
+      "what": "At night: boys' bed → WC",
+      "metres": 9.0,
+      "limit": 12.0,
+      "rooms": [
+        "Boys",
+        "Family Hall",
+        "Bathroom · Wc + Shower"
+      ],
+      "doors": 2,
+      "ok": true,
+      "note": ""
+    },
+    {
+      "what": "At night: girls' bed → WC",
+      "metres": 10.4,
+      "limit": 12.0,
+      "rooms": [
+        "Girls",
+        "Family Hall",
+        "Bathroom · Wc + Shower"
+      ],
+      "doors": 2,
+      "ok": true,
+      "note": ""
+    },
+    {
+      "what": "At night: master bed → own WC",
+      "metres": 4.1,
+      "limit": 8.0,
+      "rooms": [
+        "Master Bedroom",
+        "Ensuite"
+      ],
+      "doors": 1,
+      "ok": true,
+      "note": ""
+    },
+    {
+      "what": "At night: grandparents' bed → own WC",
+      "metres": 2.9,
+      "limit": 8.0,
+      "rooms": [
+        "Guest Room",
+        "Seated Ensuite"
+      ],
+      "doors": 1,
+      "ok": true,
+      "note": ""
+    },
+    {
+      "what": "Washing: laundry → drying line (lawn-up)",
+      "metres": 16.2,
+      "limit": 30.0,
+      "rooms": [
+        "Laundry",
+        "Family Hall",
+        "Garden Lounge + Tea Bar"
+      ],
+      "doors": 1,
+      "ok": true,
+      "note": "one floor, no stair and no lift"
+    },
+    {
+      "what": "Grandparents: bed → their own terrace and the grass",
+      "metres": 2.7,
+      "limit": 8.0,
+      "rooms": [
+        "Guest Room"
+      ],
+      "doors": 0,
+      "ok": true,
+      "note": "threshold 20 mm, no step"
+    },
+    {
+      "what": "Grandparents: bed → lift",
+      "metres": 6.0,
+      "limit": 10.0,
+      "rooms": [
+        "Guest Room",
+        "Lobby",
+        "Family Hall"
+      ],
+      "doors": 1,
+      "ok": true,
+      "note": ""
+    },
+    {
+      "what": "Tea at night: boys' room → tea bar",
+      "metres": 10.0,
+      "limit": 14.0,
+      "rooms": [
+        "Boys",
+        "Family Hall",
+        "Garden Lounge + Tea Bar"
+      ],
+      "doors": 1,
+      "ok": true,
+      "note": "no stair"
+    },
+    {
+      "what": "Dinner outside: kitchen island → terrace table",
+      "metres": 4.5,
+      "limit": 8.0,
+      "rooms": [
+        "Kitchen"
+      ],
+      "doors": 1,
+      "ok": true,
+      "note": ""
+    },
+    {
+      "what": "Cooking: kitchen island → pantry shelves",
+      "metres": 5.2,
+      "limit": 8.0,
+      "rooms": [
+        "Kitchen",
+        "Family Hall",
+        "Pantry"
+      ],
+      "doors": 1,
+      "ok": true,
+      "note": "across the hall"
+    },
+    {
+      "what": "Before prayer: wudu room → prayer place in the living room",
+      "metres": 16.8,
+      "limit": 20.0,
+      "rooms": [
+        "Wudu",
+        "Family Hall",
+        "Dining · 8",
+        "Living"
+      ],
+      "doors": 1,
+      "ok": true,
+      "note": "no stair"
+    },
+    {
+      "what": "A guest: front door → wudu room",
+      "metres": 4.5,
+      "limit": 8.0,
+      "rooms": [
+        "Entry",
+        "Family Hall",
+        "Wudu"
+      ],
+      "doors": 1,
+      "ok": true,
+      "note": "the guest WC is off the entry, on the way"
+    },
+    {
+      "what": "Bedding: household store → boys' room",
+      "metres": 11.2,
+      "limit": 14.0,
+      "rooms": [
+        "Household Store",
+        "Lobby",
+        "Family Hall",
+        "Boys"
+      ],
+      "doors": 2,
+      "ok": true,
+      "note": "through the lobby, not through the guest room"
+    },
+    {
+      "what": "Children from the arrival court to the main lawn",
+      "metres": 19.9,
+      "limit": 40.0,
+      "rooms": [],
+      "doors": 0,
+      "ok": true,
+      "note": "40 steps down, in the open, across no sitting place"
+    },
+    {
+      "what": "From the lounge to the main lawn",
+      "metres": 9.1,
+      "limit": 20.0,
+      "rooms": [
+        "Garden Lounge + Tea Bar"
+      ],
+      "doors": 0,
+      "ok": true,
+      "note": "16 steps down, by the porch"
+    }
+  ],
+  "prev_cut": 320.0,
+  "walls_m": {
+    "this": 91.5,
+    "prev": 93.1
+  },
+  "measures": {
+    "space_access": {
+      "deck-r": {
+        "doors": [
+          "lobby-r",
+          "office"
+        ],
+        "joins": [],
+        "house": true,
+        "road": false,
+        "kind": "deck",
+        "area": 36.7
+      },
+      "green-r": {
+        "doors": [],
+        "joins": [],
+        "house": false,
+        "road": false,
+        "kind": "green",
+        "area": 36.1
+      },
+      "roof-wc": {
+        "doors": [],
+        "joins": [],
+        "house": false,
+        "road": false,
+        "kind": "green",
+        "area": 3.4
+      },
+      "porch-r": {
+        "doors": [
+          "hall-r"
+        ],
+        "joins": [
+          "fore-deck"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "terrace",
+        "area": 4.2
+      },
+      "fore": {
+        "doors": [
+          "garage"
+        ],
+        "joins": [
+          "fore-deck"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "court",
+        "area": 17.1
+      },
+      "fore-deck": {
+        "doors": [
+          "garage"
+        ],
+        "joins": [
+          "fore",
+          "porch-r",
+          "rs-head"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "deck",
+        "area": 19.4
+      },
+      "t-south": {
+        "doors": [
+          "dining",
+          "kitchen",
+          "living"
+        ],
+        "joins": [
+          "court-w"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "terrace",
+        "area": 35.4
+      },
+      "pergola": {
+        "doors": [],
+        "joins": [],
+        "house": false,
+        "road": false,
+        "kind": "pergola",
+        "area": 8.8
+      },
+      "balc-e": {
+        "doors": [
+          "living"
+        ],
+        "joins": [],
+        "house": true,
+        "road": false,
+        "kind": "terrace",
+        "area": 11.3
+      },
+      "balc-m": {
+        "doors": [
+          "master"
+        ],
+        "joins": [],
+        "house": true,
+        "road": false,
+        "kind": "terrace",
+        "area": 8.5
+      },
+      "porch": {
+        "doors": [
+          "entry"
+        ],
+        "joins": [
+          "court-w"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "court",
+        "area": 4.2
+      },
+      "court-w": {
+        "doors": [],
+        "joins": [
+          "cs-f1",
+          "porch",
+          "rs-f2",
+          "t-south"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "court",
+        "area": 40.6
+      },
+      "rs-head": {
+        "doors": [],
+        "joins": [
+          "fore-deck",
+          "rs-f1"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "landing",
+        "area": 0.8
+      },
+      "rs-f1": {
+        "doors": [],
+        "joins": [
+          "rs-head",
+          "rs-l1"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "stair",
+        "area": 4.9
+      },
+      "rs-l1": {
+        "doors": [],
+        "joins": [
+          "rs-f1",
+          "rs-f2"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "landing",
+        "area": 3.9
+      },
+      "rs-f2": {
+        "doors": [],
+        "joins": [
+          "court-w",
+          "rs-l1"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "stair",
+        "area": 4.9
+      },
+      "loggia": {
+        "doors": [
+          "lounge"
+        ],
+        "joins": [
+          "ps-f1",
+          "t-low"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "terrace",
+        "area": 10.4
+      },
+      "t-low": {
+        "doors": [
+          "lounge"
+        ],
+        "joins": [
+          "bed-l",
+          "lawn-up",
+          "loggia"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "terrace",
+        "area": 10.1
+      },
+      "pad-g": {
+        "doors": [
+          "guest"
+        ],
+        "joins": [
+          "bed-l",
+          "lawn-up"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "paved",
+        "area": 8.5
+      },
+      "lawn-up": {
+        "doors": [],
+        "joins": [
+          "bed-l",
+          "pad-g",
+          "t-low"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "lawn",
+        "area": 28.2
+      },
+      "bed-l": {
+        "doors": [],
+        "joins": [
+          "lawn-up",
+          "pad-g",
+          "t-low"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "lawn",
+        "area": 2.0
+      },
+      "walk-s": {
+        "doors": [],
+        "joins": [
+          "cs-f3",
+          "gs-f1"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "paved",
+        "area": 2.6
+      },
+      "gs-f1": {
+        "doors": [],
+        "joins": [
+          "gs-l1",
+          "walk-s"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "stair",
+        "area": 2.8
+      },
+      "gs-l1": {
+        "doors": [],
+        "joins": [
+          "gs-f1",
+          "gs-f2",
+          "ps-f1"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "landing",
+        "area": 3.4
+      },
+      "gs-f2": {
+        "doors": [],
+        "joins": [
+          "gs-l1",
+          "lawn"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "stair",
+        "area": 2.8
+      },
+      "ps-f1": {
+        "doors": [],
+        "joins": [
+          "gs-l1",
+          "loggia"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "stair",
+        "area": 2.8
+      },
+      "lawn": {
+        "doors": [],
+        "joins": [
+          "gs-f2"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "lawn",
+        "area": 92.7
+      },
+      "cs-f1": {
+        "doors": [],
+        "joins": [
+          "court-w",
+          "cs-l1"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "stair",
+        "area": 3.0
+      },
+      "cs-l1": {
+        "doors": [],
+        "joins": [
+          "cs-f1",
+          "cs-f2"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "landing",
+        "area": 1.9
+      },
+      "cs-f2": {
+        "doors": [],
+        "joins": [
+          "cs-l1",
+          "cs-l2"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "stair",
+        "area": 3.0
+      },
+      "cs-l2": {
+        "doors": [],
+        "joins": [
+          "cs-f2",
+          "cs-f3"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "landing",
+        "area": 1.9
+      },
+      "cs-f3": {
+        "doors": [],
+        "joins": [
+          "cs-l2",
+          "walk-s"
+        ],
+        "house": true,
+        "road": true,
+        "kind": "stair",
+        "area": 3.0
+      }
+    },
+    "leftover": {
+      "total_m2": 97.0,
+      "parts": {
+        "north, beside the garage and the house": {
+          "m2": 21.0,
+          "long_m": 21.8,
+          "wide_m": 0.96
+        },
+        "north, beside the lawns": {
+          "m2": 6.3,
+          "long_m": 10.8,
+          "wide_m": 0.58
+        },
+        "south, along the stairs": {
+          "m2": 38.2,
+          "long_m": 33.2,
+          "wide_m": 1.15
+        },
+        "west, at the road": {
+          "m2": 2.9,
+          "long_m": 19.6,
+          "wide_m": 0.15
+        },
+        "east, below the garden wall": {
+          "m2": 25.1,
+          "long_m": 16.1,
+          "wide_m": 1.56
+        }
+      },
+      "share": 0.162
+    },
+    "way_in": 1.0,
+    "grass": 115.47,
+    "grass_prev": 98.65,
+    "rect": [
+      4.25,
+      7.5,
+      31.9
+    ],
+    "rect_prev": [
+      3.25,
+      6.25,
+      20.3
+    ],
+    "open_sky": 188.0,
+    "open_sky_prev": 174.3,
+    "under_cover": 17.9,
+    "forecourt": 36.5,
+    "tree_fill": [
+      0.74,
+      1.16
+    ],
+    "tree_min": 1.98,
+    "flight_clear": {
+      "rs-f1": {
+        "min": 1.34,
+        "max": 1.35,
+        "grid": 1.4,
+        "walls": [
+          "RW-W2"
+        ]
+      },
+      "rs-f2": {
+        "min": 1.4,
+        "max": 1.4,
+        "grid": 1.4,
+        "walls": []
+      },
+      "cs-f1": {
+        "min": 1.12,
+        "max": 1.27,
+        "grid": 1.27,
+        "walls": [
+          "SW-7",
+          "SW-8"
+        ]
+      },
+      "cs-f2": {
+        "min": 1.12,
+        "max": 1.27,
+        "grid": 1.27,
+        "walls": [
+          "SW-9"
+        ]
+      },
+      "cs-f3": {
+        "min": 1.27,
+        "max": 1.27,
+        "grid": 1.27,
+        "walls": []
+      },
+      "gs-f1": {
+        "min": 1.12,
+        "max": 1.27,
+        "grid": 1.27,
+        "walls": [
+          "SW-30"
+        ]
+      },
+      "gs-f2": {
+        "min": 0.97,
+        "max": 1.12,
+        "grid": 1.27,
+        "walls": [
+          "FW-16.0",
+          "SW-33",
+          "SW-34"
+        ]
+      },
+      "ps-f1": {
+        "min": 0.89,
+        "max": 0.9,
+        "grid": 1.24,
+        "walls": [
+          "FW-PSE",
+          "LW-15.4",
+          "house wall"
+        ]
+      }
+    },
+    "steps_road": 64,
+    "steps_lounge": 16,
+    "seen": {
+      "hall": 0.862,
+      "lounge_best": 0.7,
+      "lounge_worst": 0.0,
+      "points": 275
+    },
+    "w3_max": 0.6,
+    "w2": {
+      "rs-head": [
+        0.83,
+        0.83
+      ],
+      "rs-f1": [
+        0.83,
+        2.8
+      ],
+      "rs-l1": [
+        2.8,
+        2.8
+      ]
+    },
+    "w4": {
+      "rs-l1": [
+        0.65,
+        1.95
+      ],
+      "rs-f2": [
+        0.65,
+        1.39
+      ]
+    },
+    "joints": 24,
+    "rails_3d": [],
+    "drawn_across": [],
+    "joints_closed": [
+      "gs-l1 → ps-f1: 0.88 m free (0.36 of 1.24 m behind a guard, a wall or furniture)"
+    ],
+    "joint_min": 0.88,
+    "wudu_front": 2.3,
+    "wudu": {
+      "seats": 2,
+      "points": 347,
+      "share": 0.043,
+      "floor_from_mid": 0.5,
+      "floor_from_any": 0.75,
+      "mid": [
+        7.31,
+        8.3
+      ],
+      "seat_to_wall": 0.45,
+      "seat_side": 0.27
+    }
+  },
+  "winter_sun_h": {
+    "master garden door": [
+      3.42,
+      0.58
+    ],
+    "master east window": [
+      3.42,
+      1.95
+    ],
+    "grandparents garden door": [
+      3.42,
+      1.23
+    ],
+    "grandparents east window": [
+      3.42,
+      2.05
+    ]
+  }
+}

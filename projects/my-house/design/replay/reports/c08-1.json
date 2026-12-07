@@ -231,7 +231,7 @@
       "limit_source": null,
       "limit_status": null,
       "confirmed_by": null,
-      "message": "no target claims the owner's confirmation; all are agent inferences"
+      "message": "every cited owner statement is on record: stmt-068, stmt-070, stmt-071, stmt-072"
     },
     {
       "id": "site.gross_floor_area_m2",
@@ -241,11 +241,11 @@
       "measured": 525.0,
       "unit": "m²",
       "limit_min": null,
-      "limit_max": 440.0,
-      "limit_source": "stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big'",
-      "limit_status": "inference",
-      "confirmed_by": null,
-      "message": "gross_floor_area_m2 is 525 m², outside the limit of at most 440 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted the agent's proposal of a house of about 430 m²; stmt-030: C11 at 510 m² is 'a little bit too big')"
+      "limit_max": 450.0,
+      "limit_source": "stmt-072 (2026-12-07): 'b', the owner's answer to the question asked on its own: keep 440 m² (A), make it 450 m², the house the owner has accepted with the wudu room and the pantry in it (B), or another number (C)",
+      "limit_status": "preference",
+      "confirmed_by": "stmt-072",
+      "message": "gross_floor_area_m2 is 525 m², outside the limit of at most 450 m² (owner's limit, stmt-072; source: stmt-072 (2026-12-07): 'b', the owner's answer to the question asked on its own: keep 440 m² (A), make it 450 m², the house the owner has accepted with the wudu room and the pantry in it (B), or another number (C))"
     },
     {
       "id": "site.lawn_m2",
@@ -260,6 +260,20 @@
       "limit_status": "inference",
       "confirmed_by": null,
       "message": "lawn_m2 is 35.46 m², outside the limit of at least 110 m² (agent inference, not confirmed by the owner; source: stmt-031: the owner accepted a lawn of about 110-120 m²; rule 4.7 (stmt-024) asked for about 150 m² of east garden)"
+    },
+    {
+      "id": "site.building_cover_m2",
+      "code": "site_limit",
+      "status": "fail",
+      "method": "measured",
+      "measured": 296.16,
+      "unit": "m²",
+      "limit_min": null,
+      "limit_max": 230.0,
+      "limit_source": "stmt-060 (2026-12-07): the owner chose 'stay at 230 m² and only rearrange the garden' over a building on at most 200 or 180 m²; stmt-058: the building should take less of the ground",
+      "limit_status": "inference",
+      "confirmed_by": null,
+      "message": "building_cover_m2 is 296.16 m², outside the limit of at most 230 m² (agent inference, not confirmed by the owner; source: stmt-060 (2026-12-07): the owner chose 'stay at 230 m² and only rearrange the garden' over a building on at most 200 or 180 m²; stmt-058: the building should take less of the ground)"
     },
     {
       "id": "site.circulation_share",
@@ -304,20 +318,6 @@
       "message": "not checked: Quiet office: the export maps no space to a target"
     },
     {
-      "id": "space.wc-road.present",
-      "code": "space_missing",
-      "status": "not_checked",
-      "method": "not_checked",
-      "measured": null,
-      "unit": null,
-      "limit_min": null,
-      "limit_max": null,
-      "limit_source": "rule 5.5 (stmt-018): office + WC/shower; rule 6.7",
-      "limit_status": "inference",
-      "confirmed_by": null,
-      "message": "not checked: WC and shower by the office: the export maps no space to a target"
-    },
-    {
       "id": "space.plant.present",
       "code": "space_missing",
       "status": "not_checked",
@@ -354,7 +354,7 @@
       "unit": null,
       "limit_min": null,
       "limit_max": null,
-      "limit_source": "rule 1.5 (stmt-029): pantry 4-5 m²; rule 6.7",
+      "limit_source": "rule 1.5 (stmt-029): pantry 4-5 m²; rule 6.7; stmt-063 and stmt-064 (2026-12-07): the owner missed it in C14 and chose to bring it back",
       "limit_status": "inference",
       "confirmed_by": null,
       "message": "not checked: Walk-in pantry: the export maps no space to a target"
@@ -430,7 +430,7 @@
       "message": "not checked: Master dressing: the export maps no space to a target"
     },
     {
-      "id": "space.wet-cluster.present",
+      "id": "space.guest-wc.present",
       "code": "space_missing",
       "status": "not_checked",
       "method": "not_checked",
@@ -438,10 +438,24 @@
       "unit": null,
       "limit_min": null,
       "limit_max": null,
-      "limit_source": "rule 6.7 (stmt-029): the 4-part screened WC / shower / wudu / lobby cluster on the main floor",
+      "limit_source": "rule 6.9 (stmt-032): every toilet has a window to the outside; stmt-039, stmt-040: 'I think the WC is perfect there'",
       "limit_status": "inference",
       "confirmed_by": null,
-      "message": "not checked: WC, shower, wudu and lobby cluster: the export maps no space to a target"
+      "message": "not checked: Guest WC at the front door: the export maps no space to a target"
+    },
+    {
+      "id": "space.wudu.present",
+      "code": "space_missing",
+      "status": "not_checked",
+      "method": "not_checked",
+      "measured": null,
+      "unit": null,
+      "limit_min": null,
+      "limit_max": null,
+      "limit_source": "stmt-063 (2026-12-07): 'There is no wudu room ... that is important. It could be near the toilet but should be separate'; rule 6.1; rule 6.9: a room with running water has a window to the outside",
+      "limit_status": "inference",
+      "confirmed_by": null,
+      "message": "not checked: Wudu room, separate from the toilet: the export maps no space to a target"
     },
     {
       "id": "space.grandparents.present",
@@ -452,10 +466,10 @@
       "unit": null,
       "limit_min": null,
       "limit_max": null,
-      "limit_source": "stmt-031: grandparents' room about 22 m²; rule 6.7: a grandparents' suite",
+      "limit_source": "stmt-061 (2026-12-07): the owner chose a lobby off the hall with one door to the guest room and one to the store, the guest room 'stated as the 16.6 m² that can be furnished'; stmt-031: about 22 m²; stmt-049, stmt-050: it is the guest room, kept with its ensuite",
       "limit_status": "inference",
       "confirmed_by": null,
-      "message": "not checked: Grandparents' room: the export maps no space to a target"
+      "message": "not checked: Guest room (the grandparents' room): the export maps no space to a target"
     },
     {
       "id": "space.grandparents-ensuite.present",
@@ -536,7 +550,7 @@
       "unit": null,
       "limit_min": null,
       "limit_max": null,
-      "limit_source": "rule 6.7: a separate household store beside the core; rule 6.3: no stores in odd places",
+      "limit_source": "rule 6.7: a separate household store beside the core; rule 6.3: no stores in odd places; stmt-061 (2026-12-07): the room behind the lift is the household's store, reached from a lobby off the hall",
       "limit_status": "inference",
       "confirmed_by": null,
       "message": "not checked: Household store beside the core: the export maps no space to a target"
@@ -598,5 +612,5 @@
       "message": "not checked: the export maps no space to a target, so no room was compared with the targets"
     }
   ],
-  "result_line": "c08-1: 3 FAIL, 8 pass, 26 not checked. Limits: 0 confirmed by the owner, 24 agent inferences, 2 agent assumptions. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check."
+  "result_line": "c08-1: 4 FAIL, 8 pass, 26 not checked. Limits: 1 confirmed by the owner, 26 agent inferences, 2 agent assumptions. Growth: not checked (no previous study given). Rooms: not compared with the targets (the export maps none). Exploratory study: size, garden, rooms and growth only; no engineering check."
 }

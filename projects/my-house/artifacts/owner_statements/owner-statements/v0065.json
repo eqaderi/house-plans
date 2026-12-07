@@ -1,0 +1,1061 @@
+{
+  "project_id": "my-house",
+  "provenance": {
+    "created_at": "2026-12-07T13:34:43.979080Z",
+    "created_by": {
+      "display_name": null,
+      "id": "claude-code",
+      "kind": "agent",
+      "model": null,
+      "provider": null
+    },
+    "inputs": [],
+    "method": "owner_statement",
+    "notes": null,
+    "tool": "house-ai statement add",
+    "tool_version": null
+  },
+  "schema_version": "0.1.0",
+  "statements": [
+    {
+      "channel": "chat with agent:claude-code, 2026-10-17",
+      "id": "stmt-001",
+      "pending_confirmation": "UTM zone, hemisphere (N/S) and horizontal datum/EPSG are still unknown: when known, house-ai site confirm my-house --confirmer <you> --epsg <code>. UTM is in metres, so the drawing unit can be confirmed now with --units m",
+      "recorded_at": "2026-10-17T09:42:04.832302Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "horizontal_crs",
+      "words": "The survey uses UTM coordinates."
+    },
+    {
+      "channel": "chat with agent:claude-code, 2026-10-17",
+      "id": "stmt-002",
+      "pending_confirmation": "house-ai site confirm my-house --confirmer <you> --units m --elevation-units m (which sea-level datum is still unknown)",
+      "recorded_at": "2026-10-17T09:42:05.307494Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "elevation_units",
+      "words": "The elevation values are in METRES ABOVE SEA LEVEL."
+    },
+    {
+      "channel": "chat with agent:claude-code, 2026-10-17",
+      "id": "stmt-003",
+      "pending_confirmation": null,
+      "recorded_at": "2026-10-17T09:42:05.779164Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "relief",
+      "words": "The approximately 12–12.5 metre elevation difference is CORRECT."
+    },
+    {
+      "channel": "chat with agent:claude-code, 2026-10-17",
+      "id": "stmt-004",
+      "pending_confirmation": null,
+      "recorded_at": "2026-10-17T09:42:06.260605Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "slope",
+      "words": "My land is genuinely steep."
+    },
+    {
+      "channel": "chat with agent:claude-code, 2026-10-17",
+      "id": "stmt-005",
+      "pending_confirmation": null,
+      "recorded_at": "2026-10-17T09:42:06.743463Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "still_unknown",
+      "words": "UTM zone is still unknown. Horizontal datum / EPSG is still unknown. The precise vertical datum is still unknown."
+    },
+    {
+      "channel": "chat, 2026-10-20",
+      "id": "stmt-006",
+      "pending_confirmation": "Survey CRS or independent location anchor still needed; this request does not confirm site facts or approve a gate.",
+      "recorded_at": "2026-10-20T09:31:57.331390Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "codex",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "environmental_research_request",
+      "words": "for the location you can exactly find out where it is by the survey fils since it includes the coordinats, you use taht to gathere all the infor you need for that area online from sun dirction to sun light to wind climate or other things which I don't know bu yo difinetaly know"
+    },
+    {
+      "channel": "chat, 2026-10-20",
+      "id": "stmt-007",
+      "pending_confirmation": "Survey CRS or independent location anchor still needed; this request does not confirm site facts or approve a gate.",
+      "recorded_at": "2026-10-20T09:31:58.439834Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "codex",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "location_evidence_followup",
+      "words": "look closly, one of them at least shold tell you where exatly is it"
+    },
+    {
+      "channel": "chat, 2026-10-20; homeowner relaying the survey creator",
+      "id": "stmt-008",
+      "pending_confirmation": "Need the displayed coordinate labels/values or a surveyor CRS declaration to distinguish drawing X/Y/Z from latitude/longitude. No site facts confirmed by the agent.",
+      "recorded_at": "2026-10-20T10:13:53.198830Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "codex",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "surveyor_coordinate_report",
+      "words": "I just talked to the guy who created these survey files. He has some equipment. He says these are UTM. And he says that the coordinates, the geographical coordinates of all points are in those files. He says, I use GNA cad on my Android phone and it shows it to me. So they must be there. Try and find out."
+    },
+    {
+      "channel": "chat, 2026-10-20; response to coordinate-display clarification",
+      "id": "stmt-009",
+      "pending_confirmation": "Owner offered an independent map point; no map coordinates or link supplied yet. Approximate interior point supports location screening, not precise survey control or automatic CRS confirmation.",
+      "recorded_at": "2026-10-20T10:17:52.646569Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "codex",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "geographic_anchor_offer",
+      "words": "I don't have that file and I don't have that software. I don't have an Android phone, but I can give you the approximate, or I can give you a point on Google Map or somewhere where I am sure is inside the field. If I give you that, would it help you find the exact coordinates of all places or not?"
+    },
+    {
+      "channel": "chat, 2026-10-20; reply to geographical-anchor request",
+      "id": "stmt-010",
+      "pending_confirmation": "Owner-reported EPSG used for a read-only geographic preview and research; formal site confirm and gate approval remain human-only and pending.",
+      "recorded_at": "2026-10-20T12:53:13.794522Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "codex",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "horizontal_crs_owner_report",
+      "words": "this is the utm zone: EPSG:32638 — WGS 84 / UTM zone 38N"
+    },
+    {
+      "channel": "chat, 2026-10-20; answer to parcel-centre map check at 34.9692467 N, 46.3564133 E using owner-reported EPSG:32638",
+      "id": "stmt-011",
+      "pending_confirmation": "Formal human site confirmation of units, CRS, vertical datum and legal boundary; map recognition supports environmental research only",
+      "recorded_at": "2026-10-20T12:58:38.765540Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "codex",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "geographic_preview_recognition",
+      "words": "Yes, that is my field"
+    },
+    {
+      "channel": "chat, 2026-10-21",
+      "id": "stmt-012",
+      "pending_confirmation": null,
+      "recorded_at": "2026-10-21T19:45:30.602471Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "codex",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c03_redesign_feedback",
+      "words": "Go to Codex CS2 Inside Designs. You've generated a bunch of plans. Now I'm going to tell you a bunch of stuff which would probably fix some things for you, things that... I mean, don't get me wrong, these are, these are, I think, really good, really good. Problem is, first of all, as I told you, it's correct that I told you we need to use as little as much as possible from the field to have a big... to have a big what? To have a big garden. But I think it's probably not that possible. What you've created, you need to give me, you need to give me a lateral view of the field and its slope and how much do we need to excavate. Because with this, we need to excavate a lot. And I think the lower floors, as we go down, they should go more towards east. Otherwise we're going to end up with a lot of excavation, which is not really possible for us. So, starting with CS2A, I don't have really anything against the garage, but let me tell you, overall there are spaces which are lost. For example, on the lowest floor between the stairs and the parents' bedroom and the master bathroom and the entrance for the rooms, there's a fucking void. What the fuck? We shouldn't have that. And overall this is just a little bit... I don't think it's really... The problem is first, overall we don't have enough terraces. I thought in the upper floor of the house, which is below the garage, we're going to have more and more terraces, possibly in all directions. Not west, but other directions. And most of it should be on the rooftop of the floor below it. And, you know, we need a more open, open plan. And the kitchen, the kitchen must definitely have a scenery towards south at least, and it should be connected to a terrace. This is not acceptable. It should have a terrace. And you know where the sun shines is, so you gotta make sure that the sunshine is on the south and east, so you have to use it wisely. And then, yeah. So, there's a lot of little places and little hallways, which I don't honestly think is what fitting us. So you need to really review this and make sure that it's actually usable by people. Now going to CS... no, C02B, same thing happens. We have also a void in every place, and the problem is, instead of putting... the most precious place is south and east, and you've completely wasted it. And we have too many little holes in this. It looks like a puzzle to me. It's really hard to focus what the hell is going on. So yeah, try to make it better and just look at it and generate a new version, but completely changed, hundred percent changed, and make it absolutely better."
+    },
+    {
+      "channel": "chat, 2026-10-22 (Claude Code)",
+      "id": "stmt-013",
+      "pending_confirmation": "design direction only; no slot change",
+      "recorded_at": "2026-10-22T07:55:38.367378Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c03_rejection_fresh_start",
+      "words": "Just look at those motherfucking plans that I think it was Codex created. Stupid Codex. Can you look at that? It's just stupid. Nothing makes sense. Can you review them and tell me what the fuck doesn't make sense? I can answer your questions. So you're telling me Okay, not gonna fucking answer questions about the fucking maps that they created, because they are just stupid. I want you to fresh start just keep the things that it recorded as my answers. And remember, there is no digging limit. But just, you need to be reasonable about it. Previously, it created 9-meter digging plan. Now it's all above. The soil, both are absolutely stupid. So let me see what can you create. As you are going about it, you can ask me questions with options to answer."
+    },
+    {
+      "channel": "chat, 2026-10-22 (Claude Code)",
+      "id": "stmt-014",
+      "pending_confirmation": "design direction for C04; no slot change",
+      "recorded_at": "2026-10-22T10:03:44.303758Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c04_no_unnecessary_doors",
+      "words": "mkae sure we don't hav unnessecary doors or barriers in general"
+    },
+    {
+      "channel": "chat, 2026-10-24 (Claude Code)",
+      "id": "stmt-015",
+      "pending_confirmation": "design direction for C05; no slot change",
+      "recorded_at": "2026-10-24T20:36:21.200742Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c04_review_feedback",
+      "words": "I am looking at the latest and you're only plan output, which is in folder Claude. -C04-A. Now I'm going to tell you what do I think about this thing that you've generated. First of all, we're going to start from the road level. Imagine we arrive at the house with our cars. Now we want to use the lift. How do we how can we do that? There is no way unless we go outside of the garage from the main door and then enter the entrance lobby and from there we can use the lift. What the hell is WC and shower doing there? Oh, it's because we have a quiet office. Yeah, it makes sense then. Good. Now you gotta resolve that issue that I told you. When I come home with grocery, I need to be able to use the lift from the garage, so there should be an entrance and then where is the stairs? Imagine the fucking lift doesn't work. There is no electricity. The same stairs that connects the upper floor and lower floor of the house need to come up. And connect it to this road level area too. Then we're gonna go and also the workshop. I don't know. Isn't it too narrow? It's a little bit weird, but whatever. Now we come to the lower level. Okay. It looks, let me tell you, the living room, there is no cozy there is no cozy corner for people to sit down. They have to if they are in the southern part of the living room, they are going to look into the kitchen and dining room. It's just a long way and it doesn't feel good. And if they are in the middle, that's a narrow place before in front of the lift where they're not, being seen, but if they go to the north, then there is the stair hall. So this is too open. I don't think I thought we're gonna have an L-shaped living room, that would have been much better. But no, this is not like that. It's an L-shaped, but I thought the northern side should have been closed off. That's what I think. For the rest, I have nothing really to say. But that's my concern with that. Going to the lower level, the store. We have a store in the northern side. Which is a little bit too strange. But also the labels of the different places sometimes they overlap each other. It makes it really hard for me to read what is what. And the parents grandparents, they are there. Okay, we have three rooms down there. Oh, that's nice. I think it's not bad. But I have a question. So in standard design for houses like this with two levels, is it common to have imagine we are downstairs here and we want to eat something, should we go upstairs? I think it should be like that, right? We cannot store food in two places, but I don't know what's the standard procedure there. We're just asking. Anyway, nothing against this floor. Just the store there is a little bit weird. And overall, I think if we can make the stairs a bit more like they are apart of the household and they are not in a corner where you're trying to hide it, but something that is really connected and is in the core of the our house, which makes connecting the two stairs almost seamlessly, that would be pretty nice. And I would that's good. That's what I think about so I want you to fix this issues give me another version. And also try to give me options. Don't give me just one option. Try and give me like at least three different options. Which they all make sense. And try to find out the issues before I tell you and resolve them. You can ask me questions whenever you want, so that is completely okay. And one more thing, we have I think where is it? In one place, we have an image which shows the elevation of our field. And I don't know where that is. I think it should be I am trying to find it. It's like an image where it shows different elevation levels of physically, or visually in my field, with a rainbow colors. I was going to ask you if you could make another version of it, which also because our field is not just from east to west, there is an elevation difference from north to south. If you could also show that there, that would be fantastic."
+    },
+    {
+      "channel": "chat, 2026-10-24 (Claude Code)",
+      "id": "stmt-016",
+      "pending_confirmation": "design direction for C05; no slot change",
+      "recorded_at": "2026-10-24T20:36:22.261459Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c05_three_complete_designs",
+      "words": "I meant three distinct complete designs. Of the house, road level garage, then floor below it, and the floor below it, and then the garden. I hope you understood that."
+    },
+    {
+      "channel": "chat, 2026-10-24 (Claude Code)",
+      "id": "stmt-017",
+      "pending_confirmation": "design direction: all C05 options rejected; rules in design/OWNER_DESIGN_RULES.md; no slot change",
+      "recorded_at": "2026-10-24T21:39:00.369299Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c05_rejection_design_rules",
+      "words": "None of them. In all of them, the kitchen is in a fucking bad place. I told you the kitchen should have be connected to the terrace on the southern side, at least. But none of these are like that. And I don't know why these houses are narrow towards east. Checking in all of these. We have the kitchen in a bad place. And how the fuck you go to the living room, for example, in the first one, you have to go to the kitchen and then to the dining and then reach the living room. What the hell is that shit? Are you fucking crazy? In all of these three, that's the case. And it's absurd. I don't like this style at all. I want you to completely rethink this. From the deep. Now, I don't want you to generate anything, but because I don't have tokens. But I just want you to maybe write these as I don't know, rules or requests by me somewhere where you gather these kind of things. I don't like these, and I don't want you to generate any new one. Delete them, but record what I just told you in a clean, ordered way. Make sure it will never happen. Not with you, not with any other AI agent that I use to generate the house"
+    },
+    {
+      "channel": "chat, 2026-10-26 (Gemini Argon)",
+      "id": "stmt-018",
+      "pending_confirmation": "design direction for C06 (argon); no formal gate change",
+      "recorded_at": "2026-10-26T08:24:53.698173Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "gemini",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c06_argon_direction_and_answers",
+      "words": "To start generating a house plan, you can ask me questions, but first you've got to look into if there are any recorded opinions or constraints or records for me. You have to find them in the project and then create the plan. In the process of creating the plan, you can ask me questions as much as you want, and make sure that you put it in your own specific folder, your organ model. | Q1 East-West depth: (Recommended) Step the 3 levels further east to u ≈ 20 m (Road 1–11 m, Main 2–16 m, Lower 6–20 m + terrace), giving deeper east-west floors, big terraces, balanced digging, and a ~10 m flat east lawn | Q2 Main Floor layout & bedrooms: (Recommended) Keep 1 Grand Master Suite on the Main Floor (tucked on the quiet north side) + 3 bedrooms on the Lower Floor, with Central Hall -> direct entry to South Kitchen, Dining, and SE/East L-shaped Living | Q3 Road Level: Oversized Garage (~55–60 m²) with an integrated workbench/workshop bay along one side, plus indoor door straight to the central Lift + Stair Hall and Quiet Office + WC/shower | Q4 Lower Floor: (Recommended) Add a compact tea/snack bar (sink, mini-fridge, kettle counter) in the downstairs Family Room so no one has to climb stairs for water/tea/snacks at night, and tuck the Store next to the Laundry/core"
+    },
+    {
+      "channel": "chat, 2026-10-26 (Gemini Argon)",
+      "id": "stmt-019",
+      "pending_confirmation": null,
+      "recorded_at": "2026-10-26T12:28:40.351051Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "gemini",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c07_user_design_inspiration",
+      "words": "I really liked it. It looks solid. You've considered a lot of things, the lateral view, and I like it. But I have designed some of my own, and I want you to take a look at it. It's in the folder called user design inside the design folder. Take a look at it, take inspirations from them, because I know they have problems, but I crafted them myself. So go ahead, take a look at it, get inspired by it, and generate a new set of plans for me. So I think that way we're going to have the best because you're going to find the problems, resolve them in my designs, get inspired by them, and create them the powerful way that you created the other one."
+    },
+    {
+      "channel": "chat, 2026-10-26 (Gemini Argon)",
+      "id": "stmt-020",
+      "pending_confirmation": null,
+      "recorded_at": "2026-10-26T15:08:58.879519Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "gemini",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c07_rejected_must_be_heavily_inspired_by_user_designs",
+      "words": "I think you generated what you already generated in number 6. I want you to be heavily inspired by my user designs. Create a new set of plans, but you got to be heavily inspired, a lot inspired by user designs. Hell no, I don't like number 7 that you created. It's just like number 6. What the actual fuck?"
+    },
+    {
+      "channel": "chat, 2026-10-26 (Gemini Argon)",
+      "id": "stmt-021",
+      "pending_confirmation": null,
+      "recorded_at": "2026-10-26T17:56:59.422665Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "gemini",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c07_fix_proportions_entry_door_and_closet_passage",
+      "words": "Kitchen and dining are too big and living room is too small in all of them. Also, the door for the front is not clear sometimes. It goes through strange passages. To go to the parent's bedroom, you have to go through the closet sometimes. Review these three options that you've created and try to find the problems and issues in them and fix them all."
+    },
+    {
+      "channel": "chat, 2026-10-27 (Claude Code)",
+      "id": "stmt-022",
+      "pending_confirmation": null,
+      "recorded_at": "2026-10-27T18:57:49.855601Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c08_reject_c07_robotic_polish_user_designs",
+      "words": "Very well. Now, I think well, let's do this. Look at the latest plans which were generated by Gemini. I really don't like those. They just seem very robotic. Seem that they are there is no thought behind generating them. But just want you to take a look at it so that you understand what I'm talking about. And then I would like you to take a look at user designs folder. Now where it is actually inside, let me tell you, so let me just find it first and I can tell you where the hell it is. It is you need to go into the project data. Oh no, not project data. You need to go into projects. My house designs, and then you see my user designed I've designed some myself and they are in user design folder. There are two of them. And look at Argon06. Which is the latest which was generated by Argon, but I told you I really don't like Argon. C07, they seem very robotic, unfinished, childish. So take a look at the user designed, and also just look at Argon to understand what I'm talking about. But be inspired by user designed find its problems, its issues, and give me a polished version with 3 options, the plans, which matches our field. It's slope from east to west, from north to south. Consider everything | Remember, we want this design to be just like a seasoned architect would design them. They should be feeling behind them, thought behind them. They should not feel robotic and they should be suitable for family to be used every room, every area should be standard. We don't want big unnecessarily. We don't want small, which is not good. We want this has to be comfortable, standard."
+    },
+    {
+      "channel": "chat, 2026-10-27 (Claude Code)",
+      "id": "stmt-023",
+      "pending_confirmation": null,
+      "recorded_at": "2026-10-27T19:26:55.303214Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c08_too_big_no_east_garden",
+      "words": "It's beautiful. I like the overall structure. It's more appealing, but there is a big problem. It is too big. It's basically going outside the boundaries of our field. Our field is 600 meters. This is 2 freaking much. There is no place for a garden on the eastern side. Down the hill, therefore, none of them are acceptable."
+    },
+    {
+      "channel": "chat, 2026-10-27 (Claude Code, multiple-choice answers)",
+      "id": "stmt-024",
+      "pending_confirmation": null,
+      "recorded_at": "2026-10-27T19:38:56.150138Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c09_size_levers",
+      "words": "East garden: ~150 m² (Recommended) [lower floor ends at u≈18 m]. What gives: Living ~34 m², not 42+; Dining joins living. Not chosen: one downstairs lounge; study/play + office smaller. Digging: Keep cut ≤ ~4.5 m (Recommended)."
+    },
+    {
+      "channel": "chat, 2026-10-28 (Claude Code)",
+      "id": "stmt-025",
+      "pending_confirmation": null,
+      "recorded_at": "2026-10-27T23:33:41.039701Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "options_comparison_view",
+      "words": "I need you to create something in the HTML or wherever, where I can compare them. Because currently it's hard for me to understand what's the difference between these three. The tube generated, so add a comparison there where I can clearly see what is different in each one. | and make sure you record this somewhere so in the future when they produce plans with AI agent, this page will be there, or this section, or this way of seeing the difference. I don't know how you're going to do it, but I should be able to see what's the difference."
+    },
+    {
+      "channel": "chat, 2026-11-18 (Claude Code)",
+      "id": "stmt-026",
+      "pending_confirmation": "design direction for C10; no slot change",
+      "recorded_at": "2026-11-18T09:05:22.795911Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c10_one_best_design_3d_field",
+      "words": "Look at the outputs that we have inside the design folder, inside my house, inside projects. I need you to make one design now with the Fable model, which we're using, and I need you to give me your best. Make sure you present it in a very clear, understandable way. Also, we need, somehow, the 3D layout of the field and how the house sits on top of it, because we have elevation from west to east and also from north to south or south to north. I'm not sure. We need to see that clearly, and you need to consider that."
+    },
+    {
+      "channel": "chat, 2026-11-22 (Claude Code)",
+      "id": "stmt-027",
+      "pending_confirmation": "design direction for C11; no slot change",
+      "recorded_at": "2026-11-21T23:38:51.586571Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c10_structure_access_expert_review",
+      "words": "Now, I'm looking at the final  plan that you've created, which is called C10. First of all, the whole building, make sure each story is on top of the other one and it actually supports it or it's physically possible. You need to make sure that from a civil engineering point of view, things are possible and absolutely or severely hard things and just make things not possible. For example, the garage, you should see what is under it. Garage stays on top of what? Also the main floor stays on top of what? These are very important. And then on the western side of the arrival court, which is the southern of the forest court, why don't you excavate that? Why don't you move the stairs which connect those two areas to the far west and attach it to the road and excavate all that area to add it to the arrival court to make it bigger? And the stairs that you've created from arrival court on the southern side to connect to the play lawn or garden terrace, that is too steep and you don't have enough steps to put or to connect those there. You can excavate there. There is no problem. So make sure that the stairs are very easy to use. Connections are all possible and nothing is hard. Overall, I need you to fan out as much reviewer agents as you can to review this whole plan from all aspects that a house should be considered from the layout, orientation, position. I don't know ease of access, ease of movement, anything which we should do which is not there, stories, everything. I don't remember, but you should act like someone with 50 years of experience of building houses and you should know every single aspect of a house that needs to be reviewed and you should fan out an agent to specifically do that. And then gather all the inputs back and then we're going to generate a new plan with all the corrections. You understand?"
+    },
+    {
+      "channel": "chat, 2026-11-22 (Claude Code)",
+      "id": "stmt-028",
+      "pending_confirmation": "corrects rule 6.7 laundry size; program pi-laundry target 6 m2 stands",
+      "recorded_at": "2026-11-21T23:58:13.204458Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "laundry_size",
+      "words": "if I asked for : rule 6.7 asks for a ~12–14 m² laundry plus a separate store. it is bulllshit, that is toooo big for laudnry"
+    },
+    {
+      "channel": "chat, 2026-11-22 (Claude Code)",
+      "id": "stmt-029",
+      "pending_confirmation": "applied to OWNER_DESIGN_RULES.md: 1.4, 1.5, 2.4, 2.6, 3.x, 4.2, 4.3, 4.8, 6.7 per agent recommendations 1A-8A + 2.4 clarification",
+      "recorded_at": "2026-11-22T00:02:31.054717Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "rules_review_accept_all",
+      "words": "I accept all your recommendations in one last thing is that you need to gather all those information and all those review results that came out, put them somewhere nice and good and give me a prompt to generate a new plan based on what we found out and decided in this session. And then after it finishes, it needs to fan out reviewers agents to make sure that it fulfilled what we really asked it for. So basically I need you to put the file somewhere and give me a prompt"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code)",
+      "id": "stmt-030",
+      "pending_confirmation": "design direction for C12; size and garden targets still to be chosen by the owner; no slot change",
+      "recorded_at": "2026-12-05T11:35:43.202038Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c11_feedback_quality_too_big_small_garden",
+      "words": "I love this latest output. You've created. It's much better than the rest, but there are a few problems with it. I'm just going to give you the biggest ones, but I want you to do three things. First of all, how can we increase the quality of the plans so that they are logical? There's nothing wrong with it or any problem that is happening. And also, like just to increase the quality of the plan from an architectural point of view. And second of all, I want you to, this is a little bit too big. I mean, we have left nothing. We have 600 meter of the field, but we have a small garden or outside or I don't know how do you call it, a garden or whatever, but something which is not part of the building. That is limited. I don't know how can we increase that. And the third one, actually, well the third one is after you've done these, then we can generate a new, a new plan, right?"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to the agent's three decisions: (1) house about 430 m2 with a lawn of about 110-120 m2, (2) master and grandparents' rooms about 22 m2 each, children's rooms stay 4.3 x 4.8 m, (3) a small terrace and an upper lawn reached without steps at the lounge level, then the main lawn below; plus five quality steps (size limits first, garden first, daily-life walk-throughs, an editor review that only removes, usable outdoor spaces)",
+      "id": "stmt-031",
+      "pending_confirmation": "design direction for C12; no slot change",
+      "recorded_at": "2026-12-05T11:42:59.065271Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c12_go_with_recommendations",
+      "words": "go with your recommendations"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code)",
+      "id": "stmt-032",
+      "pending_confirmation": "design direction for C13; new rule in design/OWNER_DESIGN_RULES.md; no slot change",
+      "recorded_at": "2026-12-05T13:06:23.979588Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c13_toilets_need_outside_windows",
+      "words": "having toilets with no windows to outside is not accptable at all, make this as a hard rule and try to fix it in a new plan"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to C13 decision 1 (A: keep the laundry as its own room and accept the smaller lower-floor store; B: washing machine and dryer in the family wash room), followed by a question about the water tanks",
+      "id": "stmt-033",
+      "pending_confirmation": "design direction for C13/C14; no slot change",
+      "recorded_at": "2026-12-05T13:44:44.996776Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c13_decision_1_store",
+      "words": "a, why water tanks are there even? is that normal and standard?"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to the agent's question whether the water main is cut at times or weak",
+      "id": "stmt-034",
+      "pending_confirmation": "new rule 6.10 in design/OWNER_DESIGN_RULES.md; whether a tank is needed is still unknown (water-main reliability, F4); no slot change",
+      "recorded_at": "2026-12-05T13:47:21.149628Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "water_tank_must_be_maintainable",
+      "words": "we can use a water tank but somewhere where we can fix it, swap it, maintain it. not sure if these are required, what is the standard for this in today world?"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to the agent's choice A (no tank, space reserved) / B (one tank behind the laundry) / C (two tanks under the stair)",
+      "id": "stmt-035",
+      "pending_confirmation": "added to rule 6.10 in design/OWNER_DESIGN_RULES.md; whether a tank is needed is still unknown (F4); no slot change",
+      "recorded_at": "2026-12-05T13:49:53.387836Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "water_tank_at_garage_level",
+      "words": "I think if we have a water tank it should be in garage level"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to C13 decision 1 of 7, the family WC's window over the court stair (A: accept it, frosted glass, opening inwards at the top, bars outside; B: not acceptable, the WC then needs part of the children's south front or the loggia)",
+      "id": "stmt-036",
+      "pending_confirmation": "design direction for C13; no slot change",
+      "recorded_at": "2026-12-05T13:54:21.626548Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c13_decision_family_wc_window",
+      "words": "a"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to C13 decision 2 of 7, the grandparents' ensuite (A: keep it on the east wall with its window to their own terrace, bedroom 20 m2 on the grid, beds 1.5 m apart; B: ensuite in the north-east corner with its window to the upper lawn, the bedroom loses its east window and the beds go back to 1.15 m)",
+      "id": "stmt-037",
+      "pending_confirmation": "design direction for C13; no slot change",
+      "recorded_at": "2026-12-05T13:55:49.794817Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c13_decision_grandparents_ensuite",
+      "words": "a"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); said while being asked C13 decision 3 of 7 (the guest WC beside the front door), which was not answered",
+      "id": "stmt-038",
+      "pending_confirmation": "rule 6.9 in design/OWNER_DESIGN_RULES.md extended to showers; no slot change",
+      "recorded_at": "2026-12-05T13:58:00.868289Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "showers_need_outside_windows",
+      "words": "make sure the showers also have window on lower we have on upper we don't appearanly"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to C13 decision 1 of 5, the WC + shower beside the front door (A: accept it; B: no shower on the main floor outside the master suite; C: a separate shower room on the south front in place of about 1.2 m of the kitchen)",
+      "id": "stmt-039",
+      "pending_confirmation": "design direction for C13; note under rule 6.9 in design/OWNER_DESIGN_RULES.md; no slot change",
+      "recorded_at": "2026-12-05T14:30:02.189256Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c13_main_floor_shower_north_or_south",
+      "words": "I accept the entry thing. Front door is also okay although it's okay. I think there's no way around it but for the shower it's a little bit weird. Can we move it to the north and maybe have a window there? If not possible maybe then, I think, C/C is good: just a separate shower room on the south front. | By the way you can always combine shower and toilet but I think on the upper floor maybe not. Not sure if it cleared anything for you."
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); dictated review of the C13 main floor and lower floor, pasted as one message; the speech-to-text wrote 'wall place' and 'mudroom place' for the wudu place, 'vaults' for valves and 'the left' for the lift (agent's reading)",
+      "id": "stmt-040",
+      "pending_confirmation": "design direction for C13's fix round; rules 5.3, 6.7 and 6.9 in design/OWNER_DESIGN_RULES.md; no slot change",
+      "recorded_at": "2026-12-05T14:56:36.374733Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c13_owner_review_main_and_lower_floor",
+      "words": "Ok okay, hopefully you're ready for my review. I'm gonna tell you now. First of all, from what I see here on, let me just go to the main floor. On the main floor which is the one below the garage. Okay, I think the door that connects the dining to the kitchen should be closer to the wall. Should be close to the wall on the southern side. Then the stairs. We need to make the stairs beautiful to look at. So somehow a little bit more open stairs. And if it's possible logically and engineeringly and from a civil engineering point of view, we need to have a window for our stairs. Then I am not sure how wide is our shower there. It seems too narrow. I hope it's good. But inside the shower we probably need a half wall to protect so that the water from splitting out. And we maybe need something to sit on so a bench made of the same wall to sit under the shower. And yeah, that's good. Basically, I think it's, yeah, it's long but it's a little bit too thin. I don't think you have thought about those things, the placement of the vaults and you know, valves, not vaults, or faucets and shower and everything. Also the wall place doesn't have a window. I don't know why didn't you put a window on the northern side? Is it not possible from an engineering point of view or what? I think the WC is perfect there. And there's also another possibility. We could, we could potentially, potentially delete the shower in the main floor because right now we have a master bedroom which has a shower, right? And I don't know why does it need to have another shower in that floor? Because on the floor below it we already have another shower, right? So I think you probably can remove that shower altogether. We can have a WC and we can have the lobby and mudroom place. Not the lobby necessarily, but we just need a wudu place. Could have the lobby, could not have lobby. I don't care about that. But two showers on the same floor, I don't think we need that. It's a little bit too much, okay? We probably don't need that. So yeah, I think that is good. And I don't know why the east balcony and master balcony are not connected. Is there a reason for that? And what else? I think, I think it's good. Just make sure the left is not bigger than it needs to be. That's also something we need to consider. The rest looks good on this floor. I'm gonna go to the other one. The other one when I'm looking at it, so where is it? Where is it? I don't know where that is. Okay, I found it. Here, here it is. Here it is. Here it is. I'm looking at it. I'm looking at it. Let me just tell you. Okay, okay, okay, it's nice. So if I want to say something about this, first of all, the stair. Stair I think it looks good. Yeah, not bad. The only thing I would want to repeat is that let's make sure the stair looks good and it's not something which is not really important because it is important. Stairs are important. They should, we should, if we could, if we could, I'm not saying we have to. But if you could have a chandelier, if you could have windows there, that would be very nice. On the lower, on that floor, okay. Well, WC and shower, they're too tight. They're too tight and I don't think that's good. They need to be bigger. Washroom has no window. That is not good. It needs to have a window. You know what? Every place with water running, it needs to have a window outside. Yeah. Okay. And then you have the grandparents. Grandparents, not sure. Well, that's okay, but I'm just not sure that we probably, that room is probably going to be used for something else. But anyways. And if it's going to be for used for something else, you could remove the en suite. But we maybe can develop two versions, one like this, one having the room for other purposes. The rest looks nice, but as I told you, I don't like the WC and shower. They're too thin. At least seem like it. Maybe I'm wrong. If you just give me the dimensions, I could tell you better. Yeah, I think overall it looks nice. It looks good. And I like the rest"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to C13 decision 1 of 7, the laundry has a tap and no window (A: leave the laundry where it is, with a fan to the outside; B: washing machine and dryer in the family bathroom, the laundry room becomes a store; C: find it an outside wall, not drawn)",
+      "id": "stmt-041",
+      "pending_confirmation": "note under rule 6.9 in design/OWNER_DESIGN_RULES.md; no slot change",
+      "recorded_at": "2026-12-05T16:06:17.726869Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c13_decision_laundry_window",
+      "words": "a"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to C13 decision 1 of 6, the size of the house (A: accept 465 m2; B: take one of three cuts); the owner asked questions instead of choosing",
+      "id": "stmt-042",
+      "pending_confirmation": "design direction; which rooms go is not decided yet; no slot change",
+      "recorded_at": "2026-12-05T16:13:54.574058Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c13_too_many_small_rooms_make_it_smaller",
+      "words": "Honestly I'd like to make it even smaller because some things are just too big or too many. We have a lot of small rooms here and there, which I don't think we really need. The wudu place in the lobby is just taking too much space, isn't it? How much is it?\n\nI asked you to give me the dimensions of the things that you created but you haven't. It's 5.5 m plus 3, it's a little bit or maybe, I don't know, maybe it's not that big.\n\nAlso the lift seems to be very big. I don't really know, the way I'm looking at this, bro. That's all I'm gonna say: just too many rooms. Do you think all these toilets and bathrooms and pantries and laundries and all of these are needed for this house? Isn't maintaining them a nightmare?"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to the agent's question 'Which of 1, 2 and 3 should I take out and redraw?' (1: the wudu room and its lobby, with a seat and a low tap in the family bathroom and the master ensuite instead; 2: the pantry, replaced by tall cupboards near the kitchen; 3: the road-level WC + shower). Agent's reading: all three",
+      "id": "stmt-043",
+      "pending_confirmation": "design direction for C13's fix round; notes under rules 1.5, 5.5, 6.1 and 6.7 in design/OWNER_DESIGN_RULES.md; the reading 'all three' is the agent's and is put to the owner with the redrawn plan; no slot change",
+      "recorded_at": "2026-12-05T16:23:05.309884Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c13_take_out_small_rooms",
+      "words": "yes"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to C13 decision 1 of 6, the size of the house (A: accept 446 m2; B: take one or more of three cuts: office and plant room at road level, a 40 m2 garage without the workbench bay, a living room 4.4 m wide)",
+      "id": "stmt-044",
+      "pending_confirmation": "replaces the ~430 m2 target of stmt-031 for C13; note under rule 4.7 in design/OWNER_DESIGN_RULES.md; no slot change",
+      "recorded_at": "2026-12-05T19:43:55.446065Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c13_accept_size_446",
+      "words": "a"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to C13 decision 1 of 5, the lawn and the garden walls (A: keep the three garden walls, faced in the stone of the house base, lawn 105 m2; B: a soft grass bank on the east instead of the east wall, lawn about 78 m2)",
+      "id": "stmt-045",
+      "pending_confirmation": "note under rule 4.12 in design/OWNER_DESIGN_RULES.md; whether walls of about 2 m may stand 0.5 m and 1.4 m from the boundaries is still unknown; no slot change",
+      "recorded_at": "2026-12-05T19:49:22.773167Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c13_keep_garden_walls",
+      "words": "a"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to C13 decision 1 of 4, winter morning sun in the two north bedrooms (A: keep the 1.4 m step-back of the north-east corner, rooms about 22 and 20 m2 on the grid, garden doors 0.6 h and 1.2 h of sun on 21 December; B: a 0.7 m step-back, garden doors about 2 h or more, house about 7 m2 bigger, lawn about 4 m2 smaller)",
+      "id": "stmt-046",
+      "pending_confirmation": "note under rule 4.1 in design/OWNER_DESIGN_RULES.md; no slot change",
+      "recorded_at": "2026-12-05T19:55:49.933410Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c13_keep_recess_winter_sun",
+      "words": "a"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to C13 decision 1 of 3, the size of the lift (A: keep the stretcher-sized lift, car about 1.1 x 2.1 m, shaft 1.80 x 2.64 m; B: a wheelchair-and-helper lift, car about 1.1 x 1.4 m, shaft about 1.80 x 1.90 m, about 1.5 m2 per floor to the master ensuite and the grandparents' dressing room)",
+      "id": "stmt-047",
+      "pending_confirmation": "note under rule 5.4 in design/OWNER_DESIGN_RULES.md; car sizes are typical figures, a supplier confirms; no slot change",
+      "recorded_at": "2026-12-05T19:58:52.726972Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c13_keep_stretcher_lift",
+      "words": "a"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to C13 decision 1 of 2, joining the east balcony and the master balcony (A: leave them apart; B: join them with a 0.95 m walkway and a gate at the master's end, about 2 m2 more deck and 2 m2 less planted ground)",
+      "id": "stmt-048",
+      "pending_confirmation": "note under rule 4.3 in design/OWNER_DESIGN_RULES.md; no slot change",
+      "recorded_at": "2026-12-05T20:02:06.988252Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c13_balconies_stay_apart",
+      "words": "a"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to the agent's question what the grandparents' room would be used for (guest room, study, playroom, prayer or gathering room) and whether a second version should be drawn now",
+      "id": "stmt-049",
+      "pending_confirmation": "note under rule 6.12 in design/OWNER_DESIGN_RULES.md; whether to draw a second version is still open; no slot change",
+      "recorded_at": "2026-12-05T20:08:23.563395Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "grandparents_room_future_use",
+      "words": "By that I meant probably we never get a grandparent living with us so it could be a guest room, could be a place of culture with books or whatever, or a playroom. All this is possible."
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to the agent's choice for the grandparents' room (A: keep it as drawn with its ensuite, rename it 'Guest room', and note on the plan that it can become a library or playroom with furniture only; B: draw a second version without the ensuite)",
+      "id": "stmt-050",
+      "pending_confirmation": "rule 6.12 in design/OWNER_DESIGN_RULES.md; no second version is drawn; no slot change",
+      "recorded_at": "2026-12-05T20:10:17.489765Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "grandparents_room_becomes_guest_room",
+      "words": "a"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to C13 older decision 1 of 5, privacy along the garden walk past the children's windows (A: translucent glass from the sill to 1.75 m on the children's windows and a lockable gate at the head of the court stair; B: leave it as it is, curtains or blinds when needed)",
+      "id": "stmt-051",
+      "pending_confirmation": "note under rule 4.8 in design/OWNER_DESIGN_RULES.md; no slot change",
+      "recorded_at": "2026-12-05T20:46:31.415837Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "garden_walk_privacy_leave_as_is",
+      "words": "b"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to C13 older decision 2 of 4, the main floor's family hall, 10.4 m long inside, 19.3 m2 (A: accept it as it is; B: it feels too long, say what bothers you)",
+      "id": "stmt-052",
+      "pending_confirmation": "note under rule 2.2 in design/OWNER_DESIGN_RULES.md; no slot change",
+      "recorded_at": "2026-12-05T20:51:57.545104Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "main_hall_accepted",
+      "words": "accepted"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to C13 older decision 3 of 4, the plant room on the road level's south front (A: leave it where it is; B: move it off the south front, the road level gets longer or it takes part of the garage)",
+      "id": "stmt-053",
+      "pending_confirmation": "note under rule 4.1 in design/OWNER_DESIGN_RULES.md; no slot change",
+      "recorded_at": "2026-12-05T20:56:10.576512Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "plant_room_stays_south",
+      "words": "a"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); sent while the agent was recording the plant-room answer; replaces stmt-047 (keep the stretcher-sized lift)",
+      "id": "stmt-054",
+      "pending_confirmation": "rule 5.4 note in design/OWNER_DESIGN_RULES.md; agent's reading of 'standard': a home lift for a wheelchair and one helper, car about 1.1 x 1.4 m, 630 kg (EN 81-70 type 2), supplier to confirm; no slot change",
+      "recorded_at": "2026-12-05T20:58:52.633644Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "lift_standard_size",
+      "words": "consider the lift seems too big, should be standard"
+    },
+    {
+      "channel": "chat, 2026-12-05 (Claude Code); answer to C13 older decision 4 of 4, the walls that hold back the hill (A: ask a structural engineer after the boreholes and keep the plans as drawn; B: separate them from the house's frame now in the drawings)",
+      "id": "stmt-055",
+      "pending_confirmation": "design direction for C13; to be engineered after boreholes; no slot change",
+      "recorded_at": "2026-12-05T21:03:34.682689Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "separate_earth_retaining_walls_now",
+      "words": "b"
+    },
+    {
+      "channel": "chat, 2026-12-06",
+      "id": "stmt-056",
+      "pending_confirmation": null,
+      "recorded_at": "2026-12-06T20:43:46.445975Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c13_review_2_bigger_lawn_3d_stairs",
+      "words": "I think I like this latest version, C13. The problem is most of this is just buildings and we haven't got anything. Much has not remained for outside activities. I think we need a bigger lawn, right? It should be bigger. I don't know.\n\nFirst why didn't you push it all the way down to the eastern edge? If we could move the house somehow a little bit towards the west so that we could have more lawn on the eastern side, that would have been better.\n\nI think the 3D view needs a rehaul because it's really hard to see what's going on. For example the open road level, I can see, but when I go to main road level, there are a lot of beams and bars, which really block my sight. That is bad. That is even worse when you go to the lower floor. The main floor is bad but the lower floor is just worse. I think we just overall need to increase the quality of the 3D render.\n\nAbout the layout, main floor: there's a huge wasted space under the garage. Are you aware of that? Anyway I want you to make the lawns bigger so probably that would be solved anyways. I think I love the kitchen and the toilet is also in a good place.\n\nTell me really, how many people can be inside the lift? Can you draw them actually there? Can you pay more attention to the stairs, the 3D render of them, how they go down, how they come up, and all the calculations should make sense there?\n\nI don't know why the South Terrace and East Balcony are not connected together. Is there a reason for that? If we go to the lower floor, the stairs are just somewhere very hard to find and it seems like it's very dark and it's in the back there. I don't really think it's narrow. Seems narrow, I'm not sure about it.\n\nAbout the toilet on the lower floor, the place where we have the bathroom, do we have a shower there and also a toilet there or what? Hopefully we have that. This is it but I want you also to just make your own review. Make sure that we end up in a much, much better version this time."
+    },
+    {
+      "channel": "chat, 2026-12-06 (Claude Code); sent while the agent was drawing C14; 'treaty' is the dictation's word, read by the agent as '3D'",
+      "id": "stmt-057",
+      "pending_confirmation": null,
+      "recorded_at": "2026-12-06T21:04:33.146172Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c14_quality_of_plans_logic_and_3d",
+      "words": "Remember you need to significantly increase the quality of the plans and the logic being used there. You got to have a reason for everything that is actually taken care of from all sides. The most important thing: you need to move the excellence and quality of the 3D imaging that you create to the highest level, the bleeding edge of technology of today, but it should be fast and it should be good. Don't forget those things. The quality of the treaty should be increased."
+    },
+    {
+      "channel": "chat, 2026-12-06 (Claude Code); the owner's review of C14 while its independent review was running; to be used for C15 when the owner says go ahead",
+      "id": "stmt-058",
+      "pending_confirmation": null,
+      "recorded_at": "2026-12-06T21:35:14.545155Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c14_review_outdoor_area_lift_comfort_pergola_loggia",
+      "words": "I might not have chosen or chose the best words. By lawn I don't mean just the lawn (the grass). I just meant the outdoor area. We need more outdoor area. On the field I mean more places to plant trees for kids to play.\n\nI'm just saying the house building is taking so much of this 600 m. If we could make that take less on the actual ground, then we would leave more for outdoor activities, for trees, for (I don't know) things which usually people have outside their house, inside their field. That's what I mean.\n\nIf I review this I want you to tell me: is the lift really comfortable for 3 people to be there with these dimensions or for 4 people to go up and down comfortably? I want to have a small lift but I don't want to have an enormous lift, which is just a waste of money and space for this house.\n\nThere is a thing you've created, which is called... I'm not sure what it's called. I'm going to find it right now. You just give me a little bit more. Let me see that for you. Just a sec. You call it Perloga or something like that, which Perlogia? I don't know what you call it. Is it going to be connected to the loggia? If it is I don't see it in the 3D render. I see a wall between that outside area with the tables and the loggia, and between the loggia and garden terrace. There are walls in the 3D model. If they are supposed to be connected I don't see them. Those are the 2, 3 things that I wanted to tell you. But just record these. We're going to probably create a new version after this one, version 15, because the context here is too big. Just take this as a review and when I say, \"go ahead and create a new one,\" you should already know these ones, right?"
+    },
+    {
+      "channel": "chat, 2026-12-07 (Claude Code); the owner's second review of C14, after walking through its 3D model; pasted as a numbered list in three blocks, joined here with the list marks written as numbers and no word changed; to be used for C15 when the owner says go ahead",
+      "id": "stmt-059",
+      "pending_confirmation": "notes in design/OWNER_DESIGN_RULES.md under rules 4.3, 4.7, 4.10, 4.11 and 7.5; C14 decision 4 (the balcony round the corner) answered: not needed; no slot change",
+      "recorded_at": "2026-12-07T13:17:48.082445Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c14_review_3d_walk_outdoor_routes_walls_views",
+      "words": "Here's what I see also on the latest generated 3D map.\n\n1. Let's start from the road level. You want to come down the stairs from outside. There is glass in front of the stairs. I should be able to walk down there but I don't know why it is blocked.\n\n2. Why the porch and force court? Some of the porch, I don't know if it's a porch or what. I think it's a wooden floor in front of the garage and the entrance. Part of it goes to the garage on the southern side, the southern garage, and I don't know the reason for that.\n\n3. The stairs we come down: why is there a big wall that blocks the view down the hill on the stairs? When someone comes down, on his left side he would see a wall, and I don't think that we really need that. We could just use a simpler thing with regular things that people use. We don't need a wall there. Those stairs probably don't need any walls on the eastern side or northern side.\n- Eastern side for the first half of the stairs, which comes from north to south: there is a wall, which you don't need.\n- The other one, which goes from west to east: there is a wall on the northern side of that, which I don't think we need either.\n\n4. When we go down those stairs, we go to a place, which I don't know what it's called, Garden Walk here, but you go somewhere. If you want to go to the upper lawn or just continue, on the lower floor it's blocked. In the 3D at least, I see it as blocked so I don't know how people can traverse through that. Make sure that people from outside can access the main lawn but I see it now blocked. Where there is the desk and the chairs outside on the lower floor besides the boys' room, or is it the girls' room? It's blocked. They cannot traverse there. I don't know why.\n\n5. I told you that I want to have bigger outdoors, not necessarily just a lawn. It could be pavement or whatever. I just said maybe if you can move the house a little bit more towards the west, that would be better but I don't know. How possible is that? The rest, I think, looks nice and looks cool. I really don't think that we really need to connect the southern balcony and the eastern balcony on the main floor, completed together.\n\nThat narrow passage above the loggia, is it the loggia? What? I don't really know why we did that. The main lawn, why didn't you move it? I guess I gave you an explicit command not to move it, to move it 1 m, to be 1 m away from the eastern side, which is fine if that's the reason.\n\n6. For the rest I think everything looks at least good from what I can see. Now for the 3D render, when I looked at the main floor, it's fine. Lower floor, stairs, and lift, that's fine. Bare field: it's a little bit hard to understand what's going on with the bare field but still it's good. What stands on what is really a mess. I do not understand it and I cannot understand what is going on here. If you could make that better.\n\nAlso digging and filling: you just need to show the field. There are too many bars, too many poles, and too many walls that really don't let me see what's going on in fillings and diggings because that is very important.\n\n7. Overall if there are other things you think, just use your power, logic power, to improve our next generation."
+    },
+    {
+      "channel": "chat, 2026-12-07 (Claude Code); answer to C14 decision 1, asked as the brief for C15: how much ground may the building take (A: at most 200 m2, the east wall about 2.5 m west, the east garden about 30 m2 bigger, no room lost but the south row of rooms shorter and one bedroom suite moved up to road level; B: at most 180 m2, the east wall about 4 m west, about 50 m2 of rooms out of the house or the master bedroom at road level; C: stay at 230 m2 and only rearrange the garden: the lawn stair to the south side, the balcony corner taken back, a direct way to the lawn, about 14 to 17 m2 more usable ground, every room where it is; all figures the agent's estimates, not drawn; the agent recommended A)",
+      "id": "stmt-060",
+      "pending_confirmation": "note under rule 4.7 in design/OWNER_DESIGN_RULES.md; a building_cover_m2 line in design/targets.yaml when C15 starts; no slot change",
+      "recorded_at": "2026-12-07T13:24:13.715887Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c15_building_stays_on_230_m2_garden_rearranged",
+      "words": "c"
+    },
+    {
+      "channel": "chat, 2026-12-07 (Claude Code); answer to C14 decision 2, the guest room's dressing room (6.9 m2 behind the lift, no outside wall, entered only through the guest room) and the guest room's size (20 m2 on the grid, rule about 22) (A: keep both; B: move the wall between them 0.25 m, guest room 21 m2; C: take the wall out, one guest room of 28 m2; D: the guest room's entrance corner becomes a small lobby off the hall with one door to the guest room and one to the store, so the family reaches the store without entering the bedroom, and the guest room is stated as the 16.6 m2 that can be furnished; the agent recommended D and named its cost: the guest room reads as 16.6 m2, well under 22)",
+      "id": "stmt-061",
+      "pending_confirmation": "notes under rules 6.8 and 6.12 in design/OWNER_DESIGN_RULES.md; the guest room's and the store's lines in design/targets.yaml when C15 starts; no slot change",
+      "recorded_at": "2026-12-07T13:26:04.172290Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c15_guest_room_lobby_and_household_store",
+      "words": "d"
+    },
+    {
+      "channel": "chat, 2026-12-07 (Claude Code); answer to C14 decision 3, the lift's size (A: keep the 1.10 x 1.40 m car, comfortable for three, close for four, a wheelchair with a helper; B: one size smaller, about 1.00 x 1.25 m, comfortable for three, tight for four, a wheelchair alone, about 0.6 m2 less shaft on each floor; all sizes typical figures, a supplier confirms; the agent recommended A)",
+      "id": "stmt-062",
+      "pending_confirmation": "note under rule 5.4 in design/OWNER_DESIGN_RULES.md; no slot change",
+      "recorded_at": "2026-12-07T13:27:50.292750Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "c15_lift_keeps_1_10_by_1_40_car",
+      "words": "a"
+    },
+    {
+      "channel": "chat, 2026-12-07 (Claude Code); answer to the agent's question whether the owner's 'yes' of stmt-043 meant all three rooms out (the wudu room with its lobby, the walk-in pantry, the road-level WC and shower); 'walking pantry' is the dictation's word, read by the agent as 'walk-in pantry'",
+      "id": "stmt-063",
+      "pending_confirmation": "notes under rules 6.1 and 6.13 in design/OWNER_DESIGN_RULES.md; a wudu line in design/targets.yaml when C15 starts; whether the pantry and the road-level WC come back is still open; no slot change",
+      "recorded_at": "2026-12-07T13:32:36.893822Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "wudu_room_on_main_floor_is_needed",
+      "words": "Actually there's a problem on the main floor. There is no wudu room. I don't know why we don't have a wudu room there because that is important. It could be near the toilet but should be separate because we're going to say Bismillah there. And I don't see a walking pantry. Are you looking at the C14 version or what?"
+    },
+    {
+      "channel": "chat, 2026-12-07 (Claude Code); answer to the agent's question about the walk-in pantry, which C13 and C14 leave out (A: leave it out, tall larder cupboards with about two thirds of the pantry's shelf room; B: bring it back, 4 to 5 m2, beside the wudu room under the garage, across the hall from the kitchen, about 5 m2 more floor and a little digging, no more ground cover, the house then about 450 m2 against the 'about 430' target; the agent recommended B)",
+      "id": "stmt-064",
+      "pending_confirmation": "notes under rules 1.5 and 6.13 in design/OWNER_DESIGN_RULES.md; the pantry's line in design/targets.yaml required again when C15 starts; no slot change",
+      "recorded_at": "2026-12-07T13:33:44.919984Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "walk_in_pantry_comes_back",
+      "words": "b"
+    },
+    {
+      "channel": "chat, 2026-12-07 (Claude Code); answer to the agent's question about the WC and shower at road level, beside the office, which C13 and C14 leave out (A: leave it out, the nearest WC is the guest WC one floor down by the stair or the lift; B: bring back a WC only, about 1.5 m2, on the south wall with a window; C: bring back the WC with a shower, drawn wider than its old 1.2 m; the agent recommended A)",
+      "id": "stmt-065",
+      "pending_confirmation": "note under rules 5.5 and 6.13 in design/OWNER_DESIGN_RULES.md; the wc-road line in design/targets.yaml stays not required, now on the owner's word; no slot change",
+      "recorded_at": "2026-12-07T13:34:43.978557Z",
+      "recorded_by": {
+        "display_name": null,
+        "id": "claude-code",
+        "kind": "agent",
+        "model": null,
+        "provider": null
+      },
+      "stated_by": "owner",
+      "subject": "road_level_wc_stays_out",
+      "words": "a"
+    }
+  ]
+}

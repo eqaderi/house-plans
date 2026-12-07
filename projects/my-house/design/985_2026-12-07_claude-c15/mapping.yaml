@@ -1,0 +1,24 @@
+# Which target of ../targets.yaml each room and outdoor surface of C15 answers to (design-study skill, step 4).
+# Written by C15's author; the export auditor checks it against the drawings.
+garage: garage
+office: office
+plant: plant
+kitchen: kitchen
+pantry: pantry
+wudu: wudu
+dining: dining
+living: living
+master: master
+ens: master-ensuite
+dress: master-dressing
+wc-m: guest-wc
+guest: grandparents
+gens: grandparents-ensuite
+boys: boys
+girls: girls
+lounge: lounge
+laundry: laundry
+gwalk: household-store
+lav: bathroom-lower
+court-w: arrival-court
+t-south: terrace-south

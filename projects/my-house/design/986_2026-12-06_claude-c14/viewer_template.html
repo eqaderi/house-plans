@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My House C14 · 3D model of the field and the house</title>
+<style>
+html,body{margin:0;height:100%;background:#eef1f2;font:14px/1.4 Helvetica,Arial,sans-serif;color:#1d2f3a;overflow:hidden}
+#wrap{position:relative;width:100%;height:100%;background:#f3f2ee}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;text-align:center;font-size:11px;font-weight:600;
+  background:rgba(255,255,255,.82);border-radius:3px;padding:1px 5px;color:#1d2f3a;line-height:1.25}
+.lb i{display:block;font-style:normal;font-weight:400;font-size:10px;color:#4c5b66}
+.lb.lvl{font-size:13px;background:#22343f;color:#fff}.lb.lvl i{color:#d5dde2}
+.lb.small{font-size:9.5px;font-weight:500;padding:0 3px}
+.lb.terr{background:rgba(255,248,232,.9);color:#5b4a2c}
+.lb.h{background:#b4472f;color:#fff}.lb.h i{color:#fff;font-size:11px;font-weight:700}
+.lb.s{background:#111;color:#fff;font-size:12.5px}.lb.s i{color:#e6e6e6}
+.lb.c{background:none;color:#5a4526;font-weight:500;font-size:10px}
+.lb.dig{background:#a5512b;color:#fff}.lb.dig i{color:#fff}
+.lb.fill{background:#4f7a3a;color:#fff}.lb.fill i{color:#fff}
+.lb.st{background:#fff;border:1px solid #1f6f6a;color:#14403d}.lb.st i{color:#3d5a58}
+.lb.room{box-shadow:0 0 0 1px rgba(29,47,58,.12)}
+.bar{position:absolute;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#modes{left:12px;top:12px;right:12px}
+#views{left:12px;top:86px;max-width:170px;flex-direction:column;align-items:stretch}
+button{font:600 13px Helvetica,Arial,sans-serif;border:1px solid #b9c3c9;background:rgba(255,255,255,.92);color:#1d2f3a;
+  border-radius:6px;padding:7px 11px;cursor:pointer}
+button:hover{border-color:#1f6f6a}
+button.on{background:#1f6f6a;border-color:#1f6f6a;color:#fff}
+#views button{font-weight:500;font-size:12px;padding:5px 9px;text-align:left}
+#views b{font-size:11px;letter-spacing:.6px;color:#5c6a73;margin-top:6px}
+#views label{font-size:12px;background:rgba(255,255,255,.85);border-radius:6px;padding:4px 8px;cursor:pointer}
+#cap{position:absolute;left:12px;right:120px;bottom:10px;background:rgba(255,255,255,.9);border-radius:8px;padding:7px 12px;max-width:640px;font-size:13px}
+#cap b{display:block;font-size:14px}
+#cap small{color:#5c6a73}
+#compass{position:absolute;right:18px;bottom:18px;width:86px;height:86px;border-radius:50%;background:rgba(255,255,255,.88);border:1px solid #b9c3c9}
+#compass svg{width:100%;height:100%}
+#scale{position:absolute;right:16px;top:54px;width:118px;background:rgba(255,255,255,.9);border-radius:8px;padding:8px 10px;font-size:11px;display:none}
+#scale div{width:18px;height:150px;float:left;margin-right:8px;border:1px solid #888;
+  background:linear-gradient(#b2182b,#ef6b2d,#f6c63c,#b9e04b,#3fd08f,#28b6d8,#3b62d8)}
+#scale span{display:block;height:25px}
+body.shot .bar, body.shot #cap{display:none}
+body.shot #compass{right:12px;bottom:12px}
+#err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:40px;text-align:center}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="c"></canvas>
+  <div id="labels"></div>
+  <div class="bar" id="modes"></div>
+  <div class="bar" id="views"></div>
+  <div id="scale"><div></div><span>1678 m, road</span><span>1676</span><span>1674</span><span>1672</span><span>1670</span><span>1668</span><span>1665 m, lowest</span></div>
+  <div id="cap"><b id="capt"></b><span id="capd"></span><br><small>Drag to turn · scroll or pinch to zoom · right-drag, Shift + drag or two fingers to move · true scale, nothing exaggerated</small></div>
+  <div id="compass"><svg viewBox="-50 -50 100 100"><g id="needle"><path d="M0,-36 L9,8 L0,2 L-9,8 Z" fill="#b4472f"/><text y="-38" text-anchor="middle" font-size="13" font-weight="700" fill="#b4472f">N</text></g>
+    <text y="46" text-anchor="middle" font-size="8" fill="#5c6a73">grid north</text></svg></div>
+  <div id="err">This 3D view needs WebGL 2, which this browser does not offer or has switched off. The still pictures on the main page show the same model.</div>
+</div>
+<script>
+const M = /*MODEL*/;
+document.title = 'My House ' + (M.code || '') + ' · 3D model of the field and the house';
+const BASE = ['road', 'parcel', 'earth'];
+// What a visitor sees outside the house: garden, trees, people, site and garden walls, foundations in the falling ground.
+// The structure (beams, columns, piles) is group 'struct': only the structure and digging views show it.
+const SITE = ['garden', 'trees', 'people', 'sitewall', 'found'];
+const closed = k => ['shell-' + k, 'terr-' + k, 'base-' + k, 'cols-' + k];
+const well = k => ['shellw-' + k, 'terr-' + k, 'base-' + k, 'cols-' + k];   // closed, with the stair well open in its roof
+const open = k => ['plan-' + k, 'terr-' + k, 'base-' + k, 'colcut-' + k, 'st-' + k + '-up', 'st-' + k + '-dn'];
+const MODES = {
+  house: {name: 'The house on the hill', view: 'se',
+    show: [...BASE, ...SITE, 'fin', ...closed('road'), ...closed('main'), ...closed('lower')],
+    labels: ['shell-road', 'shell-main', 'shell-lower', 'garden', 'heights'],
+    text: 'Three floors step down the hill from the road (left, top) to the garden (right, bottom). Each floor sits further east than the one above, and its roof is the terrace of the floor above.'},
+  road: {name: 'Open: road level', view: 'floor', focus: 'road',
+    show: [...BASE, ...SITE, 'fin', ...open('road'), ...well('main'), ...closed('lower')],
+    labels: ['plan-road', 'terr-road'],
+    text: 'Road level with its roof taken off: garage for two cars, front door and entrance hall, stair and lift, office, and the roof terrace. In the stair you look down the two flights to the main floor.'},
+  main: {name: 'Open: main floor', view: 'floor', focus: 'main',
+    show: [...BASE, ...SITE, 'fin', ...open('main'), ...well('lower')],
+    labels: ['plan-main', 'terr-main'],
+    text: 'Main floor with the road level taken off, and nothing above it drawn: kitchen, dining and living along the south and east with their terraces, the master suite on the north-east. The brown ground on the left is the hill under the garage, left as it is. The stair: the flight going up is cut off at the red line; the flights going down are whole.'},
+  lower: {name: 'Open: lower floor', view: 'floor', focus: 'lower',
+    show: [...BASE, ...SITE, 'fin', ...open('lower')],
+    labels: ['plan-lower', 'terr-lower', 'garden'],
+    text: 'Lower floor with everything above taken off: the bedrooms and the lounge on the south and east, bathroom, laundry and stores against the hill, and the garden beyond. The stair climbs north from the hall and is cut off at the red line.'},
+  stair: {name: 'Stair and lift', view: 'core',
+    show: ['core'], lines: ['core'],
+    labels: ['core'],
+    text: 'The stair and the lift alone, through all three floors (the floors are the see-through plates). From each floor the east flight climbs north to a half-landing against the north wall; from there the west flight climbs south and arrives on the next floor. The lift car is drawn at the main floor with people standing in it.'},
+  field: {name: 'The bare field', view: 'se', colour: true,
+    show: [...BASE, 'nat', 'contours', 'slopes', 'ghost'],
+    labels: ['heights', 'slopes', 'contours'],
+    text: 'Your field as surveyed, coloured by height. It falls steeply from the road to the east, and more gently from north to south, so the lowest corner is the south-east. The thin frame is where the house will stand.'},
+  structure: {name: 'What stands on what', view: 'se',
+    show: [...BASE, 'fin', 'struct', 'ghost', 'plan-lower', 'terr-lower', 'base-lower'],
+    labels: ['earthwork'],
+    text: 'The floors above the lower floor lifted off: the columns and beams (dark), the walls that hold the ground and the foundation walls under the suspended slabs, with their real heights. The thin frame is the house.'},
+  dig: {name: 'Digging and filling', view: 'high',
+    show: [...BASE, 'fin', 'ghost', 'natlid', 'struct'],
+    labels: ['earthwork'],
+    text: 'The house lifted off. Brown floors are dug into the hill; the flat grey, beige and green areas are built up behind walls. The see-through yellow skin is the natural ground before any work, and the thin frame is the house.'},
+};
+const VIEWS = {
+  se: {name: 'From the south-east', yaw: 48, pitch: 24, dist: 66},
+  high: {name: 'From above, south-east', yaw: 30, pitch: 50, dist: 58},
+  floor: {name: 'Close on the open floor', yaw: 24, pitch: 56, dist: 46},
+  south: {name: 'From the south: the west → east fall', yaw: 0, pitch: 5, dist: 60},
+  east: {name: 'From the east: the north → south fall', yaw: 90, pitch: 7, dist: 56},
+  road: {name: 'From the road', yaw: 238, pitch: 10, dist: 27, target: [2, 14.6, 7]},
+  top: {name: 'Straight down', yaw: 0, pitch: 89.5, dist: 66},
+  core: {name: 'The stair, from the south-west', yaw: 318, pitch: 17, dist: 27, target: M.core || [9, 9.5, 5]},
+  core2: {name: 'The stair, from the north-west', yaw: 228, pitch: 16, dist: 27, target: M.core || [9, 9.5, 5]},
+  stairtop: {name: 'Close on the stair and lift', yaw: 16, pitch: 52, dist: 17, core: true},
+};
+const TARGET0 = [10.5, 6.4, 9.2];
+const args = Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+
+// ================================================================ renderer (WebGL 2, one file, nothing loaded)
+// A sun with soft shadows (4096 px depth map, redrawn only when the mode changes), sky light, ambient occlusion from the
+// depth picture, filmic tone mapping with sRGB output, supersampling plus FXAA, and a pattern for each surface.
+const canvas = document.getElementById('c');
+const gl = canvas.getContext('webgl2', {antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
+if (!gl) document.getElementById('err').style.display = 'flex';
+const SHOT = /(^|[#&])shot=1/.test(location.hash);
+const SUN = (() => { const v = [.40, .80, .45], l = Math.hypot(...v); return v.map(x => x / l); })();
+const NEAR = 1.5, FAR = 420, FOV = 30 * Math.PI / 180;
+const MAT = {'': 0, timber: 1, tile: 2, paving: 3, grass: 4, plaster: 5, concrete: 6, stone: 7, glass: 8, window: 9, ground: 10, earth: 11,
+  asphalt: 12, leaf: 13, metal: 14, deck: 15, plate: 16};
+
+const VS = `#version 300 es
+layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec4 c;layout(location=3) in float m;
+uniform mat4 mvp;uniform mat4 lmvp;out vec4 col;out vec3 nor;out vec3 wp;out vec3 lp;flat out int mat;
+void main(){gl_Position=mvp*vec4(p,1.);col=c;nor=n;wp=p;vec4 q=lmvp*vec4(p+n*.05,1.);lp=q.xyz*.5+.5;mat=int(m+.5);}`;
+const FS = `#version 300 es
+precision highp float;precision highp sampler2DShadow;
+in vec4 col;in vec3 nor;in vec3 wp;in vec3 lp;flat in int mat;
+uniform float lit;uniform float alpha;uniform float shade;uniform vec3 sun;uniform vec3 eye;uniform sampler2DShadow sm;uniform float texel;uniform float uAmb;uniform float uSun;uniform float uExp;
+out vec4 o;
+float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){return .55*vn(p)+.30*vn(p*2.7+3.1)+.15*vn(p*7.3+9.7);}
+// joint lines of a grid of unit cells: thin, smoothed to the pixel, and faded out when the cells get too small to draw
+float joints(vec2 q,float w){vec2 fw=fwidth(q);vec2 d=abs(fract(q-.5)-.5);vec2 l=1.-smoothstep(vec2(w),vec2(w)+fw*1.3,d);
+  return max(l.x,l.y)*clamp(1.4-max(fw.x,fw.y)*3.5,0.,1.);}
+float keep(vec2 q){vec2 fw=fwidth(q);return clamp(1.6-max(fw.x,fw.y)*2.5,0.,1.);}
+vec3 skyc(vec3 d){return mix(vec3(.50,.56,.62),mix(vec3(.84,.89,.94),vec3(.34,.54,.86),clamp(d.y*1.4,0.,1.)),smoothstep(-.35,.1,d.y));}
+float shadow(){if(lp.x<0.||lp.x>1.||lp.y<0.||lp.y>1.||lp.z>1.)return 1.;float s=0.;
+  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)s+=texture(sm,vec3(lp.xy+vec2(float(i),float(j))*texel*1.6,lp.z-.0005));
+  return s/9.;}
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+void main(){
+  if(lit<.5){o=vec4(col.rgb,col.a*alpha);return;}
+  vec3 N=normalize(nor);if(!gl_FrontFacing)N=-N;
+  vec3 V=normalize(eye-wp);
+  vec3 a=pow(col.rgb,vec3(2.2));
+  float spec=0.,gloss=30.,top=step(.7,N.y);
+  vec2 xz=wp.xz;vec2 wall=vec2(wp.x+wp.z,wp.y);
+  if(mat==1){ // timber boards, 12 cm wide, with butt joints
+    vec2 q=vec2(xz.x/1.6,xz.y/.12);float row=floor(q.y);q.x+=h2(vec2(row,7.))*3.;
+    float k=keep(q.yy);a*=mix(1.,.90+.18*h2(vec2(floor(q.x),row)),k*top);a*=1.-.05*k*top*vn(vec2(xz.x*5.,xz.y*90.));
+    a*=1.-.38*top*joints(q,.012);spec=.10*top;gloss=40.;
+  }else if(mat==2){ // tiles 60 x 60 cm
+    vec2 q=xz/.6;a*=mix(1.,.95+.09*h2(floor(q)),keep(q)*top);a*=1.-.30*top*joints(q,.008);spec=.22*top;gloss=60.;
+  }else if(mat==3){ // paving slabs 80 x 40 cm, half bond
+    vec2 q=vec2(xz.x/.8,xz.y/.4);q.x+=.5*mod(floor(q.y),2.);a*=mix(1.,.90+.18*h2(floor(q)),keep(q)*top);
+    a*=1.-.07*vn(xz*9.);a*=1.-.35*top*joints(q,.014);
+  }else if(mat==4){ // grass
+    float g=fbm(xz*.9);float f=vn(xz*14.);a*=.74+.42*g+.12*f*keep(xz*14.);a=mix(a,a*vec3(1.10,1.04,.72),.35*vn(xz*.35+11.));
+  }else if(mat==5){ // plaster
+    a*=.965+.07*vn(wall*6.+xz*6.);
+  }else if(mat==6){ // concrete
+    a*=.93+.12*fbm(wall*2.2+xz*2.2);a*=1.-.04*vn(xz*40.)*keep(xz*40.);
+  }else if(mat==7){ // stone, coursed
+    vec2 q=mix(vec2(wall.x/.5,wall.y/.25),vec2(xz.x/.5,xz.y/.3),top);q.x+=.5*mod(floor(q.y),2.);
+    a*=mix(1.,.82+.32*h2(floor(q)),keep(q));a*=1.-.10*vn(wall*11.);a*=1.-.30*joints(q,.03);
+  }else if(mat==10||mat==11){ // natural ground, cut earth
+    a*=.86+.26*fbm(xz*.7+wp.y*.9);a*=1.-.06*vn(xz*12.)*keep(xz*12.);
+  }else if(mat==12){ // asphalt
+    a*=.90+.16*vn(xz*30.)*keep(xz*30.)+.06*fbm(xz*.6);
+  }else if(mat==13){ // leaves
+    a*=.80+.40*vn(wp.xz*4.+wp.y*5.);
+  }else if(mat==14){spec=.35;gloss=70.; // metal, car paint
+  }else if(mat==15){ // timber decking, 14 cm boards with open joints
+    vec2 q=vec2(xz.x/.14,xz.y/2.4);a*=mix(1.,.90+.18*h2(vec2(floor(q.x),3.)),keep(q.xx)*top);a*=1.-.45*top*joints(vec2(q.x,.5),.03);
+  }
+  float d=max(dot(N,sun),0.);
+  float sh=d>0.?mix(1.,shadow(),shade):1.;
+  vec3 amb=mix(vec3(.30,.27,.24),vec3(.50,.60,.78),.5+.5*N.y)*uAmb;
+  vec3 sunc=vec3(1.,.93,.80)*uSun;
+  vec3 H=normalize(V+sun);
+  vec3 fill=vec3(.80,.86,1.)*.38*max(dot(N,normalize(vec3(-.55,.30,-.62))),0.);   // sky light from the side the sun does not reach
+  vec3 L=a*(amb+fill+sunc*d*sh)+sunc*sh*spec*pow(max(dot(N,H),0.),gloss);
+  float al=col.a*alpha;
+  if(mat==8||mat==9){ // glass: it reflects the sky more the flatter you look at it
+    float f=.06+.94*pow(1.-abs(dot(N,V)),4.);vec3 R=reflect(-V,N);vec3 sk=pow(skyc(R),vec3(2.2))*1.6;
+    float sp=pow(max(dot(R,sun),0.),180.)*6.*sh;
+    if(mat==8){L=mix(a*.55*(amb+sunc*d*sh*.4),sk,f)+sunc*sp;al=clamp(mix(col.a,.92,f)+sp,0.,1.)*alpha;}
+    else L=mix(vec3(.012,.035,.06),sk,.14+.86*f)+sunc*sp;
+  }
+  if(mat==16){o=vec4(col.rgb,al);return;}
+  o=vec4(pow(aces(L*uExp),vec3(1./2.2)),al);}`;
+const DVS = `#version 300 es
+layout(location=0) in vec3 p;uniform mat4 lmvp;void main(){gl_Position=lmvp*vec4(p,1.);}`;
+const DFS = `#version 300 es
+precision highp float;void main(){}`;
+const QVS = `#version 300 es
+out vec2 uv;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}`;
+const SKYFS = `#version 300 es
+precision highp float;in vec2 uv;out vec4 o;void main(){float t=uv.y;vec3 c=mix(vec3(.965,.957,.935),vec3(.80,.865,.925),smoothstep(.25,1.,t));
+  c=mix(c,vec3(.955,.95,.93),smoothstep(.45,0.,t));o=vec4(c,1.);}`;
+// ambient occlusion from the depth picture: how much of the half-sphere over each point is hidden by what stands near it
+const AOFS = `#version 300 es
+precision highp float;in vec2 uv;out vec4 o;uniform sampler2D dt;uniform vec2 proj;uniform vec2 nf;uniform float radius;
+float lz(float d){return 2.*nf.x*nf.y/(nf.y+nf.x-(d*2.-1.)*(nf.y-nf.x));}
+vec3 P(vec2 q){float z=lz(texture(dt,q).r);return vec3((q*2.-1.)*proj*z,-z);}
+void main(){float d=texture(dt,uv).r;if(d>=1.){o=vec4(1.);return;}
+  vec2 px=1./vec2(textureSize(dt,0));vec3 p=P(uv);
+  vec3 r=P(uv+vec2(px.x,0.))-p,l=p-P(uv-vec2(px.x,0.)),u=P(uv+vec2(0.,px.y))-p,b=p-P(uv-vec2(0.,px.y));
+  vec3 dx=abs(r.z)<abs(l.z)?r:l,dy=abs(u.z)<abs(b.z)?u:b;vec3 n=normalize(cross(dx,dy));if(n.z<0.)n=-n;
+  float z=-p.z,rad=radius/(z*proj.y)*.5;
+  float ang=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  float s=0.;const int N=14;
+  for(int i=0;i<N;i++){float t=(float(i)+.5)/float(N);float a=ang+t*6.2832*3.7;
+    vec2 q=uv+vec2(cos(a)*proj.y/proj.x,sin(a))*rad*sqrt(t);
+    vec3 v=P(q)-p;float vv=dot(v,v);s+=max(0.,dot(v,n)-.012*z-.02)/(vv+.004)*smoothstep(radius*radius*2.2,radius*radius*.8,vv);}
+  o=vec4(vec3(clamp(1.-s*radius*1.55/float(N),0.,1.)),1.);}`;
+const BLURFS = `#version 300 es
+precision highp float;in vec2 uv;out vec4 o;uniform sampler2D at;uniform sampler2D dt;uniform vec2 nf;
+float lz(float d){return 2.*nf.x*nf.y/(nf.y+nf.x-(d*2.-1.)*(nf.y-nf.x));}
+void main(){vec2 px=1./vec2(textureSize(at,0));float z0=lz(texture(dt,uv).r);float s=0.,w=0.;
+  for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){vec2 q=uv+vec2(float(i),float(j))*px;float z=lz(texture(dt,q).r);
+    float k=1./(1.+abs(z-z0)*18./z0*8.);s+=texture(at,q).r*k;w+=k;}
+  o=vec4(vec3(s/w),1.);}`;
+// the last pass: smooth the stair-step edges (FXAA), then darken by the ambient occlusion
+const POSTFS = `#version 300 es
+precision highp float;in vec2 uv;out vec4 o;uniform sampler2D ct;uniform sampler2D at;uniform float aoK;
+float luma(vec3 c){return dot(c,vec3(.299,.587,.114));}
+void main(){vec2 px=1./vec2(textureSize(ct,0));
+  vec3 m=texture(ct,uv).rgb;
+  float nw=luma(texture(ct,uv+vec2(-1.,-1.)*px).rgb),ne=luma(texture(ct,uv+vec2(1.,-1.)*px).rgb),
+        sw=luma(texture(ct,uv+vec2(-1.,1.)*px).rgb),se=luma(texture(ct,uv+vec2(1.,1.)*px).rgb),lm=luma(m);
+  float mn=min(lm,min(min(nw,ne),min(sw,se))),mx=max(lm,max(max(nw,ne),max(sw,se)));
+  vec2 dir=vec2(-((nw+ne)-(sw+se)),(nw+sw)-(ne+se));
+  float red=max((nw+ne+sw+se)*.03125,.0078125);float rc=1./(min(abs(dir.x),abs(dir.y))+red);
+  dir=clamp(dir*rc,-8.,8.)*px;
+  vec3 A=.5*(texture(ct,uv+dir*(1./3.-.5)).rgb+texture(ct,uv+dir*(2./3.-.5)).rgb);
+  vec3 B=A*.5+.25*(texture(ct,uv+dir*-.5).rgb+texture(ct,uv+dir*.5).rgb);
+  float lb=luma(B);vec3 c=(lb<mn||lb>mx)?A:B;
+  float ao=texture(at,uv).r;ao=mix(1.,ao,aoK);
+  c*=mix(vec3(.80,.84,.92)*ao,vec3(1.),ao);   // occluded corners go a little cool, like sky light
+  o=vec4(c,1.);}`;
+
+function program(vs, fs) { const pr = gl.createProgram();
+  for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); gl.attachShader(pr, s); }
+  gl.linkProgram(pr); const u = {}, n = gl.getProgramParameter(pr, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const a = gl.getActiveUniform(pr, i); u[a.name] = gl.getUniformLocation(pr, a.name); }
+  return {pr, u}; }
+let P = {}, SM = 4096, shadowFb = null, shadowTex = null, quadVao = null;
+const fb = {w: 0, h: 0};
+function tex(w, h, internal, format, type, filter) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, internal, w, h, 0, format, type, null);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
+function target(colour, depth) { const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+  if (colour) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, colour, 0);
+  if (depth) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, depth, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); return f; }
+if (gl) {
+  P = {scene: program(VS, FS), depth: program(DVS, DFS), sky: program(QVS, SKYFS), ao: program(QVS, AOFS), blur: program(QVS, BLURFS), post: program(QVS, POSTFS)};
+  SM = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+  shadowTex = tex(SM, SM, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL);
+  shadowFb = target(null, shadowTex); gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFb); gl.drawBuffers([gl.NONE]); gl.readBuffer(gl.NONE); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  quadVao = gl.createVertexArray();
+}
+function sizeTargets(w, h) { if (fb.w === w && fb.h === h) return;
+  for (const k of ['ct', 'dt', 'at', 'bt']) if (fb[k]) gl.deleteTexture(fb[k]);
+  for (const k of ['scene', 'ao', 'blur']) if (fb[k]) gl.deleteFramebuffer(fb[k]);
+  const hw = Math.max(1, w >> 1), hh = Math.max(1, h >> 1);
+  fb.w = w; fb.h = h; fb.hw = hw; fb.hh = hh;
+  fb.ct = tex(w, h, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.LINEAR);
+  fb.dt = tex(w, h, gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.NEAREST);
+  fb.at = tex(hw, hh, gl.R8, gl.RED, gl.UNSIGNED_BYTE, gl.LINEAR); fb.bt = tex(hw, hh, gl.R8, gl.RED, gl.UNSIGNED_BYTE, gl.LINEAR);
+  fb.scene = target(fb.ct, fb.dt); fb.ao = target(fb.at, null); fb.blur = target(fb.bt, null); }
+
+function ramp(stops, t) {
+  t = Math.min(1, Math.max(0, t)) * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(t)), f = t - i;
+  return stops[i].map((a, k) => a + (stops[i + 1][k] - a) * f);
+}
+const RAINBOW = [[.23,.38,.85],[.16,.71,.85],[.25,.82,.56],[.73,.88,.29],[.96,.78,.24],[.94,.42,.18],[.70,.09,.17]];
+const EARTHY = [[.60,.64,.42],[.66,.68,.46],[.72,.71,.50],[.76,.73,.54]];
+function terrainColour(y, rainbow) {
+  const t = (y + M.z0 - M.zrange[0]) / (M.zrange[1] - M.zrange[0]);
+  return ramp(rainbow ? RAINBOW : EARTHY, t);
+}
+// ---- geometry: every group becomes one buffer of solid triangles, one of see-through triangles and one of lines
+function vbo(data, loc, size, type, norm) { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, size, type, !!norm, 0, 0); return b; }
+function merge(batches, isLine) {
+  let nv = 0; for (const b of batches) nv += b.p.length / 3;
+  if (!nv) return null;
+  const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), col = new Uint8Array(nv * 4), alt = new Uint8Array(nv * 4), mat = new Uint8Array(nv);
+  let o = 0, hasTerrain = false;
+  for (const b of batches) { const src = b.p, n = src.length / 3, terrain = b.c === 'terrain', m = terrain ? MAT.ground : (MAT[b.m || ''] || 0);
+    if (terrain) hasTerrain = true;
+    for (let i = 0; i < n; i++) { const k = (o + i) * 3; pos[k] = src[i * 3] / 100; pos[k + 1] = src[i * 3 + 1] / 100; pos[k + 2] = src[i * 3 + 2] / 100;
+      const c = terrain ? terrainColour(pos[k + 1], false) : b.c, c2 = terrain ? terrainColour(pos[k + 1], true) : b.c, q = (o + i) * 4;
+      col[q] = c[0] * 255; col[q + 1] = c[1] * 255; col[q + 2] = c[2] * 255; col[q + 3] = (c.length > 3 ? c[3] : 1) * 255;
+      alt[q] = c2[0] * 255; alt[q + 1] = c2[1] * 255; alt[q + 2] = c2[2] * 255; alt[q + 3] = col[q + 3]; mat[o + i] = m; }
+    if (!isLine) for (let i = 0; i < n; i += 3) { const a = (o + i) * 3, ux = pos[a + 3] - pos[a], uy = pos[a + 4] - pos[a + 1], uz = pos[a + 5] - pos[a + 2];
+      const vx = pos[a + 6] - pos[a], vy = pos[a + 7] - pos[a + 1], vz = pos[a + 8] - pos[a + 2];
+      const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz) || 1;
+      for (let k = 0; k < 3; k++) { nor[a + k * 3] = nx / l; nor[a + k * 3 + 1] = ny / l; nor[a + k * 3 + 2] = nz / l; } }
+    o += n; }
+  const make = colours => { const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    vbo(pos, 0, 3, gl.FLOAT); if (!isLine) { vbo(nor, 1, 3, gl.FLOAT); vbo(mat, 3, 1, gl.UNSIGNED_BYTE); }
+    vbo(colours, 2, 4, gl.UNSIGNED_BYTE, true); gl.bindVertexArray(null); return vao; };
+  return {n: nv, vao: make(col), alt: hasTerrain ? make(alt) : null};
+}
+const G = {};  // group -> {solid, clear, lines}
+if (gl) {
+  const by = {};
+  const slot = g => by[g] || (by[g] = {solid: [], clear: [], lines: []});
+  for (const b of M.tris) slot(b.g)[(b.c !== 'terrain' && b.c.length > 3 && b.c[3] < 1) ? 'clear' : 'solid'].push(b);
+  for (const b of M.lines) slot(b.g).lines.push(b);
+  for (const g in by) G[g] = {solid: merge(by[g].solid, false), clear: merge(by[g].clear, false), lines: merge(by[g].lines, true)};
+}
+
+// ---- camera: `cam` is what is drawn, `want` is where it is going; every frame cam glides towards want
+const cam = {yaw: 48, pitch: 24, dist: 62, target: TARGET0.slice()};
+const want = {yaw: 48, pitch: 24, dist: 62, target: TARGET0.slice()};
+let glide = 14;   // 1/s: fast while the hand moves the view, slower for the moves between views
+function mul(a, b) { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + j] * b[i * 4 + k]; o[i * 4 + j] = s; } return o; }
+function persp(fov, asp, n, f) { const t = 1 / Math.tan(fov / 2), o = new Float32Array(16); o[0] = t / asp; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f); return o; }
+function ortho(s, n, f) { const o = new Float32Array(16); o[0] = 1 / s; o[5] = 1 / s; o[10] = -2 / (f - n); o[14] = -(f + n) / (f - n); o[15] = 1; return o; }
+function eyeOf(c) { const y = c.yaw * Math.PI / 180, p = c.pitch * Math.PI / 180;
+  return [c.target[0] + c.dist * Math.cos(p) * Math.sin(y), c.target[1] + c.dist * Math.sin(p), c.target[2] + c.dist * Math.cos(p) * Math.cos(y)]; }
+function frame(e, t) { let f = [t[0] - e[0], t[1] - e[1], t[2] - e[2]]; const fl = Math.hypot(...f); f = f.map(x => x / fl);
+  let r = [-f[2], 0, f[0]]; const rl = Math.hypot(...r) || 1; r = r.map(x => x / rl);
+  const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]]; return {e, f, r, u}; }
+function basis() { return frame(eyeOf(cam), cam.target); }
+function lookMat({e, f, r, u}) { const o = new Float32Array(16);
+  o[0] = r[0]; o[4] = r[1]; o[8] = r[2]; o[12] = -(r[0] * e[0] + r[1] * e[1] + r[2] * e[2]);
+  o[1] = u[0]; o[5] = u[1]; o[9] = u[2]; o[13] = -(u[0] * e[0] + u[1] * e[1] + u[2] * e[2]);
+  o[2] = -f[0]; o[6] = -f[1]; o[10] = -f[2]; o[14] = f[0] * e[0] + f[1] * e[1] + f[2] * e[2]; o[15] = 1; return o; }
+// the sun's own view of the whole field: an orthographic picture 54 m across
+const LC = [11, 8, 9], lmvp = mul(ortho(27, 55, 145), lookMat(frame([LC[0] + SUN[0] * 100, LC[1] + SUN[1] * 100, LC[2] + SUN[2] * 100], LC)));
+
+// ---- state
+const state = {mode: 'house', colour: false, names: true, contours: false};
+let dirty = true, shadowDirty = true, W = 1, H = 1, mvp = null, lastT = 0;
+const labelBox = document.getElementById('labels');
+const labelEls = M.labels.map(l => { const d = document.createElement('div'); d.className = 'lb ' + l.k; d.innerHTML = l.t + (l.s ? '<i>' + l.s + '</i>' : ''); labelBox.appendChild(d); return d; });
+// names never pile up: the more important name stays, the other hides until you come closer
+const RANK = {lvl: 0, s: 0, h: 1, st: 1, dig: 2, fill: 2, room: 3, terr: 4, 'room small': 6, c: 9};
+const labelSize = labelEls.map(el => [el.offsetWidth || 60, el.offsetHeight || 16]);
+const labelOrder = M.labels.map((l, i) => i).sort((a, b) => (RANK[M.labels[a].k] ?? 5) - (RANK[M.labels[b].k] ?? 5) || labelSize[b][0] - labelSize[a][0]);
+
+function resize() { const dpr = window.devicePixelRatio || 1; W = canvas.clientWidth; H = canvas.clientHeight;
+  // drawn larger than the screen and scaled down: smooth edges. Never more than twice the screen's own pixels.
+  const k = SHOT ? 2 : Math.min(2, Math.max(dpr, 1.5)), cap = Math.min(1, Math.sqrt(9e6 / (W * H * k * k)));
+  canvas.width = Math.max(2, Math.round(W * k * cap)); canvas.height = Math.max(2, Math.round(H * k * cap)); dirty = true; }
+window.addEventListener('resize', resize);
+
+function drawGroups(kind, show, alt) { for (const g of show) { const o = G[g] && G[g][kind]; if (!o) continue;
+  gl.bindVertexArray(alt && o.alt ? o.alt : o.vao); gl.drawArrays(kind === 'lines' ? gl.LINES : gl.TRIANGLES, 0, o.n); } }
+function quad(p) { gl.useProgram(p.pr); gl.bindVertexArray(quadVao); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+function bindTex(unit, t, loc) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(loc, unit); }
+
+function drawShadow(show) {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFb); gl.viewport(0, 0, SM, SM); gl.useProgram(P.depth.pr);
+  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true); gl.disable(gl.BLEND); gl.clear(gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3);
+  gl.uniformMatrix4fv(P.depth.u.lmvp, false, lmvp);
+  drawGroups('solid', show, false);
+  gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+
+function step(now) {
+  const dt = Math.min(.05, Math.max(.001, (now - lastT) / 1000)); lastT = now;
+  const k = 1 - Math.exp(-dt * glide); let moving = false;
+  for (const key of ['yaw', 'pitch', 'dist']) { let d = want[key] - cam[key]; if (key === 'yaw') d = ((d + 540) % 360) - 180;
+    if (Math.abs(d) > (key === 'dist' ? .004 : .02)) { cam[key] += d * k; moving = true; } else cam[key] = want[key]; }
+  cam.yaw = (cam.yaw + 360) % 360;
+  for (let i = 0; i < 3; i++) { const d = want.target[i] - cam.target[i]; if (Math.abs(d) > .003) { cam.target[i] += d * k; moving = true; } else cam.target[i] = want.target[i]; }
+  if (moving) dirty = true;
+  if (dirty && gl) { dirty = false; render(); }
+  requestAnimationFrame(step);
+}
+
+function render() {
+  const m = MODES[state.mode], show = m.show, showLines = (m.lines || m.show).concat(state.contours ? ['contours'] : []);
+  const shade = !state.colour;
+  if (shadowDirty) { drawShadow(show); shadowDirty = false; }
+  const cw = canvas.width, ch = canvas.height; sizeTargets(cw, ch);
+  const asp = W / H, th = Math.tan(FOV / 2), e = eyeOf(cam);
+  mvp = mul(persp(FOV, asp, NEAR, FAR), lookMat(basis()));
+  // 1. the scene, lit and tone-mapped, with its depth
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb.scene); gl.viewport(0, 0, cw, ch); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); quad(P.sky);
+  const s = P.scene; gl.useProgram(s.pr); gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+  gl.uniformMatrix4fv(s.u.mvp, false, mvp); gl.uniformMatrix4fv(s.u.lmvp, false, lmvp); gl.uniform3fv(s.u.sun, SUN); gl.uniform3fv(s.u.eye, e);
+  gl.uniform1f(s.u.texel, 1 / SM); gl.uniform1f(s.u.uAmb, +(args.amb || 1.0)); gl.uniform1f(s.u.uSun, +(args.sun || 2.9)); gl.uniform1f(s.u.uExp, +(args.exp || .36)); gl.uniform1f(s.u.shade, shade ? 1 : 0); bindTex(0, shadowTex, s.u.sm);
+  gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 1); gl.uniform1f(s.u.lit, 1); gl.uniform1f(s.u.alpha, 1);
+  drawGroups('solid', show, state.colour);
+  gl.disable(gl.POLYGON_OFFSET_FILL); gl.uniform1f(s.u.lit, 0); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  drawGroups('lines', showLines, false);
+  gl.depthMask(false); gl.uniform1f(s.u.lit, 1);
+  drawGroups('clear', show, false);
+  gl.depthMask(true); gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
+  // 2. ambient occlusion at half size, 3. smoothed without bleeding over edges
+  const nf = [NEAR, FAR];
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb.ao); gl.viewport(0, 0, fb.hw, fb.hh); gl.useProgram(P.ao.pr);
+  bindTex(0, fb.dt, P.ao.u.dt); gl.uniform2f(P.ao.u.proj, th * asp, th); gl.uniform2fv(P.ao.u.nf, nf); gl.uniform1f(P.ao.u.radius, .7); quad(P.ao);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fb.blur); gl.useProgram(P.blur.pr);
+  bindTex(0, fb.at, P.blur.u.at); bindTex(1, fb.dt, P.blur.u.dt); gl.uniform2fv(P.blur.u.nf, nf); quad(P.blur);
+  // 4. to the screen: FXAA and the occlusion
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch); gl.useProgram(P.post.pr);
+  bindTex(0, fb.ct, P.post.u.ct); bindTex(1, fb.bt, P.post.u.at); gl.uniform1f(P.post.u.aoK, +(args.ao || (m.ao === undefined ? 1 : m.ao))); quad(P.post);
+  gl.bindVertexArray(null);
+  // labels: project, then place by rank and hide whatever would cover a name already placed
+  const want_ = new Set(state.names ? m.labels : []); if (state.contours && state.names) want_.add('contours');
+  const placed = [];
+  for (const i of labelOrder) { const l = M.labels[i], el = labelEls[i];
+    if (!want_.has(l.g)) { el.style.display = 'none'; continue; }
+    const p = l.p, x = mvp[0] * p[0] + mvp[4] * p[1] + mvp[8] * p[2] + mvp[12], y = mvp[1] * p[0] + mvp[5] * p[1] + mvp[9] * p[2] + mvp[13],
+      w = mvp[3] * p[0] + mvp[7] * p[1] + mvp[11] * p[2] + mvp[15];
+    if (w <= 0) { el.style.display = 'none'; continue; }
+    const sx = (x / w + 1) / 2 * W, sy = (1 - y / w) / 2 * H, hw = labelSize[i][0] / 2 + 2, hh = labelSize[i][1] / 2 + 1;
+    if (l.k !== 'c' && placed.some(q => Math.abs(q[0] - sx) < q[2] + hw && Math.abs(q[1] - sy) < q[3] + hh)) { el.style.display = 'none'; continue; }
+    if (l.k !== 'c') placed.push([sx, sy, hw, hh]);
+    el.style.display = 'block'; el.style.left = sx.toFixed(1) + 'px'; el.style.top = sy.toFixed(1) + 'px'; }
+  // compass: grid north as seen from this camera
+  const {r, u} = basis(), nx = M.north[0], nz = M.north[1];
+  const sx = r[0] * nx + r[2] * nz, sy = u[0] * nx + u[2] * nz;
+  document.getElementById('needle').setAttribute('transform', 'rotate(' + (Math.atan2(sx, sy) * 180 / Math.PI).toFixed(1) + ')');
+}
+
+// ---- controls
+function setMode(k, keepView) { state.mode = k; const m = MODES[k]; state.colour = !!m.colour; shadowDirty = true;
+  document.querySelectorAll('#modes button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  document.getElementById('capt').textContent = m.name; document.getElementById('capd').textContent = m.text;
+  document.getElementById('colour').checked = state.colour; document.getElementById('scale').style.display = state.colour ? 'block' : 'none';
+  if (!keepView) setView(m.view); dirty = true; }
+function setView(k, jump) { const v = VIEWS[k], m = MODES[state.mode], fo = (k === 'floor' && m.focus && M.focus) ? M.focus[m.focus] : null;
+  const wide = Math.max(1, 1.25 * H / W);
+  let tg = (fo ? fo.t : (v.target || TARGET0)).slice();
+  if (v.core && M.core) tg = [M.core[0], (m.focus && M.focus ? M.focus[m.focus].t[1] + .8 : M.core[1]), M.core[2]];
+  Object.assign(want, {yaw: v.yaw, pitch: v.pitch, dist: (fo ? fo.d : v.dist) * wide, target: tg}); glide = 4.5;
+  if (jump) { Object.assign(cam, want); cam.target = want.target.slice(); } dirty = true; }
+const modesEl = document.getElementById('modes'), viewsEl = document.getElementById('views');
+for (const k in MODES) { const b = document.createElement('button'); b.textContent = MODES[k].name; b.dataset.k = k; b.onclick = () => setMode(k); modesEl.appendChild(b); }
+viewsEl.insertAdjacentHTML('beforeend', '<b>LOOK FROM</b>');
+for (const k in VIEWS) { const b = document.createElement('button'); b.textContent = VIEWS[k].name; b.onclick = () => setView(k); viewsEl.appendChild(b); }
+viewsEl.insertAdjacentHTML('beforeend', '<b>SHOW</b><label><input type="checkbox" id="colour"> Ground coloured by height</label>' +
+  '<label><input type="checkbox" id="contours"> Contour lines (1 m)</label><label><input type="checkbox" id="names" checked> Names</label>');
+document.getElementById('colour').onchange = e => { state.colour = e.target.checked; document.getElementById('scale').style.display = state.colour ? 'block' : 'none'; dirty = true; };
+document.getElementById('contours').onchange = e => { state.contours = e.target.checked; dirty = true; };
+document.getElementById('names').onchange = e => { state.names = e.target.checked; dirty = true; };
+
+// mouse, pen and touch: drag turns, right-drag or two fingers move, wheel or pinch zooms; the view glides to a stop
+const ptrs = new Map(); let pinch = 0;
+const clampDist = d => Math.min(170, Math.max(4, d));
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('pointerdown', e => { canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY, e.button, e.shiftKey]); glide = 14;
+  Object.assign(want, {yaw: cam.yaw, pitch: cam.pitch, dist: cam.dist}); want.target = cam.target.slice(); });
+const lift = e => { ptrs.delete(e.pointerId); pinch = 0; };
+canvas.addEventListener('pointerup', lift); canvas.addEventListener('pointercancel', lift);
+canvas.addEventListener('pointermove', e => { const p = ptrs.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; p[0] = e.clientX; p[1] = e.clientY; glide = 14;
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) want.dist = clampDist(want.dist * pinch / d); pinch = d; pan(dx / 2, dy / 2); }
+  else if (p[2] === 2 || p[3]) pan(dx, dy);
+  else { want.yaw = (want.yaw - dx * .35 + 360) % 360; want.pitch = Math.min(89.5, Math.max(-5, want.pitch + dy * .3)); }
+  dirty = true; });
+function pan(dx, dy) { const {r, u} = basis(), k = want.dist * .0011; for (let i = 0; i < 3; i++) want.target[i] += (-r[i] * dx + u[i] * dy) * k; }
+canvas.addEventListener('wheel', e => { e.preventDefault(); glide = 14; want.dist = clampDist(want.dist * Math.exp(e.deltaY * .0014)); dirty = true; }, {passive: false});
+window.addEventListener('keydown', e => { const k = {ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, 5], ArrowDown: [0, -5]}[e.key];
+  if (k) { glide = 9; want.yaw = (want.yaw + k[0] + 360) % 360; want.pitch = Math.min(89.5, Math.max(-5, want.pitch + k[1])); dirty = true; e.preventDefault(); }
+  if (e.key === '+' || e.key === '=') { want.dist = clampDist(want.dist * .85); dirty = true; } if (e.key === '-') { want.dist = clampDist(want.dist / .85); dirty = true; } });
+
+// ---- start: #mode=house&view=se&shot=1&names=0&colour=1&zoom=1.5
+if (args.shot) document.body.classList.add('shot');
+resize();
+setMode(MODES[args.mode] ? args.mode : 'house', true);
+if (args.colour !== undefined) { state.colour = args.colour === '1'; document.getElementById('colour').checked = state.colour; document.getElementById('scale').style.display = state.colour ? 'block' : 'none'; }
+if (args.names === '0') { state.names = false; document.getElementById('names').checked = false; }
+if (args.contours === '1') { state.contours = true; document.getElementById('contours').checked = true; }
+setView(VIEWS[args.view] ? args.view : MODES[state.mode].view, true);
+if (args.zoom) { want.dist /= parseFloat(args.zoom); cam.dist = want.dist; }
+requestAnimationFrame(t => { lastT = t; step(t); });
+</script>
+</body>
+</html>

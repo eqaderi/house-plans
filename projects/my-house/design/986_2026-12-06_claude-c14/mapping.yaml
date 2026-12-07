@@ -1,0 +1,22 @@
+# Which target of ../targets.yaml each room and outdoor surface of C14 answers to (design-study skill, step 4).
+# Written by C14's author; the export auditor checks it against the drawings.
+garage: garage
+office: office
+plant: plant
+kitchen: kitchen
+dining: dining
+living: living
+master: master
+ens: master-ensuite
+dress: master-dressing
+wc-m: guest-wc
+guest: grandparents
+gens: grandparents-ensuite
+boys: boys
+girls: girls
+lounge: lounge
+laundry: laundry
+store-u: household-store
+lav: bathroom-lower
+court-w: arrival-court
+t-south: terrace-south

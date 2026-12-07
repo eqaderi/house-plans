@@ -1,5 +1,7 @@
 # C13 handoff: start here to talk about the house
 
+**Superseded on 2026-12-06 by C14** ([`../986_2026-12-06_claude-c14/HANDOFF.md`](../986_2026-12-06_claude-c14/HANDOFF.md)): the owner reviewed C13 (stmt-056) and C14 works that review in. Start from C14's handoff. C13 was committed on 2026-12-05; `study.json` and `mapping.yaml` in this folder were added on 2026-12-06 so that C14 can be judged against C13.
+
 Written 2026-12-05 at the end of the session that made C13, for a new session that continues the house design with the owner. Everything below is in files.
 
 ## Read these first, in this order

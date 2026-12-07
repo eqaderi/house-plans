@@ -37,6 +37,10 @@ The other studies take no `--previous`. `FEASIBILITY.txt` is the output of `hous
 
 ## The limits used
 
+**Updated 2026-12-06.** `../targets.yaml` was brought up to the owner's statements of 2026-12-05 (stmt-040 to stmt-055) before C14 was drawn, and this replay was run again. The pantry, the road-level WC and the main floor's wet cluster are `required: false`; the guest WC at the front door is a new required line, so C11, which has none, now fails `space.guest-wc.present` (11 FAIL, before 10). That row is against a limit written after C11. The statements stmt-030 and stmt-031 are on `main` now. C13 and C14 are not in this replay: their exports are `study.json` in their own folders.
+
+**Updated 2026-12-07.** `../targets.yaml` was brought up to the owner's answers of 2026-12-07 (stmt-059 to stmt-066) before C15 was drawn, and this replay was run again. New: a limit on the ground under the building (at most 230 m², stmt-060), which every study in this replay fails (237 to 307 m²); a required wudu room of its own (stmt-063), which C11 fails because its wudu place is one compartment of the wet cluster and answers to that line; the pantry is required again (stmt-064), which C11 passes. The guest room's lower limit is 16 m² (stmt-061); C11's room is over the upper limit, as before. C11 now has 13 FAIL (before 11). All of these rows are against limits written after the studies. C15's export is `study.json` in its own folder.
+
 `../targets.yaml`. **Every line in it is an agent's inference or assumption**; the owner has confirmed none of them as written there, and every report says so ("0 confirmed by the owner"). On 2026-12-05 the owner accepted, in chat, the agent's two readings that `targets.yaml` names (tracker DEC-17); that answer is not a recorded statement yet.
 
 The two site limits, and what they rest on:
@@ -93,7 +97,7 @@ Also not checked in any study: every engineering matter the C10 and C11 reviews 
 ## Notes for a reader who checks this
 
 - **C12 is not replayed.** Its folder was uncommitted in the main checkout when this stage was written. `replay.py` lists it and will export it once the folder and a `mapping_c12.yaml` exist here.
-- **Rooms were mapped for C11 only.** C08, C09 and C10 have no mapping. Each of their reports has one "not checked" row per required target (22) and says "Rooms: not compared with the targets" in its result line. That is the judge reporting a gap, not a pass. Mapping them is tracked as ISS-76.
+- **Rooms were mapped for C11 only.** C08, C09 and C10 have no mapping. Each of their reports has one "not checked" row per required target (20 since 2026-12-06, when the owner's statements of 5 December took three rooms off the list and added the guest WC; 22 before) and says "Rooms: not compared with the targets" in its result line. That is the judge reporting a gap, not a pass. Mapping them is tracked as ISS-76.
 - **Each report names the export it judged** by the SHA-256 of its content (`export_sha256`, and `previous_sha256` for C11), so a reader can tell which file a result belongs to. It is the hash of the export as the judge reads it, not of the file's bytes, so `shasum` gives another value. Recompute it with:
 
   ```bash
